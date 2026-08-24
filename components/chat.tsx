@@ -1,259 +1,188 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { useRouter } from "next/navigation";
-import { ModelSelector } from "@/components/model-selector";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SendIcon, PlusIcon } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
 import { DEFAULT_MODEL } from "@/lib/constants";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
+import { AlertCircle, Check, Copy, RotateCcw, SendIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Streamdown } from "streamdown";
 
-function ModelSelectorHandler({
-  modelId,
-  onModelIdChange,
-}: {
-  modelId: string;
-  onModelIdChange: (newModelId: string) => void;
-}) {
-  const router = useRouter();
+const INTRODUCTION =
+  "Hi, I’m the XLabs AI Guide. I’ll ask a few short questions and use one small practical scenario to suggest a suitable starting point. What would you like to improve?";
 
-  const handleSelectChange = (newModelId: string) => {
-    onModelIdChange(newModelId);
-    const params = new URLSearchParams();
-    params.set("modelId", newModelId);
-    router.push(`?${params.toString()}`);
-  };
-
-  return <ModelSelector modelId={modelId} onModelChange={handleSelectChange} />;
-}
-
-export function Chat({ modelId = DEFAULT_MODEL }: { modelId: string }) {
+export function Chat() {
   const [input, setInput] = useState("");
-  const [currentModelId, setCurrentModelId] = useState(modelId);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const handleModelIdChange = (newModelId: string) => {
-    setCurrentModelId(newModelId);
-  };
-
-  const { messages, error, sendMessage, regenerate, setMessages, stop, status } = useChat();
-
-  const hasMessages = messages.length > 0;
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { messages, error, sendMessage, regenerate, setMessages, stop, status, clearError } = useChat();
+  const isBusy = status === "submitted" || status === "streaming";
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleNewChat = () => {
-    stop();
-    setMessages([]);
+  useEffect(() => {
+    return () => {
+      if (copyResetRef.current) clearTimeout(copyResetRef.current);
+    };
+  }, []);
+
+  const submitMessage = () => {
+    const text = input.trim();
+    if (!text || isBusy) return;
+    sendMessage({ text }, { body: { modelId: DEFAULT_MODEL } });
     setInput("");
   };
 
+  const handleRestart = () => {
+    stop();
+    clearError();
+    setMessages([]);
+    setInput("");
+    setCopyState("idle");
+  };
+
+  const handleCopyTranscript = async () => {
+    const transcript = [
+      `AI Guide: ${INTRODUCTION}`,
+      ...messages.flatMap((message) => {
+        const text = message.parts
+          .filter((part) => part.type === "text")
+          .map((part) => part.text)
+          .join("\n")
+          .trim();
+        return text ? [`${message.role === "user" ? "Learner" : "AI Guide"}: ${text}`] : [];
+      }),
+    ].join("\n\n");
+
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
+      await Promise.race([
+        navigator.clipboard.writeText(transcript),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Clipboard API timed out")), 750),
+        ),
+      ]);
+      setCopyState("copied");
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = transcript;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopyState(copied ? "copied" : "failed");
+    }
+
+    if (copyResetRef.current) clearTimeout(copyResetRef.current);
+    copyResetRef.current = setTimeout(() => setCopyState("idle"), 4000);
+  };
+
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
-      <div className="absolute top-3 left-3 md:top-4 md:left-4 z-10 flex gap-2 animate-fade-in">
-        <Button
-          onClick={handleNewChat}
-          variant="outline"
-          size="icon"
-          className="h-9 w-9 shadow-border-small hover:shadow-border-medium bg-background/80 backdrop-blur-sm border-0 hover:bg-background hover:scale-[1.02] transition-all duration-150 ease"
-        >
-          <PlusIcon className="h-4 w-4" />
-        </Button>
-        <ThemeToggle />
-      </div>
-      {!hasMessages && (
-        <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-8 animate-fade-in">
-          <div className="w-full max-w-2xl text-center space-y-8 md:space-y-12">
-            <h1 className="text-3xl md:text-6xl font-light tracking-tight text-foreground animate-slide-up">
-              <span className="font-mono font-semibold tracking-tight bg-foreground text-background px-4 py-3 rounded-2xl shadow-border-medium">
-                AI GATEWAY
-              </span>
-            </h1>
-            <div className="w-full animate-slide-up" style={{ animationDelay: '100ms' }}>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  sendMessage({ text: input }, { body: { modelId: currentModelId } });
-                  setInput("");
-                }}
-              >
-                <div className="flex items-center gap-2 md:gap-3 p-3 md:p-4 rounded-2xl glass-effect shadow-border-medium transition-all duration-200 ease-out">
-                  <ModelSelectorHandler
-                    modelId={modelId}
-                    onModelIdChange={handleModelIdChange}
-                  />
-                  <div className="flex flex-1 items-center">
-                    <Input
-                      name="prompt"
-                      placeholder="Ask a question..."
-                      onChange={(e) => setInput(e.target.value)}
-                      value={input}
-                      autoFocus
-                      className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base placeholder:text-muted-foreground/60"
-                      onKeyDown={(e) => {
-                        if (e.metaKey && e.key === "Enter") {
-                          sendMessage(
-                            { text: input },
-                            { body: { modelId: currentModelId } },
-                          );
-                          setInput("");
-                        }
-                      }}
-                    />
-                    <Button
-                      type="submit"
-                      size="icon"
-                      variant="ghost"
-                      className="h-9 w-9 rounded-xl hover:bg-muted/50"
-                      disabled={!input.trim()}
-                    >
-                      <SendIcon className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </form>
-            </div>
+    <main className="min-h-dvh bg-muted/30 px-0 sm:px-4 sm:py-6">
+      <section className="mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background sm:h-[min(932px,calc(100dvh-3rem))] sm:rounded-2xl sm:border sm:shadow-sm">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3">
+          <div>
+            <h1 className="text-base font-semibold tracking-tight">XLabs AI Guide</h1>
+            <p className="text-xs text-muted-foreground">Short learning recommendation</p>
           </div>
-        </div>
-      )}
-
-      {hasMessages && (
-        <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full animate-fade-in overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-4 md:px-8 py-4 hide-scrollbar">
-            <div className="flex flex-col gap-4 md:gap-6 pb-4">
-              {messages.map((m) => (
-                <div
-                  key={m.id}
-                  className={cn(
-                    m.role === "user" &&
-                      "bg-foreground text-background rounded-2xl p-3 md:p-4 ml-auto max-w-[90%] md:max-w-[75%] shadow-border-small font-medium text-sm md:text-base",
-                    m.role === "assistant" && "max-w-[95%] md:max-w-[85%] text-foreground/90 leading-relaxed text-sm md:text-base"
-                  )}
-                >
-                  {m.parts.map((part, i) => {
-                    switch (part.type) {
-                      case "text":
-                        return m.role === "assistant" ? (
-                          <Streamdown key={`${m.id}-${i}`} isAnimating={status === "streaming" && m.id === messages[messages.length - 1]?.id}>
-                            {part.text}
-                          </Streamdown>
-                        ) : (
-                          <div key={`${m.id}-${i}`}>{part.text}</div>
-                        );
-                    }
-                  })}
-                </div>
-              ))}
-
-              <div ref={messagesEndRef} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {error && (
-        <div className="max-w-4xl mx-auto w-full px-4 md:px-8 pb-4 animate-slide-down">
-          <Alert variant="destructive" className="flex flex-col items-end">
-            <div className="flex flex-row gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <AlertDescription className="dark:text-red-400 text-red-600">
-                {error.message.startsWith("AI Gateway requires a valid credit card") ? <div>AI Gateway requires a valid credit card on file to service requests. Please visit your <Link className="underline underline-offset-4" href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%3Fmodal%3Dadd-credit-card" target="_noblank">dashboard</Link> to add a card and unlock your free credits.</div> : "An error occurred while generating the response."}
-              </AlertDescription>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="ml-auto transition-all duration-150 ease-out hover:scale-105"
-              onClick={() => regenerate()}
-            >
-              Retry
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={handleRestart} aria-label="Restart Test">
+              <RotateCcw />
+              <span className="hidden min-[390px]:inline">Restart Test</span>
             </Button>
-          </Alert>
-        </div>
-      )}
+            <Button variant="ghost" size="sm" onClick={handleCopyTranscript} aria-label="Copy Transcript">
+              {copyState === "copied" ? <Check /> : <Copy />}
+              <span className="hidden min-[390px]:inline">
+                {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy Transcript"}
+              </span>
+              <span className="sr-only" aria-live="polite">
+                {copyState === "copied" ? "Transcript copied" : copyState === "failed" ? "Copy failed" : "Copy Transcript"}
+              </span>
+            </Button>
+          </div>
+        </header>
 
-      {hasMessages && (
-        <div className="w-full max-w-4xl mx-auto">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendMessage({ text: input }, { body: { modelId: currentModelId } });
-              setInput("");
-            }}
-            className="px-4 md:px-8 pb-6 md:pb-8"
-          >
-            <div className="flex items-center gap-3 p-4 rounded-2xl glass-effect shadow-border-medium transition-all duration-200 ease-out">
-              <ModelSelectorHandler
-                modelId={modelId}
-                onModelIdChange={handleModelIdChange}
-              />
-              <div className="flex flex-1 items-center">
-                <Input
-                  name="prompt"
-                  placeholder="Ask a question..."
-                  onChange={(e) => setInput(e.target.value)}
-                  value={input}
-                  className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-base placeholder:text-muted-foreground/60 font-medium"
-                  onKeyDown={(e) => {
-                    if (e.metaKey && e.key === "Enter") {
-                      sendMessage(
-                        { text: input },
-                        { body: { modelId: currentModelId } },
-                      );
-                      setInput("");
-                    }
-                  }}
-                />
-                <Button
-                  type="submit"
-                  size="icon"
-                  variant="ghost"
-                  className="h-9 w-9 rounded-xl hover:bg-accent hover:text-accent-foreground hover:scale-110 transition-all duration-150 ease disabled:opacity-50 disabled:hover:scale-100"
-                  disabled={!input.trim()}
-                >
-                  <SendIcon className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </form>
+        <div className="hide-scrollbar flex-1 overflow-y-auto px-4 py-5">
+          <div className="flex flex-col gap-5">
+            <Message role="assistant"><p>{INTRODUCTION}</p></Message>
+            {messages.map((message) => (
+              <Message key={message.id} role={message.role}>
+                {message.parts.map((part, index) =>
+                  part.type === "text" ? (
+                    message.role === "assistant" ? (
+                      <Streamdown key={`${message.id}-${index}`} isAnimating={status === "streaming" && message.id === messages.at(-1)?.id}>
+                        {part.text}
+                      </Streamdown>
+                    ) : (
+                      <p key={`${message.id}-${index}`} className="whitespace-pre-wrap">{part.text}</p>
+                    )
+                  ) : null,
+                )}
+              </Message>
+            ))}
+            <div ref={messagesEndRef} />
+          </div>
         </div>
-      )}
 
-      <footer className="pb-8 text-center animate-fade-in" style={{ animationDelay: '200ms' }}>
-        <p className="text-xs md:text-sm text-muted-foreground">
-          The models in the list are a small subset of those available in the
-          Vercel AI Gateway.
-          <br />
-          See the{" "}
-          <Button
-            variant="link"
-            asChild
-            className="p-0 h-auto text-xs md:text-sm font-normal"
-          >
-            <a
-              href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%2Fmodel-list&title="
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              model library
-            </a>
-          </Button>{" "}
-          for the full set.
-        </p>
-      </footer>
-    </div>
+        {error && (
+          <div className="px-4 pb-3">
+            <Alert variant="destructive">
+              <AlertCircle />
+              <AlertDescription className="flex items-center justify-between gap-3">
+                <span>Something went wrong. Please try again.</span>
+                <Button variant="outline" size="sm" onClick={() => regenerate({ body: { modelId: DEFAULT_MODEL } })}>Retry</Button>
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        <form
+          className="shrink-0 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          onSubmit={(event) => { event.preventDefault(); submitMessage(); }}
+        >
+          <div className="flex items-center gap-2 rounded-xl border bg-background p-2 focus-within:ring-2 focus-within:ring-ring/30">
+            <Input
+              name="message"
+              aria-label="Message XLabs AI Guide"
+              placeholder="Type your answer…"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              disabled={isBusy}
+              autoFocus
+              className="h-10 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
+            />
+            <Button type="submit" size="icon" disabled={!input.trim() || isBusy} aria-label="Send message">
+              <SendIcon />
+            </Button>
+          </div>
+        </form>
+      </section>
+    </main>
   );
 }
+
+function Message({ role, children }: { role: string; children: React.ReactNode }) {
+  const isLearner = role === "user";
+  return (
+    <article className={cn("flex flex-col gap-1", isLearner ? "items-end" : "items-start")}>
+      <span className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        {isLearner ? "You" : "AI Guide"}
+      </span>
+      <div className={cn(
+        "max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+        isLearner ? "rounded-br-md bg-foreground text-background" : "rounded-bl-md border bg-muted/50 text-foreground",
+      )}>
+        {children}
+      </div>
+    </article>
+  );
+}
+

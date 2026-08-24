@@ -1,6 +1,7 @@
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { DEFAULT_MODEL, SUPPORTED_MODELS } from "@/lib/constants";
 import { gateway } from "@/lib/gateway";
+import { XLABS_GUIDE_SYSTEM_PROMPT } from "@/lib/xlabs-guide-prompt";
 
 export const maxDuration = 60;
 
@@ -13,18 +14,19 @@ export async function POST(req: Request) {
   if (!SUPPORTED_MODELS.includes(modelId)) {
     return new Response(
       JSON.stringify({ error: `Model ${modelId} is not supported` }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
+      { status: 400, headers: { "Content-Type": "application/json" } },
     );
   }
 
   const result = streamText({
     model: gateway(modelId),
-    system: "You are a software engineer exploring Generative AI.",
+    system: XLABS_GUIDE_SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
-    onError: (e) => {
-      console.error("Error while streaming.", e);
+    onError: (error) => {
+      console.error("Error while streaming.", error);
     },
   });
 
   return result.toUIMessageStreamResponse();
 }
+
