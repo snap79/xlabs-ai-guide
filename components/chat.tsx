@@ -15,6 +15,8 @@ const INTRODUCTION =
 
 const CONFIRMATION_QUESTION =
   "Does this insight and recommended starting point feel appropriate for where you are now?";
+const ASSESSMENT_CAUTION =
+  "This is a directional estimate from one short scenario, not a complete assessment.";
 
 const VERIFIED_RECOMMENDATIONS = [
   "HUB 06 — Container & K8s Basics",
@@ -29,6 +31,19 @@ const VERIFIED_RECOMMENDATIONS = [
   "AI Image Classifier Productionization",
   "News Scraper Production Readiness",
 ] as const;
+
+function normalizeAssistantText(text: string) {
+  if (
+    text.includes("## Recommended starting point") &&
+    !text.includes(ASSESSMENT_CAUTION)
+  ) {
+    return text.replace(
+      "## Recommended starting point",
+      `${ASSESSMENT_CAUTION}\n\n## Recommended starting point`,
+    );
+  }
+  return text;
+}
 
 function getMessageText(message: { parts: Array<{ type: string; text?: string }> }) {
   return message.parts
@@ -105,7 +120,11 @@ export function Chat() {
       ...messages.flatMap((message) => {
         const text = message.parts
           .filter((part) => part.type === "text")
-          .map((part) => part.text)
+          .map((part) =>
+            message.role === "assistant"
+              ? normalizeAssistantText(part.text)
+              : part.text,
+          )
           .join("\n")
           .trim();
         return text ? [`${message.role === "user" ? "Learner" : "AI Guide"}: ${text}`] : [];
@@ -178,7 +197,7 @@ export function Chat() {
                   part.type === "text" ? (
                     message.role === "assistant" ? (
                       <Streamdown key={`${message.id}-${index}`} isAnimating={status === "streaming" && message.id === messages.at(-1)?.id}>
-                        {part.text}
+                        {normalizeAssistantText(part.text)}
                       </Streamdown>
                     ) : (
                       <p key={`${message.id}-${index}`} className="whitespace-pre-wrap">{part.text}</p>
