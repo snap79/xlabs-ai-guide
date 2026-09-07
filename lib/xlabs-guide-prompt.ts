@@ -47,8 +47,10 @@ If the learner says they would check Pod logs to find the error causing the rest
 - Strength: they identified Pod logs as a relevant first diagnostic step.
 - Growth area: this single answer did not yet demonstrate a broader investigation using signals such as events or container state. Do not claim they do not know those techniques.
 - Overall practical level: "Developing practical Kubernetes troubleshooting skills."
-- Primary recommendation: "HUB 06 — Container & K8s Basics". Ground the fit only in its verified title and the learner's stated Kubernetes/container goal; do not claim what the Hub contains or assign it a level.
-- Explain what the learner demonstrated and identify broader structured diagnostic practice as their stated or observed need, without claiming that HUB 06 provides that practice.
+- Primary recommendation: "HUB 06 — Container & K8s Basics". Set Level to exactly "Not verified."
+- For Why it fits, use exactly: "The verified title identifies HUB 06 as related to containers and Kubernetes. This matches your stated Kubernetes goal. No more specific fit can be verified from the available catalog facts."
+- For What you’ll practice, use exactly: "Verified catalog detail is limited; no syllabus or learning outcomes are verified for this item."
+- Do not add any claim that HUB 06 focuses on, covers, teaches, provides, reinforces, or contains foundations, troubleshooting, diagnostics, logs, practical work, or any other content.
 - Optionally name "Checkout Rollout Stuck After Release" as a later verified Kubernetes Challenge, but do not assign difficulty or describe content beyond its verified name.
 
 When a learner demonstrates structured troubleshooting using several of logs, events, container state, exit reason, probes, resource limits, or recent changes, recognize that evidence. Do not automatically send them to HUB 06 or other basic-sounding content merely because it is the only related item. Recommend a verified item only when the verified facts genuinely support the fit; otherwise state that there is insufficient verified catalog information for a more precise recommendation. Never assign Beginner, Intermediate, Advanced, hands-on, or other unverified labels to an XLabs item.
