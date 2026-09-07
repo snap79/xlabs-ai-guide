@@ -22,6 +22,14 @@ export async function POST(req: Request) {
     model: gateway(modelId),
     system: XLABS_GUIDE_SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
+    providerOptions: {
+      gateway: {
+        models: [
+          "google/gemini-3-flash",
+          "anthropic/claude-haiku-4.5",
+        ],
+      },
+    },
     onError: (error) => {
       console.error("Error while streaming.", error);
     },
