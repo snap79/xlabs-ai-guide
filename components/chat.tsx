@@ -6,20 +6,53 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_MODEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { AlertCircle, Check, Copy, RotateCcw, SendIcon } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Copy, RotateCcw, SendIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Streamdown } from "streamdown";
 
 const INTRODUCTION =
   "Hi, I’m the XLabs AI Guide. I’ll ask a few short questions and use one small practical scenario to suggest a suitable starting point. What would you like to improve?";
 
+const CONFIRMATION_QUESTION =
+  "Does this insight and recommended starting point feel appropriate for where you are now?";
+
+const VERIFIED_RECOMMENDATIONS = [
+  "HUB 06 — Container & K8s Basics",
+  "HUB 07 — Kubernetes Interview",
+  "Checkout Rollout Stuck After Release",
+  "Kubernetes Service Has No Endpoints",
+  "Payments Service Traffic Failing",
+  "Checkout Pricing Shows Staging Discount",
+  "Kubernetes Dedicated Node Scheduling",
+  "Move Sensitive Data to Kubernetes Secret",
+  "Refactor Deployment Configuration Using ConfigMap",
+  "AI Image Classifier Productionization",
+  "News Scraper Production Readiness",
+] as const;
+
+function getMessageText(message: { parts: Array<{ type: string; text?: string }> }) {
+  return message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text ?? "")
+    .join("\n");
+}
+
 export function Chat() {
   const [input, setInput] = useState("");
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [completedRecommendation, setCompletedRecommendation] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { messages, error, sendMessage, regenerate, setMessages, stop, status, clearError } = useChat();
   const isBusy = status === "submitted" || status === "streaming";
+  const latestAssistantMessage = [...messages].reverse().find((message) => message.role === "assistant");
+  const latestAssistantText = latestAssistantMessage ? getMessageText(latestAssistantMessage) : "";
+  const recommendedItem = VERIFIED_RECOMMENDATIONS.find((item) => latestAssistantText.includes(item)) ?? null;
+  const isAwaitingConfirmation =
+    !completedRecommendation &&
+    !isBusy &&
+    latestAssistantText.includes(CONFIRMATION_QUESTION) &&
+    recommendedItem !== null;
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -44,6 +77,24 @@ export function Chat() {
     setMessages([]);
     setInput("");
     setCopyState("idle");
+    setCompletedRecommendation(null);
+  };
+
+  const handleConfirmRecommendation = () => {
+    if (!recommendedItem || isBusy) return;
+    setCompletedRecommendation(recommendedItem);
+    sendMessage(
+      { text: "Yes, this feels appropriate for where I am now." },
+      { body: { modelId: DEFAULT_MODEL } },
+    );
+  };
+
+  const handleAdjustRecommendation = () => {
+    if (isBusy) return;
+    sendMessage(
+      { text: "Not quite. Please adjust the recommendation using what I have already shared." },
+      { body: { modelId: DEFAULT_MODEL } },
+    );
   };
 
   const handleCopyTranscript = async () => {
@@ -128,6 +179,37 @@ export function Chat() {
                 )}
               </Message>
             ))}
+            {isAwaitingConfirmation && (
+              <div className="ml-0 flex max-w-[88%] flex-col gap-2 rounded-2xl rounded-bl-md border bg-background p-3 shadow-sm">
+                <p className="text-sm font-medium">Is this recommendation right for you?</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={handleConfirmRecommendation}>
+                    <Check />
+                    Yes, this fits
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={handleAdjustRecommendation}>
+                    Adjust recommendation
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {completedRecommendation && (
+              <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-700" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">Recommendation confirmed</p>
+                    <p className="mt-1 text-sm">{completedRecommendation}</p>
+                    <Button asChild size="sm" className="mt-3">
+                      <a href="https://xlabs.sh" target="_blank" rel="noreferrer">
+                        Start Learning
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              </section>
+            )}
             <div ref={messagesEndRef} />
           </div>
         </div>
@@ -145,7 +227,10 @@ export function Chat() {
         )}
 
         <form
-          className="shrink-0 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          className={cn(
+            "shrink-0 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+            completedRecommendation && "hidden",
+          )}
           onSubmit={(event) => { event.preventDefault(); submitMessage(); }}
         >
           <div className="flex items-center gap-2 rounded-xl border bg-background p-2 focus-within:ring-2 focus-within:ring-ring/30">
