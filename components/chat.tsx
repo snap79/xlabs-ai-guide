@@ -87,11 +87,8 @@ export function Chat() {
 
   const handleConfirmRecommendation = () => {
     if (!recommendedItem || isBusy) return;
+    clearError();
     setCompletedRecommendation(recommendedItem);
-    sendMessage(
-      { text: "Yes, this feels appropriate for where I am now." },
-      { body: { modelId: DEFAULT_MODEL } },
-    );
   };
 
   const handleAdjustRecommendation = () => {
@@ -113,6 +110,12 @@ export function Chat() {
           .trim();
         return text ? [`${message.role === "user" ? "Learner" : "AI Guide"}: ${text}`] : [];
       }),
+      ...(completedRecommendation
+        ? [
+            "Learner: Yes, this fits.",
+            `AI Guide: Recommendation confirmed — ${completedRecommendation}`,
+          ]
+        : []),
     ].join("\n\n");
 
     try {
@@ -232,7 +235,7 @@ export function Chat() {
           </div>
         </div>
 
-        {error && (
+        {error && !completedRecommendation && (
           <div className="px-4 pb-3">
             <Alert variant="destructive">
               <AlertCircle />
