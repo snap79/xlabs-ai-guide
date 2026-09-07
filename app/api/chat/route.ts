@@ -22,7 +22,6 @@ export async function POST(req: Request) {
     model: gateway(modelId),
     system: XLABS_GUIDE_SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
-    temperature: 0.2,
     onError: (error) => {
       console.error("Error while streaming.", error);
     },
