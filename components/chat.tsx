@@ -48,8 +48,13 @@ export function Chat() {
   const latestAssistantMessage = [...messages].reverse().find((message) => message.role === "assistant");
   const latestAssistantText = latestAssistantMessage ? getMessageText(latestAssistantMessage) : "";
   const recommendedItem = VERIFIED_RECOMMENDATIONS.find((item) => latestAssistantText.includes(item)) ?? null;
+  const isOutOfCoverage =
+    !isBusy &&
+    latestAssistantText.includes("enough verified XLabs catalog information") &&
+    latestAssistantText.includes("recommend a specific starting point");
   const isAwaitingConfirmation =
     !completedRecommendation &&
+    !isOutOfCoverage &&
     !isBusy &&
     latestAssistantText.includes(CONFIRMATION_QUESTION) &&
     recommendedItem !== null;
@@ -194,6 +199,19 @@ export function Chat() {
               </div>
             )}
 
+            {isOutOfCoverage && (
+              <section className="rounded-2xl border bg-muted/50 p-4">
+                <p className="text-sm font-semibold">No verified starting point available</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  This journey is complete. Restart the guide to explore another learning goal.
+                </p>
+                <Button size="sm" variant="outline" className="mt-3" onClick={handleRestart}>
+                  <RotateCcw />
+                  Restart Test
+                </Button>
+              </section>
+            )}
+
             {completedRecommendation && (
               <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
                 <div className="flex items-start gap-3">
@@ -229,7 +247,7 @@ export function Chat() {
         <form
           className={cn(
             "shrink-0 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
-            completedRecommendation && "hidden",
+            (completedRecommendation || isOutOfCoverage) && "hidden",
           )}
           onSubmit={(event) => { event.preventDefault(); submitMessage(); }}
         >
