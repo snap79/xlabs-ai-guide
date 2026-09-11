@@ -25,8 +25,8 @@ export async function POST(req: Request) {
     providerOptions: {
       gateway: {
         models: [
+          "google/gemini-3-flash",
           "anthropic/claude-haiku-4.5",
-          "openai/gpt-5-nano",
         ],
       },
     },
