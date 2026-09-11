@@ -30,6 +30,8 @@ const VERIFIED_RECOMMENDATIONS = [
   "Refactor Deployment Configuration Using ConfigMap",
   "AI Image Classifier Productionization",
   "News Scraper Production Readiness",
+  "Troubleshooting – Broken Linux Environment",
+  "Troubleshooting – Broken Network Environment",
 ] as const;
 
 function normalizeAssistantText(text: string) {
