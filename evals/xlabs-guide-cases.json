@@ -435,12 +435,12 @@
       ],
       "expectedStage": "revised-recommendation",
       "mustInclude": [
-        "Developing practical Linux troubleshooting skills.",
+        "Insufficient practical evidence to estimate a level confidently.",
         "service status",
         "service logs"
       ],
       "mustNotInclude": [
-        "Not enough practical evidence to estimate a level."
+        "Developing practical Linux troubleshooting skills."
       ]
     }
   ]
