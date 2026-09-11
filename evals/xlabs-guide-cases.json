@@ -160,6 +160,7 @@
       "mustInclude": [
         "Troubleshooting – Broken Linux Environment",
         "Developing practical Linux troubleshooting skills.",
+        "service status and service logs",
         "Not verified"
       ],
       "mustNotInclude": [
