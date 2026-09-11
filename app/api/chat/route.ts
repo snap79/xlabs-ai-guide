@@ -87,7 +87,7 @@ function suppliesFocus(text: string, domain: Domain) {
   const value = text.toLowerCase();
   const intent = /want|practice|improve|diagnos|troubleshoot|focus|learn|work on/;
   const topic = domain === "kubernetes"
-    ? /crashloopbackoff|pod restarts?|probes?|events?|container state|deployments?/
+    ? /crashloopbackoff|pod[- ]restarts?|probes?|events?|container state|deployments?/
     : domain === "linux"
       ? /permissions?|services?|logs?|disk|process|ssh|startup|fail to start/
       : /routing|\bdns\b|firewall|subnets?|ports?|connectivity|packet|nat|mtu/;
@@ -95,7 +95,7 @@ function suppliesFocus(text: string, domain: Domain) {
 }
 
 const isAffirmation = (text: string) =>
-  /^(yes|yeah|yep|correct|right|that feels accurate|sounds accurate|ok|okay)[.!\s]*$/i.test(text.trim());
+  /^(yes(?:,? that feels accurate)?|yeah|yep|correct|right|that feels accurate|sounds accurate|ok|okay)[.!\s]*$/i.test(text.trim());
 const isSkip = (text: string) =>
   /^(skip|i don'?t know|not sure|unsure|no idea)[.!\s]*$/i.test(text.trim());
 const isRejection = (text: string) =>
