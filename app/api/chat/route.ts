@@ -116,8 +116,13 @@ function strength(text: string, domain: Domain) {
       ? [[/systemctl|service status/, "service status"], [/journalctl|logs?/, "service logs"], [/permissions?|ownership/, "permissions and ownership"], [/dependencies?/, "service dependencies"]]
       : [[/ping|connectivity/, "connectivity testing"], [/\bdns\b/, "DNS"], [/ports?/, "destination ports"], [/rout/, "routing"], [/firewall|security.?group/, "firewall rules"], [/listening/, "whether the destination is listening"]];
   for (const [pattern, label] of signals) if (pattern.test(value)) matches.push(label);
+  const formattedMatches = matches.length === 2
+    ? `${matches[0]} and ${matches[1]}`
+    : matches.length > 2
+      ? `${matches.slice(0, -1).join(", ")}, and ${matches.at(-1)}`
+      : matches[0];
   return matches.length
-    ? `You identified ${matches.join(", ")} as ${matches.length === 1 ? "a relevant diagnostic signal" : "relevant diagnostic signals"}.`
+    ? `You identified ${formattedMatches} as ${matches.length === 1 ? "a relevant diagnostic signal" : "relevant diagnostic signals"}.`
     : "You provided a relevant first diagnostic action for the scenario.";
 }
 
