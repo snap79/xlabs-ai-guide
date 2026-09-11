@@ -23,6 +23,7 @@ test("Linux troubleshooting has a bounded verified path", () => {
   assert.match(prompt, /A Linux service that was working is now failing to start\. What would you check first\?/);
   assert.match(prompt, /Troubleshooting – Broken Linux Environment/);
   assert.match(prompt, /Developing practical Linux troubleshooting skills\./);
+  assert.match(prompt, /This single answer did not yet demonstrate a broader Linux investigation\./);
   assert.match(chat, /Troubleshooting – Broken Linux Environment/);
 });
 
@@ -30,6 +31,7 @@ test("Networking troubleshooting has a bounded verified path", () => {
   assert.match(prompt, /An application cannot reach another service over the network\. What would you check first\?/);
   assert.match(prompt, /Troubleshooting – Broken Network Environment/);
   assert.match(prompt, /Developing practical networking troubleshooting skills\./);
+  assert.match(prompt, /This single answer did not yet demonstrate a broader end-to-end network investigation\./);
   assert.match(chat, /Troubleshooting – Broken Network Environment/);
 });
 
