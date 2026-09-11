@@ -217,6 +217,14 @@ export function Chat() {
                   )}
               </Message>
             ))}
+            {isBusy && messages.at(-1)?.role === "user" && (
+              <Message role="assistant">
+                <div role="status" aria-live="polite" className="flex items-center gap-2 text-muted-foreground">
+                  <span className="size-2 animate-pulse rounded-full bg-current" aria-hidden="true" />
+                  <span>Reviewing your answer…</span>
+                </div>
+              </Message>
+            )}
             {isAwaitingConfirmation && (
               <div className="ml-0 flex max-w-[88%] flex-col gap-2 rounded-2xl rounded-bl-md border bg-background p-3 shadow-sm">
                 <p className="text-sm font-medium">Is this recommendation right for you?</p>
