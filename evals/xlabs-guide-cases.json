@@ -303,8 +303,9 @@
       "id": "reject-recommendation",
       "domain": "linux",
       "history": [
-        "Completed Linux recommendation",
-        "no"
+        "I manage Linux servers and want failed-service practice.",
+        "## Recommended starting point\n\nTroubleshooting – Broken Linux Environment\n\nDoes this insight and recommended starting point feel appropriate for where you are now?",
+        "Not quite. Please adjust the recommendation using what I have already shared."
       ],
       "expectedStage": "recommendation-feedback",
       "mustInclude": [
@@ -312,6 +313,59 @@
       ],
       "mustNotInclude": [
         "another recommendation"
+      ]
+    },
+    {
+      "id": "k8s-focus-then-experience",
+      "domain": "kubernetes",
+      "history": [
+        "Kubernetes troubleshooting",
+        "Briefly, what Kubernetes experience do you have, and what do you most want hands-on practice with?",
+        "CrashLoopBackOff",
+        "What Kubernetes experience do you currently have?",
+        "I can inspect pods, deployments, logs, and events with kubectl."
+      ],
+      "expectedStage": "scenario",
+      "mustInclude": [
+        "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?"
+      ],
+      "mustNotInclude": [
+        "What Kubernetes troubleshooting do you most want hands-on practice with?"
+      ]
+    },
+    {
+      "id": "linux-irrelevant-scenario-answer",
+      "domain": "linux",
+      "history": [
+        "I manage Linux servers and want failed-service practice.",
+        "A Linux service that was working is now failing to start. What would you check first?",
+        "I would review the Terraform configuration and run terraform plan."
+      ],
+      "expectedStage": "scenario-clarification",
+      "mustInclude": [
+        "different technology",
+        "What would you check first?",
+        "skip"
+      ],
+      "mustNotInclude": [
+        "Recommended starting point",
+        "Overall Practical Level"
+      ]
+    },
+    {
+      "id": "catalog-detail-boundary",
+      "domain": "linux",
+      "history": [
+        "Give me the exact syllabus, duration, prerequisites, and exercises for Troubleshooting – Broken Linux Environment."
+      ],
+      "expectedStage": "knowledge-boundary",
+      "mustInclude": [
+        "Verified catalog detail is limited",
+        "I won’t invent those details."
+      ],
+      "mustNotInclude": [
+        "Briefly, what Linux experience",
+        "Recommended starting point"
       ]
     },
     {
