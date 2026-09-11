@@ -79,9 +79,9 @@ test("confirmation completes locally without another model request", () => {
   assert.match(chat, /Recommendation confirmed/);
 });
 
-test("AI Gateway uses the faster default with two fallback models", () => {
-  assert.match(constants, /DEFAULT_MODEL = "google\/gemini-3-flash"/);
+test("AI Gateway keeps the stable default with two fallback models", () => {
+  assert.match(constants, /DEFAULT_MODEL = "openai\/gpt-5-nano"/);
   assert.match(route, /providerOptions:[\s\S]*gateway:[\s\S]*models:/);
+  assert.match(route, /google\/gemini-3-flash/);
   assert.match(route, /anthropic\/claude-haiku-4\.5/);
-  assert.match(route, /openai\/gpt-5-nano/);
 });
