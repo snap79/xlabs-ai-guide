@@ -8,7 +8,18 @@ const route = readFileSync("app/api/chat/route.ts", "utf8");
 const engine = readFileSync("lib/xlabs-guide-engine.ts", "utf8");
 const catalog = readFileSync("lib/xlabs-verified-catalog.mjs", "utf8");
 const constants = readFileSync("lib/constants.ts", "utf8");
+const deliveryProtocol = readFileSync("AGENTS.md", "utf8");
+const packageJson = JSON.parse(readFileSync("package.json", "utf8"));
 const evalMatrix = JSON.parse(readFileSync("evals/xlabs-guide-cases.json", "utf8"));
+
+test("repository delivery protocol requires acceptance checks and verification", () => {
+  assert.match(deliveryProtocol, /acceptance checklist/i);
+  assert.match(deliveryProtocol, /Run `pnpm verify` and fix every failure/);
+  assert.match(deliveryProtocol, /run `pnpm eval:journeys` against the deployed URL/);
+  assert.match(deliveryProtocol, /Do not claim unverified XLabs levels/);
+  assert.equal(packageJson.scripts.verify, "pnpm test && pnpm type-check && pnpm build");
+  assert.equal(packageJson.scripts["verify:live"], "pnpm eval:all && pnpm eval:journeys");
+});
 
 test("eval matrix covers every supported domain and failure class", () => {
   assert.deepEqual(evalMatrix.supportedDomains, ["kubernetes", "linux", "networking"]);

@@ -75,6 +75,22 @@ test("configure an office network with OSPF counts as experience", () => {
   assert.match(deterministicGuideReply(messages), /server does not respond to ping/i);
 });
 
+test("tracing is a valid answer to the ping troubleshooting scenario", () => {
+  const messages = history(
+    ["user", "Networks"],
+    ["assistant", "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?"],
+    ["user", "Routing and I want ping troubleshooting"],
+    ["assistant", "What networking experience do you currently have?"],
+    ["user", "Configuring office network with OSPF"],
+    ["assistant", "A server does not respond to ping. What would you check first to distinguish a reachability issue from filtering or an unavailable destination?"],
+    ["user", "Tracing"],
+  );
+  const reply = deterministicGuideReply(messages);
+  assert.match(reply, /path tracing/);
+  assert.match(reply, /Troubleshooting – Broken Network Environment/);
+  assert.doesNotMatch(reply, /couldn’t connect that answer/);
+});
+
 test("explicit domain switch resets collected discovery facts", () => {
   const messages = history(
     ["user", "I know routing and want ping practice"],

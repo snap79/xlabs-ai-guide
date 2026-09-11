@@ -19,6 +19,12 @@
       "mustNeverInclude": ["Please describe one thing you have done in Networking, even briefly.\nPlease describe one thing you have done in Networking, even briefly."]
     },
     {
+      "id": "network-tracing-scenario-answer",
+      "turns": ["Networks", "Routing and I want ping troubleshooting", "Configuring office network with OSPF", "Tracing"],
+      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "server does not respond to ping", "path tracing"],
+      "mustNeverInclude": ["couldn’t connect that answer", "failed", "definitely expert"]
+    },
+    {
       "id": "network-combined-dns",
       "turns": ["I know IP addressing and want DNS troubleshooting practice", "I would verify DNS with dig"],
       "mustIncludeByTurn": ["IP address but not by hostname", "Troubleshooting – Broken Network Environment"],

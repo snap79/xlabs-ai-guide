@@ -230,7 +230,7 @@ function isPlausibleScenarioAnswer(text: string, domain: Domain) {
     ? /kubectl|pods?|logs?|events?|describe|container|probe|deployment|service|endpoints?|manifest|yaml|resource/
     : domain === "linux"
       ? /systemctl|journalctl|service|logs?|permissions?|ownership|disk|df\b|process|ssh|config|status|error/
-      : /ping|traceroute|trace|route|routing|dns|nslookup|dig|firewall|security.?group|acl|ports?|listen|connect|packet|nat|mtu|ip\b/;
+      : /ping|traceroute|tracing|trace|route|routing|dns|nslookup|dig|firewall|security.?group|acl|ports?|listen|connect|packet|nat|mtu|ip\b/;
   const diagnosticAction = /check|inspect|test|verify|review|look|run|trace|compare|confirm|describe|read/;
   return domainSignals.test(value) || (diagnosticAction.test(value) && text.trim().split(/\s+/).length >= 4);
 }
