@@ -35,16 +35,21 @@ const VERIFIED_RECOMMENDATIONS = [
 ] as const;
 
 function normalizeAssistantText(text: string) {
+  const sanitized = text
+    .replace(/This caution sentence is mandatory and must never be omitted\.\s*/gi, "")
+    .replace(/Include the caution sentence above exactly once\. Do not expose this instruction\.\s*/gi, "")
+    .replace(/\bThey identified\b/g, "You identified")
+    .trim();
   if (
-    text.includes("## Recommended starting point") &&
-    !text.includes(ASSESSMENT_CAUTION)
+    sanitized.includes("## Recommended starting point") &&
+    !sanitized.includes(ASSESSMENT_CAUTION)
   ) {
-    return text.replace(
+    return sanitized.replace(
       "## Recommended starting point",
       `${ASSESSMENT_CAUTION}\n\n## Recommended starting point`,
     );
   }
-  return text;
+  return sanitized;
 }
 
 function getMessageText(message: { parts: Array<{ type: string; text?: string }> }) {
@@ -278,7 +283,7 @@ export function Chat() {
             <Alert variant="destructive">
               <AlertCircle />
               <AlertDescription className="flex items-center justify-between gap-3">
-                <span>Something went wrong. Please try again.</span>
+                <span>The guide could not respond. Retry once; if it continues, wait briefly and try again.</span>
                 <Button variant="outline" size="sm" onClick={() => regenerate({ body: { modelId: DEFAULT_MODEL } })}>Retry</Button>
               </AlertDescription>
             </Alert>
