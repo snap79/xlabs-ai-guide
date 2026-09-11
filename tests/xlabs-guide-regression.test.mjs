@@ -65,6 +65,12 @@ test("rejection requests focused feedback instead of inventing an alternative", 
   assert.match(prompt, /Never invent an alternative merely to satisfy the rejection/);
 });
 
+test("slow first-token waits show a clear progress state", () => {
+  assert.match(chat, /Reviewing your answer…/);
+  assert.match(chat, /role="status"/);
+  assert.match(chat, /aria-live="polite"/);
+});
+
 test("confirmation completes locally without another model request", () => {
   const handler = chat.match(/const handleConfirmRecommendation = \(\) => \{([\s\S]*?)\n  \};/)?.[1] ?? "";
   assert.match(handler, /setCompletedRecommendation\(recommendedItem\)/);
