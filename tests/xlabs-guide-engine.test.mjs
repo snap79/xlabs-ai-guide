@@ -50,6 +50,31 @@ test("a missing-experience question does not advance on another focus answer", (
   assert.match(reply, /one thing you have done/i);
 });
 
+test("network configuration language counts as experience", () => {
+  const messages = history(
+    ["user", "Networking"],
+    ["assistant", "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?"],
+    ["user", "Routing and I need ping troubleshooting"],
+    ["assistant", "What networking experience do you currently have?"],
+    ["user", "Networks configuration"],
+  );
+  const state = buildGuideState(messages);
+  assert.match(state.experience, /configuration/i);
+  assert.match(deterministicGuideReply(messages), /server does not respond to ping/i);
+});
+
+test("configure an office network with OSPF counts as experience", () => {
+  const messages = history(
+    ["user", "Networking"],
+    ["assistant", "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?"],
+    ["user", "Routing and I need ping troubleshooting"],
+    ["assistant", "What networking experience do you currently have?"],
+    ["user", "Configure a network for office with OSPF"],
+  );
+  assert.match(buildGuideState(messages).experience, /OSPF/);
+  assert.match(deterministicGuideReply(messages), /server does not respond to ping/i);
+});
+
 test("explicit domain switch resets collected discovery facts", () => {
   const messages = history(
     ["user", "I know routing and want ping practice"],

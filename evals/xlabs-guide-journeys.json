@@ -13,6 +13,12 @@
       "mustNeverInclude": ["Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?\nBriefly"]
     },
     {
+      "id": "network-configuration-experience-report",
+      "turns": ["Networking", "Routing and I need ping troubleshooting", "Routing", "Networks configuration", "ping"],
+      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "one thing you have done", "server does not respond to ping", "Troubleshooting – Broken Network Environment"],
+      "mustNeverInclude": ["Please describe one thing you have done in Networking, even briefly.\nPlease describe one thing you have done in Networking, even briefly."]
+    },
+    {
       "id": "network-combined-dns",
       "turns": ["I know IP addressing and want DNS troubleshooting practice", "I would verify DNS with dig"],
       "mustIncludeByTurn": ["IP address but not by hostname", "Troubleshooting – Broken Network Environment"],

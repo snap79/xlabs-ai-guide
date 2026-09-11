@@ -88,7 +88,7 @@ const FOCUS_PATTERNS: Record<Domain, Array<[RegExp, string]>> = {
   ],
 };
 
-const EXPERIENCE_INTENT = /\b(use|used|using|manage|managed|know|understand|inspect|work|worked|experience|experienced|comfortable|familiar|can|years?)\b/i;
+const EXPERIENCE_INTENT = /\b(use|used|using|manage|managed|configure|configured|configuring|configuration|set up|setup|build|built|administer|administered|know|understand|inspect|work|worked|experience|experienced|comfortable|familiar|can|years?)\b/i;
 const FOCUS_INTENT = /want|need|practice|improve|diagnos|troubleshoot|focus|learn|work on|problem/i;
 const SWITCH_INTENT = /(?:switch|change|move|instead|now want|my goal is)\b/i;
 
@@ -110,6 +110,7 @@ function extractFocus(text: string, domain: Domain) {
 }
 
 function suppliesExperience(text: string, domain: Domain) {
+  if (/\b(no|little|limited) hands?-on experience\b|\bno experience\b|\bhave not worked\b|\bhaven'?t worked\b/i.test(text)) return true;
   return EXPERIENCE_INTENT.test(text) && EXPERIENCE_PATTERNS[domain].test(text.toLowerCase());
 }
 
@@ -123,6 +124,7 @@ function questionId(text: string): QuestionId | null {
   if (value.includes(CONFIRMATION.toLowerCase())) return null;
   if (value.includes(FEEDBACK.toLowerCase())) return "feedback";
   if (value.includes("what would you check first")) return value.includes("you can also say") ? "scenario-clarification" : "scenario";
+  if (value.includes("one thing you have done") || value.includes("current experience")) return "experience";
   const hasExperience = value.includes("experience do you") || value.includes("experience with");
   const hasFocus = value.includes("hands-on practice") || value.includes("troubleshooting do you most want");
   if (hasExperience && hasFocus) return "combined";
@@ -291,7 +293,8 @@ export function deterministicGuideReply(messages: UIMessage[]) {
     return config.combined;
   }
   if (!state.experience) {
-    if (state.askedQuestions.includes("experience")) return `Please describe one thing you have done with ${config.label}, even briefly.`;
+    if (state.clarificationCount >= 2) return `Please give one concrete ${config.label} task you have done, or say “no hands-on experience”.`;
+    if (state.askedQuestions.includes("experience")) return `Please describe one thing you have done in ${config.label}, even briefly.`;
     return config.experience;
   }
   if (!state.focus.length) {
