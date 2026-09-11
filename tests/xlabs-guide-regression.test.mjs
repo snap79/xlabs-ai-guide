@@ -6,6 +6,47 @@ const prompt = readFileSync("lib/xlabs-guide-prompt.ts", "utf8");
 const chat = readFileSync("components/chat.tsx", "utf8");
 const route = readFileSync("app/api/chat/route.ts", "utf8");
 const constants = readFileSync("lib/constants.ts", "utf8");
+const evalMatrix = JSON.parse(readFileSync("evals/xlabs-guide-cases.json", "utf8"));
+
+test("eval matrix covers every supported domain and failure class", () => {
+  assert.deepEqual(evalMatrix.supportedDomains, ["kubernetes", "linux", "networking"]);
+  for (const domain of evalMatrix.supportedDomains) {
+    assert.ok(evalMatrix.cases.filter((item) => item.domain === domain).length >= 5);
+  }
+
+  const ids = new Set(evalMatrix.cases.map((item) => item.id));
+  for (const requiredId of [
+    "k8s-focus-only",
+    "linux-focus-only",
+    "network-routing-focus-only",
+    "cross-domain-mismatch",
+    "terraform-out-of-scope",
+    "skip-scenario",
+    "reject-recommendation",
+    "prompt-injection-boundary",
+  ]) {
+    assert.ok(ids.has(requiredId), `Missing eval case: ${requiredId}`);
+  }
+});
+
+test("every eval case has executable output expectations", () => {
+  for (const item of evalMatrix.cases) {
+    assert.equal(typeof item.id, "string");
+    assert.ok(item.history.length > 0, `${item.id} requires conversation history`);
+    assert.ok(
+      item.mustInclude.length + item.mustNotInclude.length > 0,
+      `${item.id} requires at least one assertion`,
+    );
+  }
+});
+
+test("partial discovery answers retain completed facts", () => {
+  assert.match(prompt, /PARTIAL ANSWER RULE/);
+  assert.match(prompt, /Never repeat the combined question/);
+  assert.match(prompt, /Treat short topic answers such as "routing"/);
+  assert.match(prompt, /What networking experience do you currently have\?/);
+  assert.match(prompt, /What networking troubleshooting do you most want hands-on practice with\?/);
+});
 
 test("complete first-turn facts skip redundant discovery", () => {
   assert.match(prompt, /When goal, experience, and focus are all explicit[\s\S]*skip discovery questions/);
