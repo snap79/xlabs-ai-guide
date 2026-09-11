@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const prompt = readFileSync("lib/xlabs-guide-prompt.ts", "utf8");
 const chat = readFileSync("components/chat.tsx", "utf8");
 const route = readFileSync("app/api/chat/route.ts", "utf8");
+const constants = readFileSync("lib/constants.ts", "utf8");
 
 test("complete first-turn facts skip redundant discovery", () => {
   assert.match(prompt, /When goal, experience, and focus are all explicit[\s\S]*skip discovery questions/);
@@ -72,8 +73,9 @@ test("confirmation completes locally without another model request", () => {
   assert.match(chat, /Recommendation confirmed/);
 });
 
-test("AI Gateway has two fallback models", () => {
+test("AI Gateway uses the faster default with two fallback models", () => {
+  assert.match(constants, /DEFAULT_MODEL = "google\/gemini-3-flash"/);
   assert.match(route, /providerOptions:[\s\S]*gateway:[\s\S]*models:/);
-  assert.match(route, /google\/gemini-3-flash/);
   assert.match(route, /anthropic\/claude-haiku-4\.5/);
+  assert.match(route, /openai\/gpt-5-nano/);
 });
