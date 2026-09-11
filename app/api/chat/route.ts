@@ -164,7 +164,15 @@ function deterministicReply(messages: UIMessage[]) {
     if (/starting point|suggest/i.test(lastUser.text)) {
       return "There isn’t enough verified catalog information to offer a different precise starting point. Restart the guide if you’d like to assess another supported goal.";
     }
-    return recommendation(domain, "", true);
+    const priorRecommendationIndex = entries.findIndex(
+      (entry) => entry.role === "assistant" && entry.text.includes(CONFIRMATION),
+    );
+    const priorScenarioAnswer = priorRecommendationIndex > 0
+      ? [...entries.slice(0, priorRecommendationIndex)]
+          .reverse()
+          .find((entry) => entry.role === "user")?.text ?? ""
+      : "";
+    return recommendation(domain, priorScenarioAnswer, isSkip(priorScenarioAnswer));
   }
 
   const awaitingScenarioAnswer =
