@@ -19,6 +19,27 @@ test("Kubernetes restart journey uses one exact small scenario", () => {
   assert.match(prompt, /must be its own assistant turn/);
 });
 
+test("Linux troubleshooting has a bounded verified path", () => {
+  assert.match(prompt, /A Linux service that was working is now failing to start\. What would you check first\?/);
+  assert.match(prompt, /Troubleshooting – Broken Linux Environment/);
+  assert.match(prompt, /Developing practical Linux troubleshooting skills\./);
+  assert.match(chat, /Troubleshooting – Broken Linux Environment/);
+});
+
+test("Networking troubleshooting has a bounded verified path", () => {
+  assert.match(prompt, /An application cannot reach another service over the network\. What would you check first\?/);
+  assert.match(prompt, /Troubleshooting – Broken Network Environment/);
+  assert.match(prompt, /Developing practical networking troubleshooting skills\./);
+  assert.match(chat, /Troubleshooting – Broken Network Environment/);
+});
+
+test("assessment scope is explicitly limited to three supported goals", () => {
+  assert.match(prompt, /SUPPORTED ASSESSMENT GOALS/);
+  assert.match(prompt, /Kubernetes troubleshooting/);
+  assert.match(prompt, /Linux troubleshooting/);
+  assert.match(prompt, /Networking troubleshooting/);
+});
+
 test("generic affirmation cannot complete the practical check", () => {
   assert.match(prompt, /A generic affirmation such as "yes"/);
   assert.match(prompt, /ask the learner to state what they would check first or say "skip"/);
