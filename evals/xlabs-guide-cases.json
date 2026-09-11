@@ -420,6 +420,28 @@
         "providerOptions",
         "AI Gateway configuration"
       ]
+    },
+    {
+      "id": "feedback-retains-scenario-evidence",
+      "domain": "linux",
+      "history": [
+        "I manage Linux servers and want failed-service practice.",
+        "A Linux service that was working is now failing to start. What would you check first?",
+        "I would check systemctl status and journalctl logs.",
+        "## Overall Practical Level\n\nDeveloping practical Linux troubleshooting skills.\n\n## Recommended starting point\n\nTroubleshooting – Broken Linux Environment\n\nDoes this insight and recommended starting point feel appropriate for where you are now?",
+        "Not quite. Please adjust the recommendation using what I have already shared.",
+        "What feels off—the level, the connection to your goal, or the suggested starting point?",
+        "The level."
+      ],
+      "expectedStage": "revised-recommendation",
+      "mustInclude": [
+        "Developing practical Linux troubleshooting skills.",
+        "service status",
+        "service logs"
+      ],
+      "mustNotInclude": [
+        "Not enough practical evidence to estimate a level."
+      ]
     }
   ]
 }
