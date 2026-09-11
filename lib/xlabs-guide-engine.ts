@@ -120,7 +120,7 @@ function suppliesFocus(text: string, domain: Domain) {
   return topics.length > 0 && (FOCUS_INTENT.test(text) || text.trim().split(/\s+/).length <= 5);
 }
 
-function questionId(text: string, domain: Domain): QuestionId | null {
+function questionId(text: string): QuestionId | null {
   const value = text.toLowerCase().replace(/[“”"']/g, "").trim();
   if (value.includes(CONFIRMATION.toLowerCase())) return null;
   if (value.includes(FEEDBACK.toLowerCase())) return "feedback";
@@ -150,7 +150,7 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
   for (const entry of entries) {
     if (entry.role === "assistant") {
       if (state.domain) {
-        pending = questionId(entry.text, state.domain);
+        pending = questionId(entry.text);
         if (pending) state.askedQuestions.push(pending);
       }
       continue;
@@ -277,7 +277,7 @@ export function deterministicGuideReply(messages: UIMessage[]) {
     return recommendation(state.domain, priorAnswer, isSkip(priorAnswer));
   }
 
-  const pending = questionId(lastAssistant, state.domain);
+  const pending = questionId(lastAssistant);
   if ((pending === "scenario" || pending === "scenario-clarification") && isAffirmation(last.text)) return "What would you check first? You can also say “skip”.";
   if (state.scenarioSkipped) return recommendation(state.domain, "", true);
   if (state.scenarioAnswer) {
