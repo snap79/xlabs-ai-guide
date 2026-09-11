@@ -195,7 +195,8 @@
         "What networking experience do you currently have?"
       ],
       "mustNotInclude": [
-        "what troubleshooting do you most want hands-on practice with?"
+        "what troubleshooting do you most want hands-on practice with?",
+        "Networking:"
       ]
     },
     {
