@@ -121,7 +121,13 @@ function strength(text: string, domain: Domain) {
     : "You provided a relevant first diagnostic action for the scenario.";
 }
 
-function recommendation(domain: Domain, answer = "", skipped = false) {
+function recommendation(
+  domain: Domain,
+  answer = "",
+  skipped = false,
+  levelOverride?: string,
+  whyOverride?: string,
+) {
   const config = CONFIG[domain];
   const strengths = skipped
     ? "You clearly stated a relevant learning goal and practice focus."
@@ -129,8 +135,9 @@ function recommendation(domain: Domain, answer = "", skipped = false) {
   const growth = skipped
     ? "The scenario was skipped, so this recommendation is based on limited practical evidence and does not estimate demonstrated skill."
     : config.growth;
-  const level = skipped ? "Not enough practical evidence to estimate a level." : config.level;
-  return `## Strengths\n\n${strengths}\n\n## Growth Areas\n\n${growth}\n\n## Overall Practical Level\n\n${level}\n\n${CAUTION}\n\n## Recommended starting point\n\n${config.item}\n\n## Level\n\nNot verified\n\n## Why it fits\n\n${config.why}\n\n## What you’ll practice\n\nVerified catalog detail is limited; no syllabus or learning outcomes are verified for this item.\n\n${CONFIRMATION}`;
+  const level = levelOverride ?? (skipped ? "Not enough practical evidence to estimate a level." : config.level);
+  const why = whyOverride ?? config.why;
+  return `## Strengths\n\n${strengths}\n\n## Growth Areas\n\n${growth}\n\n## Overall Practical Level\n\n${level}\n\n${CAUTION}\n\n## Recommended starting point\n\n${config.item}\n\n## Level\n\nNot verified\n\n## Why it fits\n\n${why}\n\n## What you’ll practice\n\nVerified catalog detail is limited; no syllabus or learning outcomes are verified for this item.\n\n${CONFIRMATION}`;
 }
 
 function deterministicReply(messages: UIMessage[]) {
@@ -172,6 +179,23 @@ function deterministicReply(messages: UIMessage[]) {
           .reverse()
           .find((entry) => entry.role === "user")?.text ?? ""
       : "";
+    if (/level/i.test(lastUser.text)) {
+      return recommendation(
+        domain,
+        priorScenarioAnswer,
+        isSkip(priorScenarioAnswer),
+        "Insufficient practical evidence to estimate a level confidently.",
+      );
+    }
+    if (/connection|goal|fit/i.test(lastUser.text)) {
+      return recommendation(
+        domain,
+        priorScenarioAnswer,
+        isSkip(priorScenarioAnswer),
+        undefined,
+        `The verified title establishes topic alignment with your ${config.label} goal only. The available catalog facts are insufficient to verify a stronger connection.`,
+      );
+    }
     return recommendation(domain, priorScenarioAnswer, isSkip(priorScenarioAnswer));
   }
 
