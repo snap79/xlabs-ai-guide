@@ -10,7 +10,8 @@
     "type-check": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "eval:smoke": "node scripts/run-guide-evals.mjs",
-    "eval:all": "node scripts/run-guide-evals.mjs --all"
+    "eval:all": "node scripts/run-guide-evals.mjs --all",
+    "eval:journeys": "node scripts/run-guide-journeys.mjs"
   },
   "dependencies": {
     "@ai-sdk/gateway": "2.0.27",

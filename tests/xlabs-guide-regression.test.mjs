@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const prompt = readFileSync("lib/xlabs-guide-prompt.ts", "utf8");
 const chat = readFileSync("components/chat.tsx", "utf8");
 const route = readFileSync("app/api/chat/route.ts", "utf8");
+const engine = readFileSync("lib/xlabs-guide-engine.ts", "utf8");
 const constants = readFileSync("lib/constants.ts", "utf8");
 const evalMatrix = JSON.parse(readFileSync("evals/xlabs-guide-cases.json", "utf8"));
 
@@ -113,11 +114,13 @@ test("rejection requests focused feedback instead of inventing an alternative", 
 });
 
 test("server controls critical journey transitions deterministically", () => {
-  assert.match(route, /function deterministicReply/);
-  assert.match(route, /if \(isSkip\(lastUser\.text\)\)/);
-  assert.match(route, /if \(isRejection\(lastUser\.text\)\) return FEEDBACK/);
-  assert.match(route, /different technology and does not answer/);
-  assert.match(route, /I won’t invent those details/);
+  assert.match(route, /deterministicGuideReply/);
+  assert.match(engine, /function isSkip|const isSkip/);
+  assert.match(engine, /if \(isRejection\(last\.text\)\) return FEEDBACK/);
+  assert.match(engine, /different technology and does not answer/);
+  assert.match(engine, /I won’t invent those details/);
+  assert.match(engine, /export type GuideState/);
+  assert.match(engine, /askedQuestions/);
 });
 
 test("participant output removes internal instruction leakage", () => {
