@@ -14,7 +14,7 @@ test("complete first-turn facts skip redundant discovery", () => {
 
 test("Kubernetes restart journey uses one exact small scenario", () => {
   const scenario = "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?";
-  assert.equal(prompt.split(scenario).length - 1, 2);
+  assert.equal(prompt.split(scenario).length - 1, 1);
   assert.match(prompt, /Present exactly one short scenario/);
   assert.match(prompt, /must be its own assistant turn/);
 });
