@@ -1,4 +1,4 @@
-export const DEFAULT_MODEL = "google/gemini-3-flash";
+export const DEFAULT_MODEL = "openai/gpt-5-nano";
 
 export const SUPPORTED_MODELS = [
   "amazon/nova-lite",
