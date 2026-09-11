@@ -167,7 +167,12 @@ function deterministicReply(messages: UIMessage[]) {
     return recommendation(domain, "", true);
   }
 
-  if (lastAssistant?.text.includes(config.scenario)) {
+  const awaitingScenarioAnswer =
+    lastAssistant?.text.includes(config.scenario) ||
+    lastAssistant?.text === "What would you check first? You can also say “skip”." ||
+    lastAssistant?.text.includes(`does not answer the ${config.label} scenario`);
+
+  if (awaitingScenarioAnswer) {
     if (isAffirmation(lastUser.text)) return "What would you check first? You can also say “skip”.";
     if (isSkip(lastUser.text)) return recommendation(domain, "", true);
     const answerDomain = detectDomain(lastUser.text);
