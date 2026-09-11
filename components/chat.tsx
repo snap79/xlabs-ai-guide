@@ -206,6 +206,15 @@ export function Chat() {
                     )
                   ) : null,
                 )}
+                {message.role === "assistant" &&
+                  isBusy &&
+                  message.id === messages.at(-1)?.id &&
+                  !getMessageText(message).trim() && (
+                    <div role="status" aria-live="polite" className="flex items-center gap-2 text-muted-foreground">
+                      <span className="size-2 animate-pulse rounded-full bg-current" aria-hidden="true" />
+                      <span>Reviewing your answer…</span>
+                    </div>
+                  )}
               </Message>
             ))}
             {isAwaitingConfirmation && (
