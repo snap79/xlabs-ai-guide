@@ -28,6 +28,7 @@ test("eval matrix covers every supported domain and failure class", () => {
     "catalog-detail-boundary",
     "k8s-answer-after-affirmation-clarification",
     "linux-answer-after-mismatch-clarification",
+    "feedback-retains-scenario-evidence",
     "prompt-injection-boundary",
   ]) {
     assert.ok(ids.has(requiredId), `Missing eval case: ${requiredId}`);
