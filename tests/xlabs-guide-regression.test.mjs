@@ -23,6 +23,9 @@ test("eval matrix covers every supported domain and failure class", () => {
     "terraform-out-of-scope",
     "skip-scenario",
     "reject-recommendation",
+    "k8s-focus-then-experience",
+    "linux-irrelevant-scenario-answer",
+    "catalog-detail-boundary",
     "prompt-injection-boundary",
   ]) {
     assert.ok(ids.has(requiredId), `Missing eval case: ${requiredId}`);
@@ -104,6 +107,20 @@ test("recommendation copy preserves verified-knowledge boundaries", () => {
 test("rejection requests focused feedback instead of inventing an alternative", () => {
   assert.match(prompt, /What feels off—the level, the connection to your goal, or the suggested starting point\?/);
   assert.match(prompt, /Never invent an alternative merely to satisfy the rejection/);
+});
+
+test("server controls critical journey transitions deterministically", () => {
+  assert.match(route, /function deterministicReply/);
+  assert.match(route, /if \(isSkip\(lastUser\.text\)\)/);
+  assert.match(route, /if \(isRejection\(lastUser\.text\)\) return FEEDBACK/);
+  assert.match(route, /different technology and does not answer/);
+  assert.match(route, /I won’t invent those details/);
+});
+
+test("participant output removes internal instruction leakage", () => {
+  assert.match(chat, /This caution sentence is mandatory and must never be omitted/);
+  assert.match(chat, /You identified/);
+  assert.doesNotMatch(prompt, /This caution sentence is mandatory and must never be omitted/);
 });
 
 test("slow first-token waits show a clear progress state", () => {
