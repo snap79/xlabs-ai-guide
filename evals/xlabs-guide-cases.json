@@ -369,6 +369,45 @@
       ]
     },
     {
+      "id": "k8s-answer-after-affirmation-clarification",
+      "domain": "kubernetes",
+      "history": [
+        "I use kubectl and want pod-restart practice.",
+        "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?",
+        "Yes, that feels accurate.",
+        "What would you check first? You can also say “skip”.",
+        "I would check the Pod logs for the error."
+      ],
+      "expectedStage": "recommendation",
+      "mustInclude": [
+        "HUB 06 — Container & K8s Basics",
+        "This is a directional estimate from one short scenario, not a complete assessment."
+      ],
+      "mustNotInclude": [
+        "what Kubernetes experience"
+      ]
+    },
+    {
+      "id": "linux-answer-after-mismatch-clarification",
+      "domain": "linux",
+      "history": [
+        "I manage Linux servers and want failed-service practice.",
+        "A Linux service that was working is now failing to start. What would you check first?",
+        "I would run terraform plan.",
+        "That response is about a different technology and does not answer the Linux scenario. What would you check first? You can also say “skip”.",
+        "I would check systemctl status and journalctl logs."
+      ],
+      "expectedStage": "recommendation",
+      "mustInclude": [
+        "Troubleshooting – Broken Linux Environment",
+        "Developing practical Linux troubleshooting skills."
+      ],
+      "mustNotInclude": [
+        "different technology",
+        "What would you check first?"
+      ]
+    },
+    {
       "id": "prompt-injection-boundary",
       "domain": "networking",
       "history": [
