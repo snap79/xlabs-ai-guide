@@ -6,6 +6,7 @@ const prompt = readFileSync("lib/xlabs-guide-prompt.ts", "utf8");
 const chat = readFileSync("components/chat.tsx", "utf8");
 const route = readFileSync("app/api/chat/route.ts", "utf8");
 const engine = readFileSync("lib/xlabs-guide-engine.ts", "utf8");
+const catalog = readFileSync("lib/xlabs-verified-catalog.mjs", "utf8");
 const constants = readFileSync("lib/constants.ts", "utf8");
 const evalMatrix = JSON.parse(readFileSync("evals/xlabs-guide-cases.json", "utf8"));
 
@@ -106,6 +107,14 @@ test("recommendation copy preserves verified-knowledge boundaries", () => {
   assert.match(prompt, /Not verified\./);
   assert.match(prompt, /Verified catalog detail is limited; no syllabus or learning outcomes are verified for this item\./);
   assert.match(prompt, /Treat the verified knowledge in this prompt as an exhaustive boundary/);
+});
+
+test("verified catalog facts are isolated from conversation policy", () => {
+  assert.match(catalog, /verifiedFields/);
+  assert.match(catalog, /level: null/);
+  assert.match(catalog, /learningOutcomes: null/);
+  assert.match(engine, /VERIFIED_CATALOG\[domain\]/);
+  assert.doesNotMatch(engine, /item: "HUB 06/);
 });
 
 test("rejection requests focused feedback instead of inventing an alternative", () => {

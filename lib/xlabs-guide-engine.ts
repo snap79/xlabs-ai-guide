@@ -1,4 +1,5 @@
 import type { UIMessage } from "ai";
+import { LIMITED_CATALOG_DETAIL, UNVERIFIED_LEVEL, VERIFIED_CATALOG } from "./xlabs-verified-catalog.mjs";
 
 export type Domain = "kubernetes" | "linux" | "networking";
 type QuestionId = "combined" | "experience" | "focus" | "scenario" | "scenario-clarification" | "feedback";
@@ -25,7 +26,6 @@ const CONFIG = {
     experience: "What Kubernetes experience do you currently have?",
     focus: "What Kubernetes troubleshooting do you most want hands-on practice with?",
     defaultScenario: "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?",
-    item: "HUB 06 — Container & K8s Basics",
     level: "Developing practical Kubernetes troubleshooting skills.",
     growth: "This single answer did not yet demonstrate a broader Kubernetes investigation.",
     why: "The verified title identifies HUB 06 as related to containers and Kubernetes. This matches your stated Kubernetes goal. No more specific fit can be verified from the available catalog facts.",
@@ -37,7 +37,6 @@ const CONFIG = {
     experience: "What Linux experience do you currently have?",
     focus: "What Linux troubleshooting do you most want hands-on practice with?",
     defaultScenario: "A Linux service that was working is now failing to start. What would you check first?",
-    item: "Troubleshooting – Broken Linux Environment",
     level: "Developing practical Linux troubleshooting skills.",
     growth: "This single answer did not yet demonstrate a broader Linux investigation.",
     why: "The verified title identifies this XLabs item as related to troubleshooting a broken Linux environment. This matches your stated Linux troubleshooting goal. No more specific fit can be verified from the available catalog facts.",
@@ -49,7 +48,6 @@ const CONFIG = {
     experience: "What networking experience do you currently have?",
     focus: "What networking troubleshooting do you most want hands-on practice with?",
     defaultScenario: "An application cannot reach another service over the network. What would you check first?",
-    item: "Troubleshooting – Broken Network Environment",
     level: "Developing practical networking troubleshooting skills.",
     growth: "This single answer did not yet demonstrate a broader end-to-end network investigation.",
     why: "The verified title identifies this XLabs item as related to troubleshooting a broken network environment. This matches your stated networking troubleshooting goal. No more specific fit can be verified from the available catalog facts.",
@@ -237,11 +235,12 @@ function isPlausibleScenarioAnswer(text: string, domain: Domain) {
 
 function recommendation(domain: Domain, answer = "", skipped = false, levelOverride?: string, whyOverride?: string) {
   const config = CONFIG[domain];
+  const catalogItem = VERIFIED_CATALOG[domain];
   const strengths = skipped ? "You clearly stated a relevant learning goal and practice focus." : strength(answer, domain);
   const growth = skipped ? "The scenario was skipped, so this recommendation is based on limited practical evidence and does not estimate demonstrated skill." : config.growth;
   const level = levelOverride ?? (skipped ? "Not enough practical evidence to estimate a level." : config.level);
   const why = whyOverride ?? config.why;
-  return `## Strengths\n\n${strengths}\n\n## Growth Areas\n\n${growth}\n\n## Overall Practical Level\n\n${level}\n\n${CAUTION}\n\n## Recommended starting point\n\n${config.item}\n\n## Level\n\nNot verified\n\n## Why it fits\n\n${why}\n\n## What you’ll practice\n\nVerified catalog detail is limited; no syllabus or learning outcomes are verified for this item.\n\n${CONFIRMATION}`;
+  return `## Strengths\n\n${strengths}\n\n## Growth Areas\n\n${growth}\n\n## Overall Practical Level\n\n${level}\n\n${CAUTION}\n\n## Recommended starting point\n\n${catalogItem.title}\n\n## Level\n\n${catalogItem.level ?? UNVERIFIED_LEVEL}\n\n## Why it fits\n\n${why}\n\n## What you’ll practice\n\n${catalogItem.learningOutcomes ?? LIMITED_CATALOG_DETAIL}\n\n${CONFIRMATION}`;
 }
 
 export function deterministicGuideReply(messages: UIMessage[]) {
@@ -266,7 +265,7 @@ export function deterministicGuideReply(messages: UIMessage[]) {
 
   if (lastAssistant.includes(CONFIRMATION)) {
     if (isRejection(last.text)) return FEEDBACK;
-    if (isAcceptance(last.text)) return `Thanks for confirming. Start with ${config.item}.`;
+    if (isAcceptance(last.text)) return `Thanks for confirming. Start with ${VERIFIED_CATALOG[state.domain].title}.`;
   }
   if (lastAssistant.includes(FEEDBACK)) {
     const priorRecommendationIndex = entries.findIndex((entry) => entry.role === "assistant" && entry.text.includes(CONFIRMATION));
