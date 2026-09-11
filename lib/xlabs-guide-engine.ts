@@ -90,7 +90,7 @@ const FOCUS_PATTERNS: Record<Domain, Array<[RegExp, string]>> = {
   ],
 };
 
-const EXPERIENCE_INTENT = /\b(use|used|using|manage|managed|know|understand|inspect|work|worked|experience|experienced|comfortable|familiar|can|beginner|basic|advanced|years?)\b/i;
+const EXPERIENCE_INTENT = /\b(use|used|using|manage|managed|know|understand|inspect|work|worked|experience|experienced|comfortable|familiar|can|years?)\b/i;
 const FOCUS_INTENT = /want|need|practice|improve|diagnos|troubleshoot|focus|learn|work on|problem/i;
 const SWITCH_INTENT = /(?:switch|change|move|instead|now want|my goal is)\b/i;
 

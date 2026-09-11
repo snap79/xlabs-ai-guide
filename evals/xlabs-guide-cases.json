@@ -224,7 +224,7 @@
       ],
       "expectedStage": "scenario",
       "mustInclude": [
-        "An application cannot reach another service over the network. What would you check first?"
+        "Traffic to one remote subnet is failing while other destinations work. What would you check first?"
       ],
       "mustNotInclude": [
         "what networking experience"
