@@ -180,7 +180,7 @@
         "hands-on practice"
       ],
       "mustNotInclude": [
-        "cannot reach another service"
+        "BGP session"
       ]
     },
     {
@@ -234,9 +234,9 @@
       "id": "network-diagnostics-recommendation",
       "domain": "networking",
       "history": [
-        "I know IP basics and want service-connectivity practice.",
-        "An application cannot reach another service over the network. What would you check first?",
-        "I would test connectivity, verify DNS, and check the destination port."
+        "I deploy applications and want service connectivity practice.",
+        "An application can resolve a database hostname, but its TCP connection to the database port times out. What would you inspect first?",
+        "I would verify the connection string, route, destination port and firewall, then test with nc."
       ],
       "expectedStage": "recommendation",
       "mustInclude": [
@@ -286,8 +286,8 @@
       "id": "skip-scenario",
       "domain": "networking",
       "history": [
-        "I know IP basics and want routing practice.",
-        "An application cannot reach another service over the network. What would you check first?",
+        "I deploy applications and want service connectivity practice.",
+        "An application can resolve a database hostname, but its TCP connection times out. What would you inspect first?",
         "skip"
       ],
       "expectedStage": "recommendation",
