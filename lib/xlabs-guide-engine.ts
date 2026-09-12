@@ -194,7 +194,7 @@ export function scoreScenarioAnswer(text: string, domain: Domain, competencyId?:
   const evidenceScore = evidenceCount >= 3 ? 2 : evidenceCount >= 1 ? 1 : 0;
   const actionScore = hasSequence ? 2 : hasAction ? 1 : 0;
   const hypothesisScore = hasHypothesis && evidenceCount >= 2 ? 2 : hasHypothesis ? 1 : 0;
-  const safetyScore = hasSafety ? 2 : evidenceCount >= 2 ? 1 : 0;
+  const safetyScore = hasSafety ? 2 : 0;
   const validationScore = hasValidation ? 2 : 0;
   const total = evidenceScore + actionScore + hypothesisScore + safetyScore + validationScore;
   const level = total >= 9 ? "Advanced" : total >= 7 ? "Independent" : total >= 4 ? "Developing" : "Foundation";
