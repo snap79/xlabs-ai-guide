@@ -79,6 +79,24 @@
       "mustNeverInclude": ["does not respond to ping", "Does this insight"]
     },
     {
+      "id": "devops-networking-foundation",
+      "turns": ["I deploy applications and want service connectivity troubleshooting", "nc", "The connection timed out."],
+      "mustIncludeByTurn": ["TCP connection to the database port times out", "What result did it show", "Foundation practical Networking troubleshooting evidence"],
+      "mustNeverInclude": ["BGP session", "OSPF adjacency"]
+    },
+    {
+      "id": "devops-networking-developing",
+      "turns": ["I deploy services and want application connectivity troubleshooting", "I would inspect the connection string, DNS result, routing table, TCP port and firewall, then use nc to determine whether configuration, routing or filtering blocks the connection."],
+      "mustIncludeByTurn": ["TCP connection to the database port times out", "Developing practical Networking troubleshooting evidence"],
+      "mustNeverInclude": ["BGP session", "OSPF adjacency"]
+    },
+    {
+      "id": "devops-networking-advanced",
+      "turns": ["I operate production applications and want advanced service connectivity troubleshooting", "First I would preserve the configuration and inspect the connection string, DNS answer, routing table, TCP port, listening socket, security group, nc and tcpdump. I would compare a working source to determine whether configuration, routing, service state or filtering is responsible, avoid changes until evidence is captured, apply one bounded correction, then verify the TCP connection and confirm the application request succeeds."],
+      "mustIncludeByTurn": ["TCP connection to the database port times out", "Advanced practical Networking troubleshooting evidence"],
+      "mustNeverInclude": ["BGP session", "OSPF adjacency"]
+    },
+    {
       "id": "network-static-route",
       "turns": ["I configure office routers and need static route troubleshooting", "I would inspect the routing table, prefix and next hop, then test the return path with ping and traceroute"],
       "mustIncludeByTurn": ["static route change", "Static routing scenario"],
