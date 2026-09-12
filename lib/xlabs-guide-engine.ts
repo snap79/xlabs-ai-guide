@@ -106,6 +106,7 @@ function suppliesFocus(text: string, domain: Domain) {
 function questionId(text: string): QuestionId | null {
   const value = text.toLowerCase().replace(/[“”"']/g, "").trim();
   if (value.includes(FEEDBACK.toLowerCase())) return "feedback";
+  if (value.includes("what result did it show") || value.includes("what did that show")) return "scenario-clarification";
   if (value.includes("what would you check first") || value.includes("what would you inspect first") || value.includes("what you would inspect first")) return value.includes("you can also say") || value.includes("or say skip") ? "scenario-clarification" : "scenario";
   if (value.includes("one thing you have done") || value.includes("current experience")) return "experience";
   const hasExperience = value.includes("experience do you") || value.includes("experience with");
@@ -160,7 +161,11 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
 
     if (pending === "scenario" || pending === "scenario-clarification") {
       if (isSkip(entry.text)) state.scenarioSkipped = true;
-      else if (!isAffirmation(entry.text)) state.scenarioAnswer = entry.text;
+      else if (!isAffirmation(entry.text)) {
+        state.scenarioAnswer = pending === "scenario-clarification" && state.scenarioAnswer
+          ? `${state.scenarioAnswer}\n${entry.text}`
+          : entry.text;
+      }
     }
     pending = null;
   }
@@ -194,7 +199,7 @@ export function scoreScenarioAnswer(text: string, domain: Domain, competencyId?:
   const total = evidenceScore + actionScore + hypothesisScore + safetyScore + validationScore;
   const level = total >= 9 ? "Advanced" : total >= 7 ? "Independent" : total >= 4 ? "Developing" : "Foundation";
   const demonstrated = [
-    evidenceScore ? "relevant evidence collection" : "",
+    evidenceScore ? (evidenceCount >= 2 ? "relevant evidence collection" : "a relevant diagnostic signal") : "",
     actionScore ? "a diagnostic action" : "",
     hypothesisScore ? "hypothesis-driven reasoning" : "",
     safetyScore ? "change-safety awareness" : "",
@@ -213,6 +218,16 @@ function isPlausibleScenarioAnswer(text: string, domain: Domain, competencyId?: 
   const selected = competencyById(domain, competencyId);
   return uniqueMatches(text.toLowerCase(), selected.evidence) > 0
     || (/check|inspect|test|verify|review|look|run|trace|compare|confirm|describe|read/i.test(text) && text.trim().split(/\s+/).length >= 4);
+}
+
+function needsScenarioFollowUp(text: string, domain: Domain, competencyId?: string | null) {
+  const score = scoreScenarioAnswer(text, domain, competencyId);
+  return score.evidenceCount <= 1 && score.total <= 2;
+}
+
+function scenarioFollowUp(domain: Domain, competencyId?: string | null) {
+  const selected = competencyById(domain, competencyId);
+  return `${selected.label}: that is a relevant first action, but the tool name alone is not enough to estimate your practical level. What result did it show, what cause would that suggest, and what would you verify next? You can also say “skip”.`;
 }
 
 function recommendation(domain: Domain, competencyId: string | null, answer = "", skipped = false, levelOverride?: string, whyOverride?: string) {
@@ -281,6 +296,9 @@ export function deterministicGuideReply(messages: UIMessage[]) {
     const answerDomain = detectDomain(state.scenarioAnswer);
     if (/terraform/i.test(state.scenarioAnswer) || (answerDomain && answerDomain !== state.domain)) return `That response is about a different technology and does not answer the ${config.label} scenario. Please state what you would inspect first and why, or say “skip”.`;
     if (!isPlausibleScenarioAnswer(state.scenarioAnswer, state.domain, competencyId)) return `I couldn’t connect that answer to the ${config.label} scenario. Please state what you would inspect first and why, or say “skip”.`;
+    if (!state.askedQuestions.includes("scenario-clarification") && needsScenarioFollowUp(state.scenarioAnswer, state.domain, competencyId)) {
+      return scenarioFollowUp(state.domain, competencyId);
+    }
     return recommendation(state.domain, competencyId, state.scenarioAnswer);
   }
 
