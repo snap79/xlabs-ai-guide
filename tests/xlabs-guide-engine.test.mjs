@@ -76,6 +76,12 @@ test("configure an office network with OSPF counts as experience", () => {
   assert.match(deterministicGuideReply(messages), /server does not respond to ping/i);
 });
 
+test("operating a BGP network counts as current experience", () => {
+  const messages = history(["user", "I operate BGP networks and want advanced BGP troubleshooting practice"]);
+  assert.match(buildGuideState(messages).experience, /operate BGP networks/i);
+  assert.match(deterministicGuideReply(messages), /BGP session is established/i);
+});
+
 test("tracing remains valid but receives one evidence-seeking follow-up before scoring", () => {
   const messages = history(
     ["user", "Networks"],
@@ -289,6 +295,15 @@ test("does not award change-safety awareness without an explicit safety step", (
   );
   assert.doesNotMatch(score.demonstrated.join(" "), /change-safety awareness/);
   assert.ok(score.missing.includes("a safe, bounded next step"));
+});
+
+test("recognizes an explicitly stated diagnostic hypothesis", () => {
+  const score = scoreScenarioAnswer(
+    "I would inspect logs and events, form a cause hypothesis, preserve the manifest before changing it, and then verify the Pod stays ready.",
+    "kubernetes",
+    "pod-failures",
+  );
+  assert.match(score.demonstrated.join(" "), /hypothesis-driven reasoning/);
 });
 
 test("recommendation text contains one confirmation surface only", () => {
