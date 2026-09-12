@@ -13,8 +13,6 @@ import { Streamdown } from "streamdown";
 const INTRODUCTION =
   "Hi, I’m the XLabs AI Guide. I’ll ask a few short questions and use one small practical scenario to suggest a suitable starting point. What would you like to improve?";
 
-const CONFIRMATION_QUESTION =
-  "Does this insight and recommended starting point feel appropriate for where you are now?";
 const ASSESSMENT_CAUTION =
   "This is a directional estimate from one short scenario, not a complete assessment.";
 
@@ -78,7 +76,7 @@ export function Chat() {
     !completedRecommendation &&
     !isOutOfCoverage &&
     !isBusy &&
-    latestAssistantText.includes(CONFIRMATION_QUESTION) &&
+    latestAssistantText.includes("## Recommended starting point") &&
     recommendedItem !== null;
 
   useEffect(() => {
@@ -334,4 +332,3 @@ function Message({ role, children }: { role: string; children: React.ReactNode }
     </article>
   );
 }
-

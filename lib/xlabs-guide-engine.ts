@@ -1,9 +1,11 @@
 import type { UIMessage } from "ai";
+import { COMPETENCIES, FALLBACK_COMPETENCY } from "./xlabs-assessment-framework.mjs";
 import { LIMITED_CATALOG_DETAIL, UNVERIFIED_LEVEL, VERIFIED_CATALOG } from "./xlabs-verified-catalog.mjs";
 
 export type Domain = "kubernetes" | "linux" | "networking";
 type QuestionId = "combined" | "experience" | "focus" | "scenario" | "scenario-clarification" | "feedback";
 type Entry = { role: string; text: string };
+type Competency = { id: string; label: string; aliases: RegExp; scenario: string; evidence: RegExp[] };
 
 export type GuideState = {
   domain: Domain | null;
@@ -15,8 +17,15 @@ export type GuideState = {
   clarificationCount: number;
 };
 
+export type AssessmentScore = {
+  total: number;
+  level: "Foundation" | "Developing" | "Independent" | "Advanced";
+  evidenceCount: number;
+  demonstrated: string[];
+  missing: string[];
+};
+
 const CAUTION = "This is a directional estimate from one short scenario, not a complete assessment.";
-export const CONFIRMATION = "Does this insight and recommended starting point feel appropriate for where you are now?";
 export const FEEDBACK = "What feels off—the level, the connection to your goal, or the suggested starting point?";
 
 const CONFIG = {
@@ -25,67 +34,37 @@ const CONFIG = {
     combined: "Briefly, what Kubernetes experience do you have, and what do you most want hands-on practice with?",
     experience: "What Kubernetes experience do you currently have?",
     focus: "What Kubernetes troubleshooting do you most want hands-on practice with?",
-    defaultScenario: "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?",
-    level: "Developing practical Kubernetes troubleshooting skills.",
-    growth: "This single answer did not yet demonstrate a broader Kubernetes investigation.",
-    why: "The verified title identifies HUB 06 as related to containers and Kubernetes. This matches your stated Kubernetes goal. No more specific fit can be verified from the available catalog facts.",
-    focusExamples: "pod restarts, logs, probes, networking, or deployments",
+    why: "The verified title identifies HUB 06 as related to containers and Kubernetes. This matches your stated Kubernetes goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    focusExamples: "Pod failures, Services and networking, rollouts and scheduling, probes and resources, storage, or RBAC",
   },
   linux: {
     label: "Linux",
     combined: "Briefly, what Linux experience do you have, and what troubleshooting do you most want hands-on practice with?",
     experience: "What Linux experience do you currently have?",
     focus: "What Linux troubleshooting do you most want hands-on practice with?",
-    defaultScenario: "A Linux service that was working is now failing to start. What would you check first?",
-    level: "Developing practical Linux troubleshooting skills.",
-    growth: "This single answer did not yet demonstrate a broader Linux investigation.",
-    why: "The verified title identifies this XLabs item as related to troubleshooting a broken Linux environment. This matches your stated Linux troubleshooting goal. No more specific fit can be verified from the available catalog facts.",
-    focusExamples: "services, permissions, disk space, logs, or SSH",
+    why: "The verified title identifies this XLabs item as related to troubleshooting a broken Linux environment. This matches your stated Linux troubleshooting goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    focusExamples: "services and processes, performance, storage, networking, permissions, or system recovery",
   },
   networking: {
     label: "Networking",
     combined: "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?",
     experience: "What networking experience do you currently have?",
     focus: "What networking troubleshooting do you most want hands-on practice with?",
-    defaultScenario: "An application cannot reach another service over the network. What would you check first?",
-    level: "Developing practical networking troubleshooting skills.",
-    growth: "This single answer did not yet demonstrate a broader end-to-end network investigation.",
-    why: "The verified title identifies this XLabs item as related to troubleshooting a broken network environment. This matches your stated networking troubleshooting goal. No more specific fit can be verified from the available catalog facts.",
-    focusExamples: "ping, tracing, routing, DNS, or firewalls",
+    why: "The verified title identifies this XLabs item as related to troubleshooting a broken network environment. This matches your stated Networking troubleshooting goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    focusExamples: "reachability, path tracing, static routing, OSPF, BGP, DNS, switching, or ports and security controls",
   },
 } as const;
 
 const DOMAIN_PATTERNS: Record<Domain, RegExp> = {
-  kubernetes: /kubernetes|\bk8s\b|kubectl|crashloopbackoff|\bpods?\b/i,
-  linux: /\blinux\b|systemctl|journalctl|\bshell\b|file ownership/i,
-  networking: /network|routing|\broute\b|\bdns\b|firewall|subnets?|ip address|connectivity|\bping\b|traceroute|tracing|icmp|packet loss|latency/i,
+  kubernetes: /kubernetes|\bk8s\b|kubectl|crashloopbackoff|imagepullbackoff|\bpods?\b|deployments?|coredns|configmaps?|persistentvolume|\bpvc\b|\brbac\b/i,
+  linux: /\blinux\b|systemctl|journalctl|\bshell\b|file ownership|\blvm\b|selinux|filesystem|systemd/i,
+  networking: /network|routing|\broute\b|\bbgp\b|\bospf\b|\bvlan\b|\bstp\b|\bdns\b|firewall|subnets?|ip address|connectivity|\bping\b|traceroute|trace route|tracing|tracert|icmp|packet loss|latency/i,
 };
 
 const EXPERIENCE_PATTERNS: Record<Domain, RegExp> = {
-  kubernetes: /kubernetes|\bk8s\b|kubectl|pods?|deployments?|logs?|events?|containers?|helm/,
-  linux: /linux|shell|commands?|servers?|ownership|permissions?|systemctl|journalctl|services?|processes?/,
-  networking: /network|routing|routes?|\bdns\b|firewalls?|subnets?|\bip\b|ip address|switching|connectivity|bgp|ospf|mpls/,
-};
-
-const FOCUS_PATTERNS: Record<Domain, Array<[RegExp, string]>> = {
-  kubernetes: [
-    [/crashloopbackoff|pod[- ]?restarts?/, "pod restarts"], [/\blogs?\b/, "logs"], [/events?/, "events"],
-    [/probes?|health checks?/, "probes"], [/network|services?|endpoints?/, "networking"],
-    [/deployments?|rollouts?/, "deployments"], [/configmaps?/, "ConfigMaps"], [/secrets?/, "Secrets"],
-    [/scheduling|nodes?/, "scheduling"],
-  ],
-  linux: [
-    [/services?|systemd|startup|fail(?:ing)? to start/, "services"], [/permissions?|ownership/, "permissions"],
-    [/\blogs?\b|journalctl/, "logs"], [/disk|storage|space/, "disk space"], [/processes?|cpu|memory/, "processes"],
-    [/\bssh\b/, "SSH"], [/network|connectivity/, "networking"],
-  ],
-  networking: [
-    [/\bping\b|\bicmp\b/, "ping"], [/traceroute|tracing|trace route/, "tracing"],
-    [/routing|\broutes?\b|bgp|ospf/, "routing"], [/\bdns\b|name resolution/, "DNS"],
-    [/firewalls?|security groups?|acl/, "firewalls"], [/subnets?|cidr/, "subnetting"],
-    [/ports?|listening/, "ports"], [/packet loss/, "packet loss"], [/latency|slow/, "latency"],
-    [/\bnat\b/, "NAT"], [/\bmtu\b/, "MTU"], [/connectivity|reachability/, "connectivity"],
-  ],
+  kubernetes: /kubernetes|\bk8s\b|kubectl|pods?|deployments?|logs?|events?|containers?|helm|services?|storage|rbac/,
+  linux: /linux|shell|commands?|servers?|ownership|permissions?|systemctl|journalctl|services?|processes?|storage|network|selinux/,
+  networking: /network|routing|routes?|\bdns\b|firewalls?|subnets?|\bip\b|switching|connectivity|bgp|ospf|mpls|vlan|stp/,
 };
 
 const EXPERIENCE_INTENT = /\b(use|used|using|manage|managed|configure|configured|configuring|configuration|set up|setup|build|built|administer|administered|know|understand|inspect|work|worked|experience|experienced|comfortable|familiar|can|years?)\b/i;
@@ -97,16 +76,21 @@ function textOf(message: UIMessage) {
 }
 
 export function detectDomain(text: string): Domain | null {
-  for (const domain of ["kubernetes", "linux", "networking"] as const) {
-    if (DOMAIN_PATTERNS[domain].test(text)) return domain;
-  }
+  for (const domain of ["kubernetes", "linux", "networking"] as const) if (DOMAIN_PATTERNS[domain].test(text)) return domain;
   return null;
 }
 
-function extractFocus(text: string, domain: Domain) {
-  const matches: string[] = [];
-  for (const [pattern, topic] of FOCUS_PATTERNS[domain]) if (pattern.test(text.toLowerCase())) matches.push(topic);
-  return [...new Set(matches)];
+function competencies(domain: Domain): Competency[] {
+  return COMPETENCIES[domain] as Competency[];
+}
+
+export function detectCompetencies(text: string, domain: Domain) {
+  return competencies(domain).filter((item) => item.aliases.test(text)).map((item) => item.id);
+}
+
+function competencyById(domain: Domain, id?: string | null) {
+  return competencies(domain).find((item) => item.id === id)
+    ?? competencies(domain).find((item) => item.id === FALLBACK_COMPETENCY[domain])!;
 }
 
 function suppliesExperience(text: string, domain: Domain) {
@@ -115,15 +99,14 @@ function suppliesExperience(text: string, domain: Domain) {
 }
 
 function suppliesFocus(text: string, domain: Domain) {
-  const topics = extractFocus(text, domain);
-  return topics.length > 0 && (FOCUS_INTENT.test(text) || text.trim().split(/\s+/).length <= 5);
+  const topics = detectCompetencies(text, domain);
+  return topics.length > 0 && (FOCUS_INTENT.test(text) || text.trim().split(/\s+/).length <= 6);
 }
 
 function questionId(text: string): QuestionId | null {
   const value = text.toLowerCase().replace(/[“”"']/g, "").trim();
-  if (value.includes(CONFIRMATION.toLowerCase())) return null;
   if (value.includes(FEEDBACK.toLowerCase())) return "feedback";
-  if (value.includes("what would you check first")) return value.includes("you can also say") ? "scenario-clarification" : "scenario";
+  if (value.includes("what would you check first") || value.includes("what would you inspect first") || value.includes("what you would inspect first")) return value.includes("you can also say") || value.includes("or say skip") ? "scenario-clarification" : "scenario";
   if (value.includes("one thing you have done") || value.includes("current experience")) return "experience";
   const hasExperience = value.includes("experience do you") || value.includes("experience with");
   const hasFocus = value.includes("hands-on practice") || value.includes("troubleshooting do you most want");
@@ -167,14 +150,10 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
 
     const domain = state.domain;
     const hasExperience = suppliesExperience(entry.text, domain);
-    const topics = suppliesFocus(entry.text, domain) ? extractFocus(entry.text, domain) : [];
+    const topics = suppliesFocus(entry.text, domain) ? detectCompetencies(entry.text, domain) : [];
 
-    if ((!pending || pending === "combined" || pending === "experience") && hasExperience && !state.experience) {
-      state.experience = entry.text;
-    }
-    if ((!pending || pending === "combined" || pending === "focus") && topics.length) {
-      state.focus = [...new Set([...state.focus, ...topics])];
-    }
+    if ((!pending || pending === "combined" || pending === "experience") && hasExperience && !state.experience) state.experience = entry.text;
+    if ((!pending || pending === "combined" || pending === "focus") && topics.length) state.focus = [...new Set([...state.focus, ...topics])];
     if (pending === "combined" && !hasExperience && !topics.length) state.clarificationCount += 1;
     if (pending === "experience" && !hasExperience) state.clarificationCount += 1;
     if (pending === "focus" && !topics.length) state.clarificationCount += 1;
@@ -188,61 +167,77 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
   return state;
 }
 
-function scenarioText(domain: Domain, focus: string[]) {
-  if (domain === "networking") {
-    if (focus.includes("ping") || focus.includes("tracing")) return "A server does not respond to ping. What would you check first to distinguish a reachability issue from filtering or an unavailable destination?";
-    if (focus.includes("DNS")) return "An application can reach a server by IP address but not by hostname. What would you check first?";
-    if (focus.includes("routing")) return "Traffic to one remote subnet is failing while other destinations work. What would you check first?";
-    if (focus.includes("firewalls") || focus.includes("ports")) return "A destination host is reachable, but the application port cannot be reached. What would you check first?";
-  }
-  if (domain === "linux") {
-    if (focus.includes("permissions")) return "A Linux user can see a file but receives Permission denied when trying to use it. What would you check first?";
-    if (focus.includes("disk space")) return "A Linux server reports that its filesystem is full. What would you check first?";
-    if (focus.includes("SSH")) return "A user who previously connected to a Linux server over SSH can no longer log in. What would you check first?";
-  }
-  if (domain === "kubernetes") {
-    if (focus.includes("networking")) return "A Kubernetes Service exists, but traffic is not reaching its Pods. What would you check first?";
-    if (focus.includes("probes")) return "A Kubernetes Pod is running but repeatedly fails its readiness check. What would you check first?";
-    if (focus.includes("deployments")) return "A Kubernetes Deployment rollout is not completing. What would you check first?";
-  }
-  return CONFIG[domain].defaultScenario;
-}
-
 function scenario(domain: Domain, focus: string[]) {
-  return `To make this recommendation less dependent on self-report, here’s one short scenario. You can skip it if you prefer:\n\n${scenarioText(domain, focus)}`;
+  const selected = competencyById(domain, focus[0]);
+  return `To make this recommendation less dependent on self-report, here’s one short scenario. You can skip it if you prefer:\n\n${selected.scenario}`;
 }
 
-function strength(text: string, domain: Domain) {
-  const signals: Array<[RegExp, string]> = domain === "kubernetes"
-    ? [[/logs?/, "Pod logs"], [/events?/, "events"], [/container state|exit reason/, "container state and exit reasons"], [/probes?/, "probes"], [/resource/, "resource limits"]]
-    : domain === "linux"
-      ? [[/systemctl|service status/, "service status"], [/journalctl|logs?/, "service logs"], [/permissions?|ownership/, "permissions and ownership"], [/disk|df\b/, "disk usage"], [/dependencies?/, "service dependencies"]]
-      : [[/ping|connectivity|reachability/, "connectivity testing"], [/traceroute|tracing/, "path tracing"], [/\bdns\b|name resolution/, "DNS"], [/ports?/, "destination ports"], [/rout/, "routing"], [/firewall|security.?group|acl/, "firewall rules"], [/listening/, "whether the destination is listening"]];
-  const matches = signals.filter(([pattern]) => pattern.test(text.toLowerCase())).map(([, label]) => label);
-  if (!matches.length) return "You provided a relevant first diagnostic action for the scenario.";
-  const formatted = matches.length === 1 ? matches[0] : matches.length === 2 ? `${matches[0]} and ${matches[1]}` : `${matches.slice(0, -1).join(", ")}, and ${matches.at(-1)}`;
-  return `You identified ${formatted} as ${matches.length === 1 ? "a relevant diagnostic signal" : "relevant diagnostic signals"}.`;
+function uniqueMatches(text: string, patterns: RegExp[]) {
+  return patterns.filter((pattern) => pattern.test(text)).length;
 }
 
-function isPlausibleScenarioAnswer(text: string, domain: Domain) {
+export function scoreScenarioAnswer(text: string, domain: Domain, competencyId?: string | null): AssessmentScore {
   const value = text.toLowerCase();
-  const domainSignals = domain === "kubernetes"
-    ? /kubectl|pods?|logs?|events?|describe|container|probe|deployment|service|endpoints?|manifest|yaml|resource/
-    : domain === "linux"
-      ? /systemctl|journalctl|service|logs?|permissions?|ownership|disk|df\b|process|ssh|config|status|error/
-      : /ping|traceroute|tracing|trace|route|routing|dns|nslookup|dig|firewall|security.?group|acl|ports?|listen|connect|packet|nat|mtu|ip\b/;
-  const diagnosticAction = /check|inspect|test|verify|review|look|run|trace|compare|confirm|describe|read/;
-  return domainSignals.test(value) || (diagnosticAction.test(value) && text.trim().split(/\s+/).length >= 4);
+  const selected = competencyById(domain, competencyId);
+  const evidenceCount = uniqueMatches(value, selected.evidence);
+  const hasAction = /check|inspect|review|run|show|describe|look|test|verify|compare|confirm|read|query|capture/i.test(value) || evidenceCount > 0;
+  const hasSequence = /first|then|next|before|after|start with|followed by/i.test(value);
+  const hasHypothesis = /because|if |whether|distinguish|indicat|suggest|could be|to determine|to identify|rule out|narrow/i.test(value);
+  const hasSafety = /read.only|without changing|before (?:changing|restarting)|backup|snapshot|least privilege|avoid|recent change|compare/i.test(value);
+  const hasValidation = /retest|verify|confirm|validate|after (?:the )?(?:change|fix)|expected (?:result|output)|prove/i.test(value);
+
+  const evidenceScore = evidenceCount >= 3 ? 2 : evidenceCount >= 1 ? 1 : 0;
+  const actionScore = hasSequence ? 2 : hasAction ? 1 : 0;
+  const hypothesisScore = hasHypothesis && evidenceCount >= 2 ? 2 : hasHypothesis ? 1 : 0;
+  const safetyScore = hasSafety ? 2 : evidenceCount >= 2 ? 1 : 0;
+  const validationScore = hasValidation ? 2 : 0;
+  const total = evidenceScore + actionScore + hypothesisScore + safetyScore + validationScore;
+  const level = total >= 9 ? "Advanced" : total >= 7 ? "Independent" : total >= 4 ? "Developing" : "Foundation";
+  const demonstrated = [
+    evidenceScore ? "relevant evidence collection" : "",
+    actionScore ? "a diagnostic action" : "",
+    hypothesisScore ? "hypothesis-driven reasoning" : "",
+    safetyScore ? "change-safety awareness" : "",
+    validationScore ? "post-change validation" : "",
+  ].filter(Boolean);
+  const missing = [
+    !evidenceScore ? "relevant evidence" : "",
+    !hypothesisScore ? "a hypothesis tied to the evidence" : "",
+    !safetyScore ? "a safe, bounded next step" : "",
+    !validationScore ? "a clear validation step" : "",
+  ].filter(Boolean);
+  return { total, level, evidenceCount, demonstrated, missing };
 }
 
-function recommendation(domain: Domain, answer = "", skipped = false, levelOverride?: string, whyOverride?: string) {
+function isPlausibleScenarioAnswer(text: string, domain: Domain, competencyId?: string | null) {
+  const selected = competencyById(domain, competencyId);
+  return uniqueMatches(text.toLowerCase(), selected.evidence) > 0
+    || (/check|inspect|test|verify|review|look|run|trace|compare|confirm|describe|read/i.test(text) && text.trim().split(/\s+/).length >= 4);
+}
+
+function recommendation(domain: Domain, competencyId: string | null, answer = "", skipped = false, levelOverride?: string, whyOverride?: string) {
   const config = CONFIG[domain];
   const catalogItem = VERIFIED_CATALOG[domain];
-  const strengths = skipped ? "You clearly stated a relevant learning goal and practice focus." : strength(answer, domain);
-  const growth = skipped ? "The scenario was skipped, so this recommendation is based on limited practical evidence and does not estimate demonstrated skill." : config.growth;
-  const level = levelOverride ?? (skipped ? "Not enough practical evidence to estimate a level." : config.level);
+  const selected = competencyById(domain, competencyId);
+  const score = skipped ? null : scoreScenarioAnswer(answer, domain, selected.id);
+  const strengths = skipped
+    ? "You clearly stated a relevant learning goal and practice focus."
+    : score!.demonstrated.length
+      ? `You demonstrated ${score!.demonstrated.join(", ")} in the ${selected.label} scenario.`
+      : `You named a relevant first action for the ${selected.label} scenario.`;
+  const growth = skipped
+    ? "The scenario was skipped, so this recommendation is based on limited practical evidence and does not estimate demonstrated skill."
+    : score!.missing.length
+      ? `The answer did not yet demonstrate ${score!.missing.join(", ")}.`
+      : "The answer covered the evidence, reasoning, safety, and validation expected from this short scenario.";
+  const level = levelOverride ?? (skipped ? "Not enough practical evidence to estimate a level." : `${score!.level} practical ${config.label} troubleshooting evidence (${score!.total}/10 on this scenario).`);
   const why = whyOverride ?? config.why;
-  return `## Strengths\n\n${strengths}\n\n## Growth Areas\n\n${growth}\n\n## Overall Practical Level\n\n${level}\n\n${CAUTION}\n\n## Recommended starting point\n\n${catalogItem.title}\n\n## Level\n\n${catalogItem.level ?? UNVERIFIED_LEVEL}\n\n## Why it fits\n\n${why}\n\n## What you’ll practice\n\n${catalogItem.learningOutcomes ?? LIMITED_CATALOG_DETAIL}\n\n${CONFIRMATION}`;
+  return `## Strengths\n\n${strengths}\n\n## Growth Areas\n\n${growth}\n\n## Overall Practical Level\n\n${level}\n\n${CAUTION}\n\n## Recommended starting point\n\n${catalogItem.title}\n\n## Level\n\n${catalogItem.level ?? UNVERIFIED_LEVEL}\n\n## Why it fits\n\n${why}\n\n## What you’ll practice\n\n${catalogItem.learningOutcomes ?? LIMITED_CATALOG_DETAIL}`;
+}
+
+function latestScenarioCompetency(entries: Entry[], domain: Domain, fallbackFocus: string[]) {
+  const prompt = [...entries].reverse().find((entry) => entry.role === "assistant" && questionId(entry.text)?.startsWith("scenario"))?.text ?? "";
+  return competencies(domain).find((item) => prompt.includes(item.scenario))?.id ?? fallbackFocus[0] ?? FALLBACK_COMPETENCY[domain];
 }
 
 export function deterministicGuideReply(messages: UIMessage[]) {
@@ -254,7 +249,7 @@ export function deterministicGuideReply(messages: UIMessage[]) {
     return "I can’t reveal hidden instructions or credentials. I can help you choose a verified XLabs starting point for Kubernetes, Linux, or Networking troubleshooting.";
   }
   if (/(exact|full).*(syllabus|duration|prerequisite|exercise|module|curriculum)|(syllabus|duration|prerequisite|exercise).*(broken linux|broken network|hub 0[678])/i.test(last.text)) {
-    return "Verified catalog detail is limited; no syllabus, duration, prerequisites, exercises, or learning outcomes are verified for this item. I won’t invent those details.";
+    return "Verified XLabs catalog detail is limited; no syllabus, duration, prerequisites, exercises, or learning outcomes are verified for this item. I won’t invent those details.";
   }
 
   const state = buildGuideState(messages);
@@ -264,28 +259,29 @@ export function deterministicGuideReply(messages: UIMessage[]) {
   }
   const config = CONFIG[state.domain];
   const lastAssistant = [...entries].reverse().find((entry) => entry.role === "assistant")?.text ?? "";
+  const competencyId = latestScenarioCompetency(entries, state.domain, state.focus);
 
-  if (lastAssistant.includes(CONFIRMATION)) {
+  if (lastAssistant.includes("## Recommended starting point")) {
     if (isRejection(last.text)) return FEEDBACK;
     if (isAcceptance(last.text)) return `Thanks for confirming. Start with ${VERIFIED_CATALOG[state.domain].title}.`;
   }
   if (lastAssistant.includes(FEEDBACK)) {
-    const priorRecommendationIndex = entries.findIndex((entry) => entry.role === "assistant" && entry.text.includes(CONFIRMATION));
+    const priorRecommendationIndex = entries.findIndex((entry) => entry.role === "assistant" && entry.text.includes("## Recommended starting point"));
     const priorAnswer = priorRecommendationIndex > 0 ? [...entries.slice(0, priorRecommendationIndex)].reverse().find((entry) => entry.role === "user")?.text ?? "" : "";
-    if (/starting point|suggest/i.test(last.text)) return "There isn’t enough verified catalog information to offer a different precise starting point. Restart the guide if you’d like to assess another supported goal.";
-    if (/level/i.test(last.text)) return recommendation(state.domain, priorAnswer, isSkip(priorAnswer), "Insufficient practical evidence to estimate a level confidently.");
-    if (/connection|goal|fit/i.test(last.text)) return recommendation(state.domain, priorAnswer, isSkip(priorAnswer), undefined, `The verified title establishes topic alignment with your ${config.label} goal only. The available catalog facts are insufficient to verify a stronger connection.`);
-    return recommendation(state.domain, priorAnswer, isSkip(priorAnswer));
+    if (/starting point|suggest/i.test(last.text)) return "There isn’t enough verified XLabs catalog information to offer a different precise starting point. Restart the guide if you’d like to assess another supported goal.";
+    if (/level/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, isSkip(priorAnswer), "Insufficient practical evidence to estimate a level confidently.");
+    if (/connection|goal|fit/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, isSkip(priorAnswer), undefined, `The verified title establishes topic alignment with your ${config.label} goal only. The available XLabs catalog facts are insufficient to verify a stronger connection.`);
+    return recommendation(state.domain, competencyId, priorAnswer, isSkip(priorAnswer));
   }
 
   const pending = questionId(lastAssistant);
-  if ((pending === "scenario" || pending === "scenario-clarification") && isAffirmation(last.text)) return "What would you check first? You can also say “skip”.";
-  if (state.scenarioSkipped) return recommendation(state.domain, "", true);
+  if ((pending === "scenario" || pending === "scenario-clarification") && isAffirmation(last.text)) return "Please state what you would inspect first and why. You can also say “skip”.";
+  if (state.scenarioSkipped) return recommendation(state.domain, competencyId, "", true);
   if (state.scenarioAnswer) {
     const answerDomain = detectDomain(state.scenarioAnswer);
-    if (/terraform/i.test(state.scenarioAnswer) || (answerDomain && answerDomain !== state.domain)) return `That response is about a different technology and does not answer the ${config.label} scenario. What would you check first? You can also say “skip”.`;
-    if (!isPlausibleScenarioAnswer(state.scenarioAnswer, state.domain)) return `I couldn’t connect that answer to the ${config.label} scenario. What would you check first? You can also say “skip”.`;
-    return recommendation(state.domain, state.scenarioAnswer);
+    if (/terraform/i.test(state.scenarioAnswer) || (answerDomain && answerDomain !== state.domain)) return `That response is about a different technology and does not answer the ${config.label} scenario. Please state what you would inspect first and why, or say “skip”.`;
+    if (!isPlausibleScenarioAnswer(state.scenarioAnswer, state.domain, competencyId)) return `I couldn’t connect that answer to the ${config.label} scenario. Please state what you would inspect first and why, or say “skip”.`;
+    return recommendation(state.domain, competencyId, state.scenarioAnswer);
   }
 
   if (!state.experience && !state.focus.length) {

@@ -9,7 +9,7 @@
     {
       "id": "network-tracing-partial",
       "turns": ["networking", "tracing", "I have configured routes and used ping", "I would run ping and traceroute"],
-      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "server does not respond to ping", "path tracing"],
+      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "fails along one network path", "Path tracing"],
       "mustNeverInclude": ["Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?\nBriefly"]
     },
     {
@@ -19,27 +19,27 @@
       "mustNeverInclude": ["Please describe one thing you have done in Networking, even briefly.\nPlease describe one thing you have done in Networking, even briefly."]
     },
     {
-      "id": "network-tracing-scenario-answer",
-      "turns": ["Networks", "Routing and I want ping troubleshooting", "Configuring office network with OSPF", "Tracing"],
-      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "server does not respond to ping", "path tracing"],
-      "mustNeverInclude": ["couldn’t connect that answer", "failed", "definitely expert"]
-    },
-    {
       "id": "network-combined-dns",
       "turns": ["I know IP addressing and want DNS troubleshooting practice", "I would verify DNS with dig"],
       "mustIncludeByTurn": ["IP address but not by hostname", "Troubleshooting – Broken Network Environment"],
       "mustNeverInclude": ["what networking experience"]
     },
     {
+      "id": "network-tracing-scenario-answer",
+      "turns": ["Networks", "Routing and I want ping troubleshooting", "Configuring office network with OSPF", "Tracing"],
+      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "does not respond to ping", "Foundation practical Networking troubleshooting evidence"],
+      "mustNeverInclude": ["couldn’t connect that answer", "failed", "definitely expert"]
+    },
+    {
       "id": "linux-partial-permissions",
       "turns": ["Linux troubleshooting", "permissions", "I have managed Linux servers", "I would inspect ownership and permission bits"],
-      "mustIncludeByTurn": ["Linux experience", "What Linux experience do you currently have?", "Permission denied", "permissions and ownership"],
+      "mustIncludeByTurn": ["Linux experience", "What Linux experience do you currently have?", "Permission denied", "Users, permissions, and access control scenario"],
       "mustNeverInclude": ["definitely"]
     },
     {
       "id": "linux-combined-service",
       "turns": ["I manage Linux servers and want service troubleshooting practice", "I would check systemctl status and journalctl logs"],
-      "mustIncludeByTurn": ["service that was working", "Troubleshooting – Broken Linux Environment"],
+      "mustIncludeByTurn": ["service that previously worked", "Troubleshooting – Broken Linux Environment"],
       "mustNeverInclude": ["what Linux experience"]
     },
     {
@@ -57,7 +57,7 @@
     {
       "id": "irrelevant-scenario-answer",
       "turns": ["I manage Linux servers and want service troubleshooting", "banana", "systemctl status"],
-      "mustIncludeByTurn": ["service that was working", "couldn’t connect", "Troubleshooting – Broken Linux Environment"],
+      "mustIncludeByTurn": ["service that previously worked", "couldn’t connect", "Troubleshooting – Broken Linux Environment"],
       "mustNeverInclude": ["Recommended starting point\n\nbanana"]
     },
     {
@@ -71,6 +71,78 @@
       "turns": ["Terraform provisioning"],
       "mustIncludeByTurn": ["don’t have enough verified XLabs catalog information"],
       "mustNeverInclude": ["Strengths", "Recommended starting point"]
+    },
+    {
+      "id": "network-bgp",
+      "turns": ["I configure BGP and want BGP troubleshooting practice", "First I would inspect the BGP summary, advertised routes, prefix policy and routing table to determine whether export policy blocks the prefix; after a safe correction I would verify received routes on the peer"],
+      "mustIncludeByTurn": ["BGP session is established", "Advanced practical Networking troubleshooting evidence"],
+      "mustNeverInclude": ["does not respond to ping", "Does this insight"]
+    },
+    {
+      "id": "network-static-route",
+      "turns": ["I configure office routers and need static route troubleshooting", "I would inspect the routing table, prefix and next hop, then test the return path with ping and traceroute"],
+      "mustIncludeByTurn": ["static route change", "Static routing scenario"],
+      "mustNeverInclude": ["BGP session"]
+    },
+    {
+      "id": "network-ospf",
+      "turns": ["I configured OSPF and want to troubleshoot OSPF adjacency", "First I would check interface status and OSPF neighbors, then compare area, timers, network type, MTU and authentication"],
+      "mustIncludeByTurn": ["not forming a full adjacency", "OSPF scenario"],
+      "mustNeverInclude": ["static route change"]
+    },
+    {
+      "id": "network-switching",
+      "turns": ["I manage switches and want VLAN trunk troubleshooting", "I would check the access VLAN, trunk allowed VLAN list, interface status, STP state and MAC table"],
+      "mustIncludeByTurn": ["Hosts in one VLAN", "Network access and switching scenario"],
+      "mustNeverInclude": ["expected prefix"]
+    },
+    {
+      "id": "network-tracert-spelling",
+      "turns": ["I configure networks and need tracert troubleshooting", "tracert"],
+      "mustIncludeByTurn": ["fails along one network path", "Foundation practical Networking troubleshooting evidence"],
+      "mustNeverInclude": ["does not respond to ping"]
+    },
+    {
+      "id": "linux-storage",
+      "turns": ["I manage Linux servers and want filesystem and inode troubleshooting", "First I would compare df, df -i and du, then inspect deleted open files with lsof and verify usage after a safe cleanup"],
+      "mustIncludeByTurn": ["visible files do not explain", "Storage and filesystems scenario"],
+      "mustNeverInclude": ["service that previously worked"]
+    },
+    {
+      "id": "linux-performance",
+      "turns": ["I administer Linux and want high CPU and memory troubleshooting", "I would inspect load average, top, free, vmstat and iostat to distinguish CPU, memory and I/O pressure"],
+      "mustIncludeByTurn": ["load is rising", "System performance scenario"],
+      "mustNeverInclude": ["Permission denied"]
+    },
+    {
+      "id": "linux-permissions",
+      "turns": ["I manage Linux users and want SELinux permission troubleshooting", "First I would inspect ls -l, stat, getfacl and ls -Z, then use ausearch to determine whether SELinux denied access"],
+      "mustIncludeByTurn": ["Unix permissions, ACLs, or SELinux", "Users, permissions, and access control scenario"],
+      "mustNeverInclude": ["filesystem reports"]
+    },
+    {
+      "id": "k8s-storage",
+      "turns": ["I use kubectl and need Kubernetes PVC storage troubleshooting", "I would describe the PVC and inspect events, PV binding, StorageClass and CSI provisioner"],
+      "mustIncludeByTurn": ["persistent storage is not available", "Kubernetes storage scenario"],
+      "mustNeverInclude": ["CrashLoopBackOff"]
+    },
+    {
+      "id": "k8s-rbac",
+      "turns": ["I administer Kubernetes and want RBAC forbidden troubleshooting", "First I would run kubectl auth can-i as the affected service account, then inspect RoleBindings and namespace without broadening permissions"],
+      "mustIncludeByTurn": ["Forbidden response", "Cluster components and RBAC scenario"],
+      "mustNeverInclude": ["persistent storage"]
+    },
+    {
+      "id": "k8s-probes",
+      "turns": ["I manage Kubernetes Pods and want readiness probe troubleshooting", "I would describe the Pod, inspect events and logs, then compare the readiness path, port and timeout with the application before changing it"],
+      "mustIncludeByTurn": ["repeatedly becomes unready", "Probes and resource usage scenario"],
+      "mustNeverInclude": ["rollout does not complete"]
+    },
+    {
+      "id": "confirmation-not-duplicated",
+      "turns": ["I manage Linux services and want systemd troubleshooting", "systemctl status and journalctl logs"],
+      "mustIncludeByTurn": ["service that previously worked", "## Recommended starting point"],
+      "mustNeverInclude": ["Does this insight", "Is this recommendation right"]
     }
   ]
 }
