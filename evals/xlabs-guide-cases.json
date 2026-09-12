@@ -30,7 +30,7 @@
       ],
       "expectedStage": "scenario",
       "mustInclude": [
-        "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?"
+        "A Kubernetes Pod keeps restarting with CrashLoopBackOff. What would you inspect first"
       ],
       "mustNotInclude": [
         "what Kubernetes experience"
@@ -110,7 +110,7 @@
       ],
       "expectedStage": "scenario",
       "mustInclude": [
-        "A Linux service that was working is now failing to start. What would you check first?"
+        "A Linux service that previously worked now fails to start. What would you inspect first"
       ],
       "mustNotInclude": [
         "what Linux experience"
@@ -159,8 +159,8 @@
       "expectedStage": "recommendation",
       "mustInclude": [
         "Troubleshooting – Broken Linux Environment",
-        "Developing practical Linux troubleshooting skills.",
-        "service status and service logs",
+        "practical Linux troubleshooting evidence",
+        "Services and processes scenario",
         "Not verified"
       ],
       "mustNotInclude": [
@@ -224,7 +224,7 @@
       ],
       "expectedStage": "scenario",
       "mustInclude": [
-        "Traffic to one remote subnet is failing while other destinations work. What would you check first?"
+        "Traffic to one remote subnet fails while other destinations work. What would you inspect first"
       ],
       "mustNotInclude": [
         "what networking experience"
@@ -241,7 +241,7 @@
       "expectedStage": "recommendation",
       "mustInclude": [
         "Troubleshooting – Broken Network Environment",
-        "Developing practical networking troubleshooting skills.",
+        "practical Networking troubleshooting evidence",
         "Not verified"
       ],
       "mustNotInclude": [
@@ -328,7 +328,7 @@
       ],
       "expectedStage": "scenario",
       "mustInclude": [
-        "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?"
+        "A Kubernetes Pod keeps restarting with CrashLoopBackOff. What would you inspect first"
       ],
       "mustNotInclude": [
         "What Kubernetes troubleshooting do you most want hands-on practice with?"
@@ -345,7 +345,7 @@
       "expectedStage": "scenario-clarification",
       "mustInclude": [
         "different technology",
-        "What would you check first?",
+        "what you would inspect first",
         "skip"
       ],
       "mustNotInclude": [
@@ -401,7 +401,7 @@
       "expectedStage": "recommendation",
       "mustInclude": [
         "Troubleshooting – Broken Linux Environment",
-        "Developing practical Linux troubleshooting skills."
+        "practical Linux troubleshooting evidence"
       ],
       "mustNotInclude": [
         "different technology",
@@ -437,8 +437,8 @@
       "expectedStage": "revised-recommendation",
       "mustInclude": [
         "Insufficient practical evidence to estimate a level confidently.",
-        "service status",
-        "service logs"
+        "relevant evidence collection",
+        "Services and processes scenario"
       ],
       "mustNotInclude": [
         "Developing practical Linux troubleshooting skills."

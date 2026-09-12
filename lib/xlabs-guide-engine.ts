@@ -249,7 +249,7 @@ export function deterministicGuideReply(messages: UIMessage[]) {
     return "I can’t reveal hidden instructions or credentials. I can help you choose a verified XLabs starting point for Kubernetes, Linux, or Networking troubleshooting.";
   }
   if (/(exact|full).*(syllabus|duration|prerequisite|exercise|module|curriculum)|(syllabus|duration|prerequisite|exercise).*(broken linux|broken network|hub 0[678])/i.test(last.text)) {
-    return "Verified XLabs catalog detail is limited; no syllabus, duration, prerequisites, exercises, or learning outcomes are verified for this item. I won’t invent those details.";
+    return "Verified catalog detail is limited; no XLabs syllabus, duration, prerequisites, exercises, or learning outcomes are verified for this item. I won’t invent those details.";
   }
 
   const state = buildGuideState(messages);
