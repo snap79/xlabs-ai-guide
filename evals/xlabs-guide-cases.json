@@ -74,7 +74,9 @@
       "history": [
         "I use kubectl and want pod-restart practice.",
         "A Kubernetes pod keeps restarting with CrashLoopBackOff status. What would you check first?",
-        "I would check the Pod logs for the error."
+        "I would check the Pod logs for the error.",
+        "Pod failures and container output: that is a relevant first action, but the tool name alone is not enough to estimate your practical level. What result did it show, what cause would that suggest, and what would you verify next? You can also say “skip”.",
+        "The logs show a configuration error, so I would compare the manifest and then verify the Pod remains ready."
       ],
       "expectedStage": "recommendation",
       "mustInclude": [
