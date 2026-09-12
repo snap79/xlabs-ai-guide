@@ -67,7 +67,7 @@ const EXPERIENCE_PATTERNS: Record<Domain, RegExp> = {
   networking: /network|routing|routes?|\bdns\b|firewalls?|subnets?|\bip\b|switching|connectivity|bgp|ospf|mpls|vlan|stp/,
 };
 
-const EXPERIENCE_INTENT = /\b(use|used|using|manage|managed|configure|configured|configuring|configuration|set up|setup|build|built|administer|administered|know|understand|inspect|work|worked|experience|experienced|comfortable|familiar|can|years?)\b/i;
+const EXPERIENCE_INTENT = /\b(use|used|using|manage|managed|configure|configured|configuring|configuration|set up|setup|build|built|administer|administered|operate|operated|operating|know|understand|inspect|work|worked|experience|experienced|comfortable|familiar|can|years?)\b/i;
 const FOCUS_INTENT = /want|need|practice|improve|diagnos|troubleshoot|focus|learn|work on|problem/i;
 const SWITCH_INTENT = /(?:switch|change|move|instead|now want|my goal is)\b/i;
 
@@ -187,7 +187,7 @@ export function scoreScenarioAnswer(text: string, domain: Domain, competencyId?:
   const evidenceCount = uniqueMatches(value, selected.evidence);
   const hasAction = /check|inspect|review|run|show|describe|look|test|verify|compare|confirm|read|query|capture/i.test(value) || evidenceCount > 0;
   const hasSequence = /first|then|next|before|after|start with|followed by/i.test(value);
-  const hasHypothesis = /because|if |whether|distinguish|indicat|suggest|could be|to determine|to identify|rule out|narrow/i.test(value);
+  const hasHypothesis = /hypothesis|suspect|root cause|because|if |whether|distinguish|indicat|suggest|could be|to determine|to identify|rule out|narrow/i.test(value);
   const hasSafety = /read.only|without changing|before (?:changing|restarting)|backup|snapshot|least privilege|avoid|recent change|compare/i.test(value);
   const hasValidation = /retest|verify|confirm|validate|after (?:the )?(?:change|fix)|expected (?:result|output)|prove/i.test(value);
 
