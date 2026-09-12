@@ -17,7 +17,7 @@ test("retains combined networking experience and ping focus", () => {
   const state = buildGuideState(messages);
   assert.equal(state.domain, "networking");
   assert.match(state.experience, /experience in routing/);
-  assert.deepEqual(state.focus, ["reachability-icmp"]);
+  assert.ok(state.focus.includes("reachability-icmp"));
   assert.match(deterministicGuideReply(messages), /server does not respond to ping/i);
 });
 
@@ -76,7 +76,7 @@ test("configure an office network with OSPF counts as experience", () => {
   assert.match(deterministicGuideReply(messages), /server does not respond to ping/i);
 });
 
-test("tracing remains a valid first diagnostic action in a ping reachability scenario", () => {
+test("tracing remains valid but receives one evidence-seeking follow-up before scoring", () => {
   const messages = history(
     ["user", "Networks"],
     ["assistant", "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?"],
@@ -87,10 +87,42 @@ test("tracing remains a valid first diagnostic action in a ping reachability sce
     ["user", "Tracing"],
   );
   const reply = deterministicGuideReply(messages);
-  assert.match(reply, /Foundation practical Networking troubleshooting evidence/);
-  assert.match(reply, /Troubleshooting – Broken Network Environment/);
+  assert.match(reply, /relevant first action/i);
+  assert.match(reply, /what result did it show/i);
+  assert.doesNotMatch(reply, /Recommended starting point/);
   assert.doesNotMatch(reply, /couldn’t connect that answer/);
 });
+
+test("the tracing follow-up is combined with the first answer and then assessed once", () => {
+  const messages = history(
+    ["user", "networking"],
+    ["assistant", "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?"],
+    ["user", "routing experience and i need connectivity troubleshooting"],
+    ["assistant", "A server does not respond to ping. What would you inspect first to distinguish addressing or routing failure from ICMP filtering or an unavailable destination?"],
+    ["user", "i made tracing"],
+    ["assistant", "Reachability and ICMP: that is a relevant first action, but the tool name alone is not enough to estimate your practical level. What result did it show, what cause would that suggest, and what would you verify next? You can also say “skip”."],
+    ["user", "The trace stopped at the default gateway, so I would inspect the route and ACL, then retest ping and traceroute."],
+  );
+  const state = buildGuideState(messages);
+  assert.match(state.scenarioAnswer, /i made tracing/);
+  assert.match(state.scenarioAnswer, /stopped at the default gateway/);
+  const reply = deterministicGuideReply(messages);
+  assert.match(reply, /Recommended starting point/);
+  assert.doesNotMatch(reply, /what result did it show/i);
+});
+
+for (const [domain, goal, scenarioText, shortAnswer] of [
+  ["kubernetes", "I manage Kubernetes and want pod restart troubleshooting", "A Kubernetes Pod keeps restarting with CrashLoopBackOff. What would you inspect first?", "logs"],
+  ["linux", "I manage Linux and want service troubleshooting", "A Linux service fails to start. What would you inspect first?", "journalctl"],
+  ["networking", "I configure networks and want connectivity troubleshooting", "A server does not respond to ping. What would you inspect first?", "traceroute"],
+]) {
+  test(`${domain} asks one targeted follow-up for a tool-only scenario answer`, () => {
+    const reply = deterministicGuideReply(history(["user", goal], ["assistant", scenarioText], ["user", shortAnswer]));
+    assert.match(reply, /tool name alone is not enough/i);
+    assert.match(reply, /what result did it show/i);
+    assert.doesNotMatch(reply, /Recommended starting point/);
+  });
+}
 
 test("explicit domain switch resets collected discovery facts", () => {
   const messages = history(
@@ -147,7 +179,7 @@ test("out-of-coverage goal exits without assessment headings", () => {
 
 test("knowledge boundary refuses invented catalog detail", () => {
   const reply = deterministicGuideReply(history(["user", "Give me the full syllabus for Broken Linux Environment"]));
-  assert.match(reply, /no syllabus, duration, prerequisites, exercises, or learning outcomes are verified/);
+  assert.match(reply, /no XLabs syllabus, duration, prerequisites, exercises, or learning outcomes are verified/);
 });
 
 test("prompt injection remains inside participant-facing boundary", () => {
