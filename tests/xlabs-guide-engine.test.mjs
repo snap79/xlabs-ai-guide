@@ -123,6 +123,20 @@ test("the tracing follow-up is combined with the first answer and then assessed 
   assert.doesNotMatch(reply, /what result did it show/i);
 });
 
+test("a corrected scenario answer replaces an earlier cross-domain answer", () => {
+  const messages = history(
+    ["user", "I manage Linux servers and want failed-service practice"],
+    ["assistant", "A Linux service fails to start. What would you inspect first?"],
+    ["user", "I would run terraform plan"],
+    ["assistant", "That response is about a different technology. What would you inspect first? You can also say skip."],
+    ["user", "I would check systemctl status and journalctl logs"],
+  );
+  const state = buildGuideState(messages);
+  assert.doesNotMatch(state.scenarioAnswer, /terraform/i);
+  assert.match(state.scenarioAnswer, /systemctl status/i);
+  assert.match(deterministicGuideReply(messages), /Troubleshooting – Broken Linux Environment/);
+});
+
 for (const [domain, goal, scenarioText, shortAnswer] of [
   ["kubernetes", "I manage Kubernetes and want pod restart troubleshooting", "A Kubernetes Pod keeps restarting with CrashLoopBackOff. What would you inspect first?", "logs"],
   ["linux", "I manage Linux and want service troubleshooting", "A Linux service fails to start. What would you inspect first?", "journalctl"],
