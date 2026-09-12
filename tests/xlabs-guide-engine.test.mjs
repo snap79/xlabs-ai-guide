@@ -281,6 +281,16 @@ test("scenario scoring distinguishes a single signal from an evidence-led workfl
   assert.ok(["Independent", "Advanced"].includes(independent.level));
 });
 
+test("does not award change-safety awareness without an explicit safety step", () => {
+  const score = scoreScenarioAnswer(
+    "The trace stopped at the gateway, so I would inspect the routing table and ACL to distinguish routing from filtering, then retest ping and traceroute.",
+    "networking",
+    "reachability-icmp",
+  );
+  assert.doesNotMatch(score.demonstrated.join(" "), /change-safety awareness/);
+  assert.ok(score.missing.includes("a safe, bounded next step"));
+});
+
 test("recommendation text contains one confirmation surface only", () => {
   const messages = history(
     ["user", "I configure BGP and need BGP troubleshooting practice"],
