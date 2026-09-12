@@ -82,6 +82,12 @@ test("operating a BGP network counts as current experience", () => {
   assert.match(deterministicGuideReply(messages), /BGP session is established/i);
 });
 
+test("deploying applications counts as DevOps networking experience", () => {
+  const messages = history(["user", "I deploy applications and want service connectivity troubleshooting"]);
+  assert.match(buildGuideState(messages).experience, /deploy applications/i);
+  assert.match(deterministicGuideReply(messages), /TCP connection to the database port times out/i);
+});
+
 test("tracing remains valid but receives one evidence-seeking follow-up before scoring", () => {
   const messages = history(
     ["user", "Networks"],
@@ -120,7 +126,7 @@ test("the tracing follow-up is combined with the first answer and then assessed 
 for (const [domain, goal, scenarioText, shortAnswer] of [
   ["kubernetes", "I manage Kubernetes and want pod restart troubleshooting", "A Kubernetes Pod keeps restarting with CrashLoopBackOff. What would you inspect first?", "logs"],
   ["linux", "I manage Linux and want service troubleshooting", "A Linux service fails to start. What would you inspect first?", "journalctl"],
-  ["networking", "I configure networks and want connectivity troubleshooting", "A server does not respond to ping. What would you inspect first?", "traceroute"],
+  ["networking", "I configure applications and want service connectivity troubleshooting", "An application can resolve a database hostname, but its TCP connection times out. What would you inspect first?", "nc"],
 ]) {
   test(`${domain} asks one targeted follow-up for a tool-only scenario answer`, () => {
     const reply = deterministicGuideReply(history(["user", goal], ["assistant", scenarioText], ["user", shortAnswer]));
@@ -234,7 +240,8 @@ const focusCases = {
     "packages-recovery": ["package repository", "boot recovery", "kernel parameters", "libvirt"],
   },
   networking: {
-    "reachability-icmp": ["ping", "ICMP", "reachability", "connectivity"],
+    "application-connectivity": ["connectivity", "service connectivity", "database connection", "connection timeout"],
+    "reachability-icmp": ["ping", "ICMP", "host reachability", "unreachable host"],
     "path-tracing": ["traceroute", "trace route", "tracert", "path tracing"],
     "static-routing": ["static route", "static routing", "default route", "next hop"],
     ospf: ["OSPF", "OSPF adjacency", "OSPFv3", "OSPF neighbor"],
@@ -261,6 +268,20 @@ test("traceroute focus selects a path-tracing scenario, not a ping-only scenario
   const reply = deterministicGuideReply(messages);
   assert.match(reply, /fails along one network path/i);
   assert.doesNotMatch(reply, /does not respond to ping/i);
+});
+
+test("generic DevOps connectivity selects an application-service scenario", () => {
+  const reply = deterministicGuideReply(history(["user", "I manage application releases and want service connectivity troubleshooting"]));
+  assert.match(reply, /resolve a database hostname/i);
+  assert.match(reply, /TCP connection/i);
+  assert.doesNotMatch(reply, /BGP session|OSPF adjacency/i);
+});
+
+test("network-engineering protocols remain opt-in topics", () => {
+  const generic = deterministicGuideReply(history(["user", "I manage application releases and want service connectivity troubleshooting"]));
+  const bgp = deterministicGuideReply(history(["user", "I operate BGP networks and want BGP troubleshooting practice"]));
+  assert.doesNotMatch(generic, /BGP session/i);
+  assert.match(bgp, /BGP session is established/i);
 });
 
 test("BGP focus selects the BGP advertisement scenario", () => {
@@ -295,6 +316,15 @@ test("does not award change-safety awareness without an explicit safety step", (
   );
   assert.doesNotMatch(score.demonstrated.join(" "), /change-safety awareness/);
   assert.ok(score.missing.includes("a safe, bounded next step"));
+});
+
+test("recognizes an explicitly safe or bounded correction", () => {
+  const score = scoreScenarioAnswer(
+    "I would inspect the BGP summary, advertised prefix and route policy to determine the cause, make one safe bounded correction, then verify received routes.",
+    "networking",
+    "bgp",
+  );
+  assert.match(score.demonstrated.join(" "), /change-safety awareness/);
 });
 
 test("recognizes an explicitly stated diagnostic hypothesis", () => {
