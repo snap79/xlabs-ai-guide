@@ -130,12 +130,19 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
   const entries: Entry[] = messages.map((message) => ({ role: message.role, text: textOf(message) }));
   const state = initialState();
   let pending: QuestionId | null = null;
+  let pendingScenarioCompetency: string | null = null;
 
   for (const entry of entries) {
     if (entry.role === "assistant") {
       if (state.domain) {
         pending = questionId(entry.text);
         if (pending) state.askedQuestions.push(pending);
+        if (pending === "scenario" || pending === "scenario-clarification") {
+          pendingScenarioCompetency = competencies(state.domain).find((item) => entry.text.includes(item.scenario))?.id
+            ?? detectCompetencies(entry.text, state.domain)[0]
+            ?? state.focus[0]
+            ?? FALLBACK_COMPETENCY[state.domain];
+        }
       }
       continue;
     }
@@ -163,11 +170,13 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
       if (isSkip(entry.text)) state.scenarioSkipped = true;
       else if (!isAffirmation(entry.text)) {
         state.scenarioAnswer = pending === "scenario-clarification" && state.scenarioAnswer
+          && shouldAccumulateScenarioAnswer(state.scenarioAnswer, state.domain, pendingScenarioCompetency ?? state.focus[0])
           ? `${state.scenarioAnswer}\n${entry.text}`
           : entry.text;
       }
     }
     pending = null;
+    pendingScenarioCompetency = null;
   }
   return state;
 }
@@ -218,6 +227,13 @@ function isPlausibleScenarioAnswer(text: string, domain: Domain, competencyId?: 
   const selected = competencyById(domain, competencyId);
   return uniqueMatches(text.toLowerCase(), selected.evidence) > 0
     || (/check|inspect|test|verify|review|look|run|trace|compare|confirm|describe|read/i.test(text) && text.trim().split(/\s+/).length >= 4);
+}
+
+function shouldAccumulateScenarioAnswer(text: string, domain: Domain, competencyId?: string | null) {
+  const answerDomain = detectDomain(text);
+  return !/terraform/i.test(text)
+    && (!answerDomain || answerDomain === domain)
+    && isPlausibleScenarioAnswer(text, domain, competencyId);
 }
 
 function needsScenarioFollowUp(text: string, domain: Domain, competencyId?: string | null) {
