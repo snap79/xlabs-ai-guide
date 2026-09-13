@@ -144,12 +144,9 @@ test("slow first-token waits show a clear progress state", () => {
   assert.match(chat, /aria-live="polite"/);
 });
 
-test("profile selections submit through an explicit stable handler", () => {
-  const handler = chat.match(/const submitProfile = \(\) => \{([\s\S]*?)\n  \};/)?.[1] ?? "";
-  assert.match(handler, /if \(!experience \|\| !focus \|\| busy\) return/);
-  assert.match(handler, /send\("I " \+ experience/);
-  assert.match(chat, /onContinue=\{submitProfile\}/);
-  assert.match(chat, /<button type="button"[\s\S]*onClick=\{onContinue\}/);
+test("profile selections use the same proven send path as goal selection", () => {
+  assert.match(chat, /sendProfile=\{send\}/);
+  assert.match(chat, /onClick=\{\(\) => sendProfile\("I " \+ experience/);
 });
 
 test("confirmation completes locally without another model request", () => {
