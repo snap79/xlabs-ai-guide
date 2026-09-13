@@ -149,7 +149,7 @@ test("profile selections submit through an explicit stable handler", () => {
   assert.match(handler, /if \(!experience \|\| !focus \|\| busy\) return/);
   assert.match(handler, /send\("I " \+ experience/);
   assert.match(chat, /onContinue=\{submitProfile\}/);
-  assert.match(chat, /type="button"[\s\S]*onClick=\{onContinue\}/);
+  assert.match(chat, /<button type="button"[\s\S]*onClick=\{onContinue\}/);
 });
 
 test("confirmation completes locally without another model request", () => {
