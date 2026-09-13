@@ -62,7 +62,6 @@ export function Chat() {
   const [input, setInput] = useState("");
   const [experience, setExperience] = useState("");
   const [focus, setFocus] = useState("");
-  const [pendingProfile, setPendingProfile] = useState<string | null>(null);
   const [profileSubmitted, setProfileSubmitted] = useState(false);
   const [showRecommendation, setShowRecommendation] = useState(false);
   const [completedRecommendation, setCompletedRecommendation] = useState<string | null>(null);
@@ -94,17 +93,6 @@ export function Chat() {
 
   useEffect(() => { if (!hasAssessment) setShowRecommendation(false); }, [hasAssessment, assistant?.id]);
   useEffect(() => () => { if (resetCopyRef.current) clearTimeout(resetCopyRef.current); }, []);
-  useEffect(() => {
-    if (!pendingProfile || busy) return;
-    clearError();
-    sendMessage({ text: pendingProfile }, { body: { modelId: DEFAULT_MODEL } });
-    setPendingProfile(null);
-  }, [pendingProfile, busy, clearError, sendMessage]);
-  useEffect(() => {
-    if (!experience || !focus || profileSubmitted || busy) return;
-    setProfileSubmitted(true);
-    setPendingProfile("I " + experience + ". I want hands-on practice with " + focus + ".");
-  }, [experience, focus, profileSubmitted, busy]);
 
   const send = (text: string) => {
     if (!text.trim() || busy) return;
@@ -113,7 +101,7 @@ export function Chat() {
     setInput("");
   };
   const restart = () => {
-    stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus(""); setPendingProfile(null); setProfileSubmitted(false);
+    stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus(""); setProfileSubmitted(false);
     setShowRecommendation(false); setCompletedRecommendation(null); setCopyState("idle");
   };
   const handleConfirmRecommendation = () => {
@@ -134,9 +122,9 @@ export function Chat() {
         <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
         <div className="hide-scrollbar flex-1 overflow-y-auto px-6 py-6">
           {screen === 1 && <Start busy={busy} choose={send} />}
-          {screen === 2 && <Profile prompt={assistantText} busy={busy || Boolean(pendingProfile) || profileSubmitted} experience={experience} focus={focus}
+          {screen === 2 && <Profile prompt={assistantText} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
             focusOptions={FOCUS[getDomain(messages)]} setExperience={setExperience} setFocus={setFocus}
-            queueProfile={setPendingProfile} />}
+            markSubmitted={() => setProfileSubmitted(true)} sendProfile={send} />}
           {screen === 3 && <Scenario prompt={assistantText} answer={learnerText} busy={busy} />}
           {screen === 4 && <Insight result={result} next={() => setShowRecommendation(true)} />}
           {screen === 5 && <Recommendation result={result} confirmed={completedRecommendation} outOfCoverage={isOutOfCoverage}
@@ -170,18 +158,22 @@ function Start({ busy, choose }: { busy: boolean; choose: (value: string) => voi
     <p className="mt-6 text-xs text-muted-foreground">Choose a goal or describe your own below.</p>
   </div>;
 }
-function Profile({ prompt, busy, experience, focus, focusOptions, setExperience, setFocus, queueProfile }: {
-  prompt: string; busy: boolean; experience: string; focus: string; focusOptions: string[];
-  setExperience: (value: string) => void; setFocus: (value: string) => void; queueProfile: (text: string) => void;
+function Profile({ prompt, busy, submitted, experience, focus, focusOptions, setExperience, setFocus, markSubmitted, sendProfile }: {
+  prompt: string; busy: boolean; submitted: boolean; experience: string; focus: string; focusOptions: string[];
+  setExperience: (value: string) => void; setFocus: (value: string) => void; markSubmitted: () => void; sendProfile: (text: string) => void;
 }) {
-  const continueWithProfile = () => queueProfile("I " + experience + ". I want hands-on practice with " + focus + ".");
-  return <form onSubmit={(event) => { event.preventDefault(); if (experience && focus && !busy) continueWithProfile(); }}><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
+  const submitOnce = (nextExperience: string, nextFocus: string) => {
+    if (!nextExperience || !nextFocus || submitted || busy) return;
+    markSubmitted();
+    sendProfile("I " + nextExperience + ". I want hands-on practice with " + nextFocus + ".");
+  };
+  return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
-      <Choice key={value} selected={experience === value} click={() => setExperience(value)}>{label}</Choice>)}</div>
+      <Choice key={value} selected={experience === value} click={() => { setExperience(value); submitOnce(value, focus); }}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
-      <button type="button" key={option} onClick={() => setFocus(option)} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
-    <button type="submit" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
-  </form>;
+      <button type="button" key={option} onClick={() => { setFocus(option); submitOnce(experience, option); }} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
+    <div role="status" aria-live="polite" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white">{submitted || busy ? "Preparing your scenario…" : "Choose both options to continue"}{!submitted && !busy && <ChevronRight className="size-4" />}</div>
+  </div>;
 }
 function Scenario({ prompt, answer, busy }: { prompt: string; answer: string; busy: boolean }) {
   const scenario = prompt.replace(/^To make this recommendation less dependent on self-report, here’s one short scenario\. You can skip it if you prefer:\s*/i, "").trim();
