@@ -99,10 +99,6 @@ export function Chat() {
     sendMessage({ text: text.trim() }, { body: { modelId: DEFAULT_MODEL } });
     setInput("");
   };
-  const submitProfile = () => {
-    if (!experience || !focus || busy) return;
-    send("I " + experience + ". I want hands-on practice with " + focus + ".");
-  };
   const restart = () => {
     stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus("");
     setShowRecommendation(false); setCompletedRecommendation(null); setCopyState("idle");
@@ -127,7 +123,7 @@ export function Chat() {
           {screen === 1 && <Start busy={busy} choose={send} />}
           {screen === 2 && <Profile prompt={assistantText} busy={busy} experience={experience} focus={focus}
             focusOptions={FOCUS[getDomain(messages)]} setExperience={setExperience} setFocus={setFocus}
-            onContinue={submitProfile} />}
+            sendProfile={send} />}
           {screen === 3 && <Scenario prompt={assistantText} answer={learnerText} busy={busy} />}
           {screen === 4 && <Insight result={result} next={() => setShowRecommendation(true)} />}
           {screen === 5 && <Recommendation result={result} confirmed={completedRecommendation} outOfCoverage={isOutOfCoverage}
@@ -161,16 +157,16 @@ function Start({ busy, choose }: { busy: boolean; choose: (value: string) => voi
     <p className="mt-6 text-xs text-muted-foreground">Choose a goal or describe your own below.</p>
   </div>;
 }
-function Profile({ prompt, busy, experience, focus, focusOptions, setExperience, setFocus, onContinue }: {
+function Profile({ prompt, busy, experience, focus, focusOptions, setExperience, setFocus, sendProfile }: {
   prompt: string; busy: boolean; experience: string; focus: string; focusOptions: string[];
-  setExperience: (value: string) => void; setFocus: (value: string) => void; onContinue: () => void;
+  setExperience: (value: string) => void; setFocus: (value: string) => void; sendProfile: (text: string) => void;
 }) {
   return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
       <Choice key={value} selected={experience === value} click={() => setExperience(value)}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
       <button key={option} onClick={() => setFocus(option)} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
-    <button type="button" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy} onClick={onContinue}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
+    <button type="button" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy} onClick={() => sendProfile("I " + experience + ". I want hands-on practice with " + focus + ".")}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
   </div>;
 }
 function Scenario({ prompt, answer, busy }: { prompt: string; answer: string; busy: boolean }) {
