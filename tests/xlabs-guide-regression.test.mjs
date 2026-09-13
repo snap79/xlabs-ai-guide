@@ -144,16 +144,12 @@ test("slow first-token waits show a clear progress state", () => {
   assert.match(chat, /aria-live="polite"/);
 });
 
-test("profile selection queues before sending outside the click event", () => {
-  assert.match(chat, /const \[pendingProfile, setPendingProfile\]/);
-  assert.match(chat, /if \(!pendingProfile \|\| busy\) return/);
-  assert.match(chat, /sendMessage\(\{ text: pendingProfile \}/);
-  assert.match(chat, /queueProfile=\{setPendingProfile\}/);
-  assert.match(chat, /const continueWithProfile = \(\) => queueProfile\("I " \+ experience/);
-  assert.match(chat, /<form onSubmit=\{\(event\) => \{ event\.preventDefault\(\); if \(experience && focus && !busy\) continueWithProfile\(\); \}\}/);
-  assert.match(chat, /<button type="submit"[\s\S]*Continue to practical check/);
-  assert.match(chat, /if \(!experience \|\| !focus \|\| profileSubmitted \|\| busy\) return/);
-  assert.match(chat, /setPendingProfile\("I " \+ experience/);
+test("the second profile selection sends without a separate continue action", () => {
+  assert.match(chat, /const submitOnce = \(nextExperience: string, nextFocus: string\)/);
+  assert.match(chat, /if \(!nextExperience \|\| !nextFocus \|\| submitted \|\| busy\) return/);
+  assert.match(chat, /sendProfile\("I " \+ nextExperience/);
+  assert.match(chat, /submitOnce\(value, focus\)/);
+  assert.match(chat, /submitOnce\(experience, option\)/);
 });
 
 test("confirmation completes locally without another model request", () => {
