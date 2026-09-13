@@ -168,12 +168,13 @@ function Profile({ prompt, busy, experience, focus, focusOptions, setExperience,
   prompt: string; busy: boolean; experience: string; focus: string; focusOptions: string[];
   setExperience: (value: string) => void; setFocus: (value: string) => void; queueProfile: (text: string) => void;
 }) {
+  const continueWithProfile = () => queueProfile("I " + experience + ". I want hands-on practice with " + focus + ".");
   return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
       <Choice key={value} selected={experience === value} click={() => setExperience(value)}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
       <button key={option} onClick={() => setFocus(option)} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
-    <button type="button" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy} onClick={() => queueProfile("I " + experience + ". I want hands-on practice with " + focus + ".")}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
+    <button type="button" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy} onPointerDown={continueWithProfile} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); continueWithProfile(); } }}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
   </div>;
 }
 function Scenario({ prompt, answer, busy }: { prompt: string; answer: string; busy: boolean }) {
