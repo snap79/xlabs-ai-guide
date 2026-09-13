@@ -170,7 +170,7 @@ function Profile({ prompt, busy, experience, focus, focusOptions, setExperience,
       <Choice key={value} selected={experience === value} click={() => setExperience(value)}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
       <button key={option} onClick={() => setFocus(option)} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
-    <Button type="button" className="mt-8 h-12 w-full rounded-xl bg-sky-600 hover:bg-sky-700" disabled={!experience || !focus || busy} onClick={onContinue}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight />}</Button>
+    <button type="button" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy} onClick={onContinue}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
   </div>;
 }
 function Scenario({ prompt, answer, busy }: { prompt: string; answer: string; busy: boolean }) {
