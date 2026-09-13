@@ -6,329 +6,202 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_MODEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { AlertCircle, Check, CheckCircle2, Copy, RotateCcw, SendIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Streamdown } from "streamdown";
+import { AlertCircle, Check, CheckCircle2, ChevronRight, Copy, RotateCcw, SendIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-const INTRODUCTION =
-  "Hi, I’m the XLabs AI Guide. I’ll ask a few short questions and use one small practical scenario to suggest a suitable starting point. What would you like to improve?";
-
-const ASSESSMENT_CAUTION =
-  "This is a directional estimate from one short scenario, not a complete assessment.";
-
+const INTRO = "I’ll ask a few short questions and use one practical scenario to suggest a suitable starting point.";
 const VERIFIED_RECOMMENDATIONS = [
   "HUB 06 — Container & K8s Basics",
   "HUB 07 — Kubernetes Interview",
-  "Checkout Rollout Stuck After Release",
-  "Kubernetes Service Has No Endpoints",
-  "Payments Service Traffic Failing",
-  "Checkout Pricing Shows Staging Discount",
-  "Kubernetes Dedicated Node Scheduling",
-  "Move Sensitive Data to Kubernetes Secret",
-  "Refactor Deployment Configuration Using ConfigMap",
-  "AI Image Classifier Productionization",
-  "News Scraper Production Readiness",
   "Troubleshooting – Broken Linux Environment",
   "Troubleshooting – Broken Network Environment",
 ] as const;
-
 function normalizeAssistantText(text: string) {
-  const sanitized = text
+  return text
     .replace(/This caution sentence is mandatory and must never be omitted\.\s*/gi, "")
     .replace(/Include the caution sentence above exactly once\. Do not expose this instruction\.\s*/gi, "")
     .replace(/\bThey identified\b/g, "You identified")
     .trim();
-  if (
-    sanitized.includes("## Recommended starting point") &&
-    !sanitized.includes(ASSESSMENT_CAUTION)
-  ) {
-    return sanitized.replace(
-      "## Recommended starting point",
-      `${ASSESSMENT_CAUTION}\n\n## Recommended starting point`,
-    );
-  }
-  return sanitized;
 }
+const DOMAINS = ["Kubernetes", "Linux troubleshooting", "Networking troubleshooting"];
+const EXPERIENCES = [
+  ["I’m new to it", "have no hands-on experience"],
+  ["I know the basics", "know the basics"],
+  ["I have hands-on experience", "have hands-on experience"],
+] as const;
+const FOCUS: Record<string, string[]> = {
+  kubernetes: ["Deployments", "Troubleshooting", "Networking", "All-around"],
+  linux: ["Services", "Storage", "Permissions", "Networking"],
+  networking: ["Connectivity", "DNS", "Routing", "Firewall"],
+};
+const HEADINGS = ["Strengths", "Growth Areas", "Overall Practical Level", "Recommended starting point", "Level", "Why it fits", "What you’ll practice"] as const;
+type Heading = (typeof HEADINGS)[number];
+type Screen = 1 | 2 | 3 | 4 | 5;
+type Result = { strengths: string; growth: string; level: string; recommendation: string; recommendationLevel: string; why: string; practice: string };
 
-function getMessageText(message: { parts: Array<{ type: string; text?: string }> }) {
-  return message.parts
-    .filter((part) => part.type === "text")
-    .map((part) => part.text ?? "")
-    .join("\n");
+function textOf(message?: { parts: Array<{ type: string; text?: string }> }) {
+  return message?.parts.filter((part) => part.type === "text").map((part) => part.text ?? "").join("\n").trim() ?? "";
+}
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
+}
+function readSection(text: string, heading: Heading) {
+  const next = HEADINGS.filter((item) => item !== heading).map(escapeRegExp).join("|");
+  const pattern = new RegExp("##\\s*" + escapeRegExp(heading) + "\\s*\\n+([\\s\\S]*?)(?=\\n+##\\s*(?:" + next + ")\\b|$)", "i");
+  return (text.match(pattern)?.[1] ?? "").replace(/\*\*/g, "").replace(/^[-*]\s+/gm, "").trim();
+}
+function isScenario(text: string) {
+  return /here’s one short scenario|what would you (?:check|inspect) first|what result did it show|please state what you would inspect first/i.test(text);
+}
+function getDomain(messages: Array<{ role: string; parts: Array<{ type: string; text?: string }> }>) {
+  const value = textOf(messages.find((message) => message.role === "user")).toLowerCase();
+  return value.includes("linux") ? "linux" : value.includes("network") ? "networking" : "kubernetes";
 }
 
 export function Chat() {
   const [input, setInput] = useState("");
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [experience, setExperience] = useState("");
+  const [focus, setFocus] = useState("");
+  const [showRecommendation, setShowRecommendation] = useState(false);
   const [completedRecommendation, setCompletedRecommendation] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const resetCopyRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { messages, error, sendMessage, regenerate, setMessages, stop, status, clearError } = useChat();
-  const isBusy = status === "submitted" || status === "streaming";
-  const latestAssistantMessage = [...messages].reverse().find((message) => message.role === "assistant");
-  const latestAssistantText = latestAssistantMessage ? getMessageText(latestAssistantMessage) : "";
-  const recommendedItem = VERIFIED_RECOMMENDATIONS.find((item) => latestAssistantText.includes(item)) ?? null;
-  const isOutOfCoverage =
-    !isBusy &&
-    latestAssistantText.includes("enough verified XLabs catalog information") &&
-    latestAssistantText.includes("recommend a specific starting point");
-  const isAwaitingConfirmation =
-    !completedRecommendation &&
-    !isOutOfCoverage &&
-    !isBusy &&
-    latestAssistantText.includes("## Recommended starting point") &&
-    recommendedItem !== null;
+  const busy = status === "submitted" || status === "streaming";
+  const assistant = [...messages].reverse().find((message) => message.role === "assistant");
+  const learner = [...messages].reverse().find((message) => message.role === "user");
+  const assistantText = normalizeAssistantText(textOf(assistant));
+  const learnerText = textOf(learner);
+  const hasAssessment = assistantText.includes("## Recommended starting point");
+  const isOutOfCoverage = !busy && assistantText.includes("enough verified XLabs catalog information") && assistantText.includes("recommend a specific starting point");
+  const recommendedItem = VERIFIED_RECOMMENDATIONS.find((item) => assistantText.includes(item)) ?? null;
+  const result = useMemo<Result>(() => ({
+    strengths: readSection(assistantText, "Strengths"),
+    growth: readSection(assistantText, "Growth Areas"),
+    level: readSection(assistantText, "Overall Practical Level"),
+    recommendation: readSection(assistantText, "Recommended starting point"),
+    recommendationLevel: readSection(assistantText, "Level"),
+    why: readSection(assistantText, "Why it fits"),
+    practice: readSection(assistantText, "What you’ll practice"),
+  }), [assistantText]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  let screen: Screen = messages.length ? 2 : 1;
+  if (isScenario(assistantText)) screen = 3;
+  if (hasAssessment) screen = showRecommendation ? 5 : 4;
+  if (completedRecommendation || isOutOfCoverage) screen = 5;
 
-  useEffect(() => {
-    return () => {
-      if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    };
-  }, []);
+  useEffect(() => { if (!hasAssessment) setShowRecommendation(false); }, [hasAssessment, assistant?.id]);
+  useEffect(() => () => { if (resetCopyRef.current) clearTimeout(resetCopyRef.current); }, []);
 
-  const submitMessage = () => {
-    const text = input.trim();
-    if (!text || isBusy) return;
-    sendMessage({ text }, { body: { modelId: DEFAULT_MODEL } });
-    setInput("");
-  };
-
-  const handleRestart = () => {
-    stop();
+  const send = (text: string) => {
+    if (!text.trim() || busy) return;
     clearError();
-    setMessages([]);
+    sendMessage({ text: text.trim() }, { body: { modelId: DEFAULT_MODEL } });
     setInput("");
-    setCopyState("idle");
-    setCompletedRecommendation(null);
   };
-
+  const restart = () => {
+    stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus("");
+    setShowRecommendation(false); setCompletedRecommendation(null); setCopyState("idle");
+  };
   const handleConfirmRecommendation = () => {
-    if (!recommendedItem || isBusy) return;
-    clearError();
+    if (!recommendedItem || busy) return;
     setCompletedRecommendation(recommendedItem);
   };
-
-  const handleAdjustRecommendation = () => {
-    if (isBusy) return;
-    sendMessage(
-      { text: "Not quite. Please adjust the recommendation using what I have already shared." },
-      { body: { modelId: DEFAULT_MODEL } },
-    );
-  };
-
-  const handleCopyTranscript = async () => {
-    const transcript = [
-      `AI Guide: ${INTRODUCTION}`,
-      ...messages.flatMap((message) => {
-        const text = message.parts
-          .filter((part) => part.type === "text")
-          .map((part) =>
-            message.role === "assistant"
-              ? normalizeAssistantText(part.text)
-              : part.text,
-          )
-          .join("\n")
-          .trim();
-        return text ? [`${message.role === "user" ? "Learner" : "AI Guide"}: ${text}`] : [];
-      }),
-      ...(completedRecommendation
-        ? [
-            "Learner: Yes, this fits.",
-            `AI Guide: Recommendation confirmed — ${completedRecommendation}`,
-          ]
-        : []),
-    ].join("\n\n");
-
-    try {
-      if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
-      await Promise.race([
-        navigator.clipboard.writeText(transcript),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("Clipboard API timed out")), 750),
-        ),
-      ]);
-      setCopyState("copied");
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = transcript;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      const copied = document.execCommand("copy");
-      document.body.removeChild(textarea);
-      setCopyState(copied ? "copied" : "failed");
-    }
-
-    if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    copyResetRef.current = setTimeout(() => setCopyState("idle"), 4000);
+  const copyTranscript = async () => {
+    const lines = ["AI Guide: " + INTRO, ...messages.map((message) => (message.role === "user" ? "Learner: " : "AI Guide: ") + textOf(message))];
+    try { await navigator.clipboard.writeText(lines.join("\n\n")); setCopyState("copied"); }
+    catch { setCopyState("failed"); }
+    if (resetCopyRef.current) clearTimeout(resetCopyRef.current);
+    resetCopyRef.current = setTimeout(() => setCopyState("idle"), 3000);
   };
 
   return (
-    <main className="min-h-dvh bg-muted/30 px-0 sm:px-4 sm:py-6">
-      <section className="mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-background sm:h-[min(932px,calc(100dvh-3rem))] sm:rounded-2xl sm:border sm:shadow-sm">
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3">
-          <div>
-            <h1 className="text-base font-semibold tracking-tight">XLabs AI Guide</h1>
-            <p className="text-xs text-muted-foreground">Short learning recommendation</p>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" onClick={handleRestart} aria-label="Restart Test">
-              <RotateCcw />
-              <span className="hidden min-[390px]:inline">Restart Test</span>
-            </Button>
-            <Button variant="ghost" size="sm" onClick={handleCopyTranscript} aria-label="Copy Transcript">
-              {copyState === "copied" ? <Check /> : <Copy />}
-              <span className="hidden min-[390px]:inline">
-                {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy Transcript"}
-              </span>
-              <span className="sr-only" aria-live="polite">
-                {copyState === "copied" ? "Transcript copied" : copyState === "failed" ? "Copy failed" : "Copy Transcript"}
-              </span>
-            </Button>
-          </div>
-        </header>
-
-        <div className="hide-scrollbar flex-1 overflow-y-auto px-4 py-5">
-          <div className="flex flex-col gap-5">
-            <Message role="assistant"><p>{INTRODUCTION}</p></Message>
-            {messages.map((message) => (
-              <Message key={message.id} role={message.role}>
-                {message.parts.map((part, index) =>
-                  part.type === "text" ? (
-                    message.role === "assistant" ? (
-                      <Streamdown key={`${message.id}-${index}`} isAnimating={status === "streaming" && message.id === messages.at(-1)?.id}>
-                        {normalizeAssistantText(part.text)}
-                      </Streamdown>
-                    ) : (
-                      <p key={`${message.id}-${index}`} className="whitespace-pre-wrap">{part.text}</p>
-                    )
-                  ) : null,
-                )}
-                {message.role === "assistant" &&
-                  isBusy &&
-                  message.id === messages.at(-1)?.id &&
-                  !getMessageText(message).trim() && (
-                    <div role="status" aria-live="polite" className="flex items-center gap-2 text-muted-foreground">
-                      <span className="size-2 animate-pulse rounded-full bg-current" aria-hidden="true" />
-                      <span>Reviewing your answer…</span>
-                    </div>
-                  )}
-              </Message>
-            ))}
-            {isBusy && messages.at(-1)?.role === "user" && (
-              <Message role="assistant">
-                <div role="status" aria-live="polite" className="flex items-center gap-2 text-muted-foreground">
-                  <span className="size-2 animate-pulse rounded-full bg-current" aria-hidden="true" />
-                  <span>Reviewing your answer…</span>
-                </div>
-              </Message>
-            )}
-            {isAwaitingConfirmation && (
-              <div className="ml-0 flex max-w-[88%] flex-col gap-2 rounded-2xl rounded-bl-md border bg-background p-3 shadow-sm">
-                <p className="text-sm font-medium">Is this recommendation right for you?</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={handleConfirmRecommendation}>
-                    <Check />
-                    Yes, this fits
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={handleAdjustRecommendation}>
-                    Adjust recommendation
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {isOutOfCoverage && (
-              <section className="rounded-2xl border bg-muted/50 p-4">
-                <p className="text-sm font-semibold">No verified starting point available</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  This journey is complete. Restart the guide to explore another learning goal.
-                </p>
-                <Button size="sm" variant="outline" className="mt-3" onClick={handleRestart}>
-                  <RotateCcw />
-                  Restart Test
-                </Button>
-              </section>
-            )}
-
-            {completedRecommendation && (
-              <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-700" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">Recommendation confirmed</p>
-                    <p className="mt-1 text-sm">{completedRecommendation}</p>
-                    <Button asChild size="sm" className="mt-3">
-                      <a href="https://xlabs.sh" target="_blank" rel="noreferrer">
-                        Start Learning
-                      </a>
-                    </Button>
-                  </div>
-                </div>
-              </section>
-            )}
-            <div ref={messagesEndRef} />
-          </div>
+    <main className="min-h-dvh bg-[#f5f7f9] sm:px-4 sm:py-6">
+      <section className="mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f8fafb] sm:h-[min(932px,calc(100dvh-3rem))] sm:rounded-2xl sm:border sm:shadow-sm">
+        <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
+        <div className="hide-scrollbar flex-1 overflow-y-auto px-6 py-6">
+          {screen === 1 && <Start busy={busy} choose={send} />}
+          {screen === 2 && <Profile prompt={assistantText} busy={busy} experience={experience} focus={focus}
+            focusOptions={FOCUS[getDomain(messages)]} setExperience={setExperience} setFocus={setFocus}
+            submit={() => experience && focus && send("I " + experience + ". I want hands-on practice with " + focus + ".")} />}
+          {screen === 3 && <Scenario prompt={assistantText} answer={learnerText} busy={busy} />}
+          {screen === 4 && <Insight result={result} next={() => setShowRecommendation(true)} />}
+          {screen === 5 && <Recommendation result={result} confirmed={completedRecommendation} outOfCoverage={isOutOfCoverage}
+            confirm={handleConfirmRecommendation} adjust={() => { setShowRecommendation(false); send("Not quite. Please adjust the recommendation using what I have already shared."); }} restart={restart} />}
         </div>
-
-        {error && !completedRecommendation && (
-          <div className="px-4 pb-3">
-            <Alert variant="destructive">
-              <AlertCircle />
-              <AlertDescription className="flex items-center justify-between gap-3">
-                <span>The guide could not respond. Retry once; if it continues, wait briefly and try again.</span>
-                <Button variant="outline" size="sm" onClick={() => regenerate({ body: { modelId: DEFAULT_MODEL } })}>Retry</Button>
-              </AlertDescription>
-            </Alert>
-          </div>
-        )}
-
-        <form
-          className={cn(
-            "shrink-0 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
-            (completedRecommendation || isOutOfCoverage) && "hidden",
-          )}
-          onSubmit={(event) => { event.preventDefault(); submitMessage(); }}
-        >
-          <div className="flex items-center gap-2 rounded-xl border bg-background p-2 focus-within:ring-2 focus-within:ring-ring/30">
-            <Input
-              name="message"
-              aria-label="Message XLabs AI Guide"
-              placeholder="Type your answer…"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              disabled={isBusy}
-              autoFocus
-              className="h-10 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
-            />
-            <Button type="submit" size="icon" disabled={!input.trim() || isBusy} aria-label="Send message">
-              <SendIcon />
-            </Button>
-          </div>
-        </form>
+        {error && !completedRecommendation && <div className="px-4 pb-3"><Alert variant="destructive"><AlertCircle />
+          <AlertDescription className="flex items-center justify-between gap-3"><span>The guide could not respond.</span>
+            <Button variant="outline" size="sm" onClick={() => regenerate({ body: { modelId: DEFAULT_MODEL } })}>Retry</Button>
+          </AlertDescription></Alert></div>}
+        {screen <= 3 && <div className={cn((completedRecommendation || isOutOfCoverage) && "hidden")}><Composer value={input} disabled={busy} placeholder={screen === 1 ? "Describe another goal…" : "Type your answer…"} change={setInput} submit={() => send(input)} /></div>}
       </section>
     </main>
   );
 }
 
-function Message({ role, children }: { role: string; children: React.ReactNode }) {
-  const isLearner = role === "user";
-  return (
-    <article className={cn("flex flex-col gap-1", isLearner ? "items-end" : "items-start")}>
-      <span className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-        {isLearner ? "You" : "AI Guide"}
-      </span>
-      <div className={cn(
-        "max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
-        isLearner ? "rounded-br-md bg-foreground text-background" : "rounded-bl-md border bg-muted/50 text-foreground",
-      )}>
-        {children}
-      </div>
-    </article>
-  );
+function Header({ screen, copyState, restart, copy }: { screen: Screen; copyState: string; restart: () => void; copy: () => void }) {
+  return <header className="flex shrink-0 items-center justify-between gap-2 border-b bg-white px-5 py-4">
+    <div className="flex min-w-0 items-center gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-600 font-mono text-lg font-bold text-white">&gt;_</div>
+      <div className="min-w-0"><h1 className="truncate text-sm font-bold">XLabs AI Guide</h1><p className="truncate text-xs text-muted-foreground">Find your best starting point</p></div>
+    </div>
+    <div className="flex items-center gap-1"><span className="mr-1 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">{screen} of 5</span>
+      <Button variant="ghost" size="icon" onClick={restart} aria-label="Restart Test"><RotateCcw /></Button>
+      <Button variant="ghost" size="icon" onClick={copy} aria-label="Copy Transcript">{copyState === "copied" ? <Check /> : <Copy />}</Button>
+    </div>
+  </header>;
+}
+function Start({ busy, choose }: { busy: boolean; choose: (value: string) => void }) {
+  return <div><Label>START CHAT</Label><Card><p className="font-bold">Hi — I’m your XLabs AI Guide.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{INTRO}</p><p className="mt-3 font-bold">What would you like to improve?</p></Card>
+    <p className="mb-3 mt-10 text-xs font-bold text-muted-foreground">POPULAR GOALS</p><div className="space-y-3">{DOMAINS.map((domain) =>
+      <button key={domain} disabled={busy} onClick={() => choose(domain)} className="flex w-full items-center justify-between rounded-2xl border bg-white px-5 py-5 text-left text-sm font-semibold hover:border-sky-400 hover:bg-sky-50 disabled:opacity-50"><span>{domain}</span><ChevronRight className="size-5 text-muted-foreground" /></button>)}</div>
+    <p className="mt-6 text-xs text-muted-foreground">Choose a goal or describe your own below.</p>
+  </div>;
+}
+function Profile({ prompt, busy, experience, focus, focusOptions, setExperience, setFocus, submit }: {
+  prompt: string; busy: boolean; experience: string; focus: string; focusOptions: string[];
+  setExperience: (value: string) => void; setFocus: (value: string) => void; submit: () => void;
+}) {
+  return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
+    <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
+      <Choice key={value} selected={experience === value} click={() => setExperience(value)}>{label}</Choice>)}</div>
+    <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
+      <button key={option} onClick={() => setFocus(option)} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
+    <Button className="mt-8 h-12 w-full rounded-xl bg-sky-600 hover:bg-sky-700" disabled={!experience || !focus || busy} onClick={submit}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight />}</Button>
+  </div>;
+}
+function Scenario({ prompt, answer, busy }: { prompt: string; answer: string; busy: boolean }) {
+  const scenario = prompt.replace(/^To make this recommendation less dependent on self-report, here’s one short scenario\. You can skip it if you prefer:\s*/i, "").trim();
+  return <div><Label>PRACTICAL CHECK</Label><Card><p className="font-bold">Let’s try one practical scenario.</p><p className="mt-2 text-sm text-muted-foreground">You can skip it if you prefer.</p></Card>
+    <div className="mt-6 rounded-2xl border border-sky-300 bg-white p-5"><p className="text-xs font-bold text-sky-700">SCENARIO</p><p className="mt-5 whitespace-pre-wrap text-base font-bold leading-6">{scenario}</p></div>
+    <p className="mt-5 text-xs leading-5 text-muted-foreground">Answer in your own words. There can be more than one approach.</p>
+    {answer && <div className="ml-auto mt-7 max-w-[82%] rounded-2xl rounded-br-md bg-sky-600 px-5 py-4 text-sm leading-6 text-white">{answer}</div>}
+    {busy && <div role="status" aria-live="polite" className="mt-4 rounded-2xl border bg-white p-4 text-sm"><p className="font-semibold">Reviewing your answer…</p><div className="mt-3 flex gap-1"><span className="size-2 animate-pulse rounded-full bg-sky-600" /><span className="size-2 animate-pulse rounded-full bg-sky-400" /><span className="size-2 animate-pulse rounded-full bg-sky-200" /></div></div>}
+  </div>;
+}
+function Insight({ result, next }: { result: Result; next: () => void }) {
+  return <div><Label>AI INSIGHT</Label><Card><p className="font-bold">Here’s what your response suggests.</p><p className="mt-2 text-xs text-muted-foreground">A directional estimate, not a full assessment.</p></Card>
+    <div className="mt-5 rounded-2xl border bg-white px-5 py-2"><Row title="WHAT YOU SHOWED" text={result.strengths} /><Row title="WHAT TO PRACTICE NEXT" text={result.growth} /><Row title="OVERALL PRACTICAL LEVEL" text={result.level} strong /></div>
+    <Button className="mt-6 h-12 w-full rounded-xl bg-sky-600 hover:bg-sky-700" onClick={next}>See your recommended start <ChevronRight /></Button>
+  </div>;
+}
+function Recommendation({ result, confirmed, outOfCoverage, confirm, adjust, restart }: {
+  result: Result; confirmed: string | null; outOfCoverage: boolean; confirm: () => void; adjust: () => void; restart: () => void;
+}) {
+  if (outOfCoverage) return <div><Label>JOURNEY COMPLETE</Label><Card><p className="font-bold">No starting point is available for this goal yet.</p><p className="mt-2 text-sm text-muted-foreground">Restart to explore another supported goal.</p><Button variant="outline" className="mt-6 w-full" onClick={restart}><RotateCcw /> Restart Test</Button></Card></div>;
+  return <div><Label>YOUR RECOMMENDED START</Label><div className="mt-4 rounded-2xl border-2 border-sky-600 bg-white p-5"><p className="text-xs font-bold text-muted-foreground">RECOMMENDATION</p><h2 className="mt-2 text-xl font-bold leading-6">{result.recommendation || "Your starting point"}</h2><p className="mt-6 inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold">Level: {result.recommendationLevel || "Not specified"}</p></div>
+    <p className="mb-3 mt-6 text-xs font-bold">WHY THIS FITS YOU</p><div className="rounded-2xl border bg-white px-4"><Row title="Your practical evidence" text={result.strengths} /><Row title="What to develop" text={result.growth} /><Row title="Why this starting point" text={result.why} /></div>
+    {confirmed ? <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950"><div className="flex gap-3"><CheckCircle2 className="size-5 text-emerald-700" /><div><p className="text-sm font-bold">Recommendation confirmed</p><p className="mt-1 text-sm">Your assessment journey is complete.</p></div></div></div>
+      : <><Button className="mt-5 h-12 w-full rounded-xl bg-sky-600 hover:bg-sky-700" onClick={confirm}>Confirm recommendation</Button><Button variant="outline" className="mt-3 h-12 w-full rounded-xl bg-white" onClick={adjust}>Adjust recommendation</Button></>}
+  </div>;
+}
+function Row({ title, text, strong = false }: { title: string; text: string; strong?: boolean }) {
+  return <div className="border-b py-5 last:border-0"><p className="text-xs font-bold text-sky-700">{title}</p><p className={cn("mt-2 whitespace-pre-wrap text-sm leading-5", strong && "font-bold")}>{text || "—"}</p></div>;
+}
+function Choice({ selected, click, children }: { selected: boolean; click: () => void; children: React.ReactNode }) {
+  return <button onClick={click} className={cn("flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-4 text-left text-sm", selected && "border-sky-600 bg-sky-50 font-semibold text-sky-700")}><span className={cn("grid size-5 place-items-center rounded-full border-2", selected && "border-sky-600 bg-sky-600 text-white")}>{selected && <Check className="size-3" />}</span>{children}</button>;
+}
+function Label({ children }: { children: React.ReactNode }) { return <p className="text-xs font-bold text-sky-700">{children}</p>; }
+function Card({ children }: { children: React.ReactNode }) { return <div className="mt-4 rounded-2xl border bg-white p-5">{children}</div>; }
+function Composer({ value, disabled, placeholder, change, submit }: { value: string; disabled: boolean; placeholder: string; change: (value: string) => void; submit: () => void }) {
+  return <form className="shrink-0 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); submit(); }}><div className="flex items-center gap-2 rounded-xl border bg-white p-2 focus-within:ring-2 focus-within:ring-sky-200"><Input aria-label="Message XLabs AI Guide" placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} disabled={disabled} className="h-10 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button type="submit" size="icon" disabled={!value.trim() || disabled} aria-label="Send message" className="bg-sky-600 hover:bg-sky-700"><SendIcon /></Button></div></form>;
 }
