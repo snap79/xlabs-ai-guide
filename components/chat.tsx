@@ -122,7 +122,7 @@ export function Chat() {
         <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
         <div className="hide-scrollbar flex-1 overflow-y-auto px-6 py-6">
           {screen === 1 && <Start busy={busy} choose={send} />}
-          {screen === 2 && <Profile prompt={assistantText} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
+          {screen === 2 && <Profile prompt={assistantText} domain={getDomain(messages)} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
             focusOptions={FOCUS[getDomain(messages)]} setExperience={setExperience} setFocus={setFocus}
             markSubmitted={() => setProfileSubmitted(true)} sendProfile={send} />}
           {screen === 3 && <Scenario prompt={assistantText} answer={learnerText} busy={busy} />}
@@ -158,13 +158,13 @@ function Start({ busy, choose }: { busy: boolean; choose: (value: string) => voi
     <p className="mt-6 text-xs text-muted-foreground">Choose a goal or describe your own below.</p>
   </div>;
 }
-function Profile({ prompt, busy, submitted, experience, focus, focusOptions, setExperience, setFocus, markSubmitted, sendProfile }: {
-  prompt: string; busy: boolean; submitted: boolean; experience: string; focus: string; focusOptions: string[];
+function Profile({ prompt, domain, busy, submitted, experience, focus, focusOptions, setExperience, setFocus, markSubmitted, sendProfile }: {
+  prompt: string; domain: string; busy: boolean; submitted: boolean; experience: string; focus: string; focusOptions: string[];
   setExperience: (value: string) => void; setFocus: (value: string) => void; markSubmitted: () => void; sendProfile: (text: string) => void;
 }) {
   const submitOnce = (nextExperience: string, nextFocus: string) => {
     if (!nextExperience || !nextFocus || submitted || busy) return;
-    sendProfile("I " + nextExperience + ". I want hands-on practice with " + nextFocus + ".");
+    sendProfile("I " + nextExperience + " of " + domain + ". I want hands-on practice with " + domain + " " + nextFocus + ".");
     markSubmitted();
   };
   return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
