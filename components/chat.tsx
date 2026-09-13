@@ -169,13 +169,13 @@ function Profile({ prompt, busy, experience, focus, focusOptions, setExperience,
   setExperience: (value: string) => void; setFocus: (value: string) => void; queueProfile: (text: string) => void;
 }) {
   const continueWithProfile = () => queueProfile("I " + experience + ". I want hands-on practice with " + focus + ".");
-  return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
+  return <form onSubmit={(event) => { event.preventDefault(); if (experience && focus && !busy) continueWithProfile(); }}><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
       <Choice key={value} selected={experience === value} click={() => setExperience(value)}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
-      <button key={option} onClick={() => setFocus(option)} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
-    <button type="button" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy} onPointerDown={continueWithProfile} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); continueWithProfile(); } }}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
-  </div>;
+      <button type="button" key={option} onClick={() => setFocus(option)} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
+    <button type="submit" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:pointer-events-none disabled:opacity-50" disabled={!experience || !focus || busy}>{busy ? "Preparing your scenario…" : "Continue to practical check"}{!busy && <ChevronRight className="size-4" />}</button>
+  </form>;
 }
 function Scenario({ prompt, answer, busy }: { prompt: string; answer: string; busy: boolean }) {
   const scenario = prompt.replace(/^To make this recommendation less dependent on self-report, here’s one short scenario\. You can skip it if you prefer:\s*/i, "").trim();
@@ -206,7 +206,7 @@ function Row({ title, text, strong = false }: { title: string; text: string; str
   return <div className="border-b py-5 last:border-0"><p className="text-xs font-bold text-sky-700">{title}</p><p className={cn("mt-2 whitespace-pre-wrap text-sm leading-5", strong && "font-bold")}>{text || "—"}</p></div>;
 }
 function Choice({ selected, click, children }: { selected: boolean; click: () => void; children: React.ReactNode }) {
-  return <button onClick={click} className={cn("flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-4 text-left text-sm", selected && "border-sky-600 bg-sky-50 font-semibold text-sky-700")}><span className={cn("grid size-5 place-items-center rounded-full border-2", selected && "border-sky-600 bg-sky-600 text-white")}>{selected && <Check className="size-3" />}</span>{children}</button>;
+  return <button type="button" onClick={click} className={cn("flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-4 text-left text-sm", selected && "border-sky-600 bg-sky-50 font-semibold text-sky-700")}><span className={cn("grid size-5 place-items-center rounded-full border-2", selected && "border-sky-600 bg-sky-600 text-white")}>{selected && <Check className="size-3" />}</span>{children}</button>;
 }
 function Label({ children }: { children: React.ReactNode }) { return <p className="text-xs font-bold text-sky-700">{children}</p>; }
 function Card({ children }: { children: React.ReactNode }) { return <div className="mt-4 rounded-2xl border bg-white p-5">{children}</div>; }
