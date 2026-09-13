@@ -149,7 +149,9 @@ test("profile selection queues before sending outside the click event", () => {
   assert.match(chat, /if \(!pendingProfile \|\| busy\) return/);
   assert.match(chat, /sendMessage\(\{ text: pendingProfile \}/);
   assert.match(chat, /queueProfile=\{setPendingProfile\}/);
-  assert.match(chat, /onClick=\{\(\) => queueProfile\("I " \+ experience/);
+  assert.match(chat, /const continueWithProfile = \(\) => queueProfile\("I " \+ experience/);
+  assert.match(chat, /onPointerDown=\{continueWithProfile\}/);
+  assert.match(chat, /event\.key === "Enter" \|\| event\.key === " "/);
 });
 
 test("confirmation completes locally without another model request", () => {
