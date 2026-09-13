@@ -6,6 +6,21 @@ import { ASSESSMENT_SOURCES, COMPETENCIES } from "../lib/xlabs-assessment-framew
 const message = (role, text, id) => ({ id, role, parts: [{ type: "text", text }] });
 const history = (...turns) => turns.map(([role, text], index) => message(role, text, `m-${index}`));
 
+test("UI profile summaries preserve the selected domain and advance to a scenario", () => {
+  for (const [domain, focus, expected] of [
+    ["Kubernetes", "Networking", /Kubernetes Service exists/],
+    ["Linux", "Services", /Linux service/],
+    ["networking", "Routing", /remote subnet/],
+  ]) {
+    const messages = history(
+      ["user", domain],
+      ["assistant", `Briefly, what ${domain} experience do you have, and what troubleshooting do you most want hands-on practice with?`],
+      ["user", `I know the basics of ${domain.toLowerCase()}. I want hands-on practice with ${domain} ${focus}.`],
+    );
+    assert.match(deterministicGuideReply(messages), expected);
+  }
+});
+
 test("retains combined networking experience and ping focus", () => {
   const messages = history(
     ["user", "networking"],
