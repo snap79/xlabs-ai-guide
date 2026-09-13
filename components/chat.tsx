@@ -63,6 +63,7 @@ export function Chat() {
   const [experience, setExperience] = useState("");
   const [focus, setFocus] = useState("");
   const [pendingProfile, setPendingProfile] = useState<string | null>(null);
+  const [profileSubmitted, setProfileSubmitted] = useState(false);
   const [showRecommendation, setShowRecommendation] = useState(false);
   const [completedRecommendation, setCompletedRecommendation] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -99,6 +100,11 @@ export function Chat() {
     sendMessage({ text: pendingProfile }, { body: { modelId: DEFAULT_MODEL } });
     setPendingProfile(null);
   }, [pendingProfile, busy, clearError, sendMessage]);
+  useEffect(() => {
+    if (!experience || !focus || profileSubmitted || busy) return;
+    setProfileSubmitted(true);
+    setPendingProfile("I " + experience + ". I want hands-on practice with " + focus + ".");
+  }, [experience, focus, profileSubmitted, busy]);
 
   const send = (text: string) => {
     if (!text.trim() || busy) return;
@@ -107,7 +113,7 @@ export function Chat() {
     setInput("");
   };
   const restart = () => {
-    stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus(""); setPendingProfile(null);
+    stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus(""); setPendingProfile(null); setProfileSubmitted(false);
     setShowRecommendation(false); setCompletedRecommendation(null); setCopyState("idle");
   };
   const handleConfirmRecommendation = () => {
@@ -128,7 +134,7 @@ export function Chat() {
         <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
         <div className="hide-scrollbar flex-1 overflow-y-auto px-6 py-6">
           {screen === 1 && <Start busy={busy} choose={send} />}
-          {screen === 2 && <Profile prompt={assistantText} busy={busy || Boolean(pendingProfile)} experience={experience} focus={focus}
+          {screen === 2 && <Profile prompt={assistantText} busy={busy || Boolean(pendingProfile) || profileSubmitted} experience={experience} focus={focus}
             focusOptions={FOCUS[getDomain(messages)]} setExperience={setExperience} setFocus={setFocus}
             queueProfile={setPendingProfile} />}
           {screen === 3 && <Scenario prompt={assistantText} answer={learnerText} busy={busy} />}
