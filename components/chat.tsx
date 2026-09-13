@@ -164,8 +164,8 @@ function Profile({ prompt, busy, submitted, experience, focus, focusOptions, set
 }) {
   const submitOnce = (nextExperience: string, nextFocus: string) => {
     if (!nextExperience || !nextFocus || submitted || busy) return;
-    markSubmitted();
     sendProfile("I " + nextExperience + ". I want hands-on practice with " + nextFocus + ".");
+    markSubmitted();
   };
   return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
