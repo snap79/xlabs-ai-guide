@@ -147,7 +147,7 @@ test("slow first-token waits show a clear progress state", () => {
 test("the second profile selection sends without a separate continue action", () => {
   assert.match(chat, /const submitOnce = \(nextExperience: string, nextFocus: string\)/);
   assert.match(chat, /if \(!nextExperience \|\| !nextFocus \|\| submitted \|\| busy\) return/);
-  assert.match(chat, /sendProfile\("I " \+ nextExperience[\s\S]*markSubmitted\(\)/);
+  assert.match(chat, /sendProfile\("I " \+ nextExperience \+ " of " \+ domain[\s\S]*domain \+ " " \+ nextFocus[\s\S]*markSubmitted\(\)/);
   assert.match(chat, /submitOnce\(value, focus\)/);
   assert.match(chat, /submitOnce\(experience, option\)/);
 });
