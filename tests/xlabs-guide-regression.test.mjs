@@ -144,9 +144,12 @@ test("slow first-token waits show a clear progress state", () => {
   assert.match(chat, /aria-live="polite"/);
 });
 
-test("profile selections use the same proven send path as goal selection", () => {
-  assert.match(chat, /sendProfile=\{send\}/);
-  assert.match(chat, /onClick=\{\(\) => sendProfile\("I " \+ experience/);
+test("profile selection queues before sending outside the click event", () => {
+  assert.match(chat, /const \[pendingProfile, setPendingProfile\]/);
+  assert.match(chat, /if \(!pendingProfile \|\| busy\) return/);
+  assert.match(chat, /sendMessage\(\{ text: pendingProfile \}/);
+  assert.match(chat, /queueProfile=\{setPendingProfile\}/);
+  assert.match(chat, /onClick=\{\(\) => queueProfile\("I " \+ experience/);
 });
 
 test("confirmation completes locally without another model request", () => {
