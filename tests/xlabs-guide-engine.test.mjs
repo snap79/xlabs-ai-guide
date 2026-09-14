@@ -8,14 +8,14 @@ const history = (...turns) => turns.map(([role, text], index) => message(role, t
 
 test("UI profile summaries preserve the selected domain and advance to a scenario", () => {
   for (const [domain, focus, expected] of [
-    ["Kubernetes", "Networking", /Kubernetes Service exists/],
-    ["Linux", "Services", /Linux service/],
-    ["networking", "Routing", /remote subnet/],
+    ["Kubernetes", "Kubernetes Services and networking", /Kubernetes Service exists/],
+    ["Linux", "Linux systemd services", /Linux service/],
+    ["networking", "Networking routing", /remote subnet/],
   ]) {
     const messages = history(
       ["user", domain],
       ["assistant", `Briefly, what ${domain} experience do you have, and what troubleshooting do you most want hands-on practice with?`],
-      ["user", `I know the basics of ${domain.toLowerCase()}. I want hands-on practice with ${domain} ${focus}.`],
+      ["user", `I know the basics of ${domain.toLowerCase()}. I want hands-on practice with ${focus}.`],
     );
     assert.match(deterministicGuideReply(messages), expected);
   }
