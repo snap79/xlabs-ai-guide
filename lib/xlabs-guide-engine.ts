@@ -226,6 +226,11 @@ export function scoreScenarioAnswer(text: string, domain: Domain, competencyId?:
 function isPlausibleScenarioAnswer(text: string, domain: Domain, competencyId?: string | null) {
   const selected = competencyById(domain, competencyId);
   return uniqueMatches(text.toLowerCase(), selected.evidence) > 0
+    || {
+      kubernetes: /\bkubectl\b|\blogs?\b|\bdescribe\b|\bevents?\b|\bget pods?\b/i,
+      linux: /\bjournalctl\b|\bsystemctl\b|\blogs?\b|\bps\b|\btop\b|\bdf\b|\bfree\b|\bdmesg\b/i,
+      networking: /\bping\b|traceroute|tracert|tracepath|\bnc\b|netcat|telnet|\bcurl\b|\bdig\b|nslookup|\broute\b|ip route|\bss\b|netstat|tcpdump/i,
+    }[domain].test(text)
     || (/check|inspect|test|verify|review|look|run|trace|compare|confirm|describe|read/i.test(text) && text.trim().split(/\s+/).length >= 4);
 }
 
