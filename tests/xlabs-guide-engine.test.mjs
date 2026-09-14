@@ -120,6 +120,18 @@ test("tracing remains valid but receives one evidence-seeking follow-up before s
   assert.doesNotMatch(reply, /couldn’t connect that answer/);
 });
 
+test("ping is retained as a relevant first action in an application-connectivity scenario", () => {
+  const messages = history(
+    ["user", "I know networking basics and want connectivity troubleshooting"],
+    ["assistant", "An application can resolve a database hostname, but its TCP connection to the database port times out. What would you inspect first to distinguish application configuration, routing, a listening-service problem, and firewall or security-group filtering?"],
+    ["user", "ping"],
+  );
+  const reply = deterministicGuideReply(messages);
+  assert.match(reply, /relevant first action/i);
+  assert.match(reply, /what result did it show/i);
+  assert.doesNotMatch(reply, /couldn’t connect that answer/i);
+});
+
 test("the tracing follow-up is combined with the first answer and then assessed once", () => {
   const messages = history(
     ["user", "networking"],
