@@ -144,6 +144,15 @@ test("slow first-token waits show a clear progress state", () => {
   assert.match(chat, /aria-live="polite"/);
 });
 
+test("scenario UI preserves the original prompt and separates later feedback", () => {
+  assert.match(chat, /scenarioIndex = messages\.findIndex/);
+  assert.match(chat, /originalScenarioText/);
+  assert.match(chat, /scenarioAnswerText/);
+  assert.match(chat, /scenarioFeedbackText/);
+  assert.match(chat, />FOLLOW-UP</);
+  assert.match(chat, /pb-32 pt-6/);
+});
+
 test("the second profile selection sends without a separate continue action", () => {
   assert.match(chat, /const submitOnce = \(nextExperience: string, nextFocus: string\)/);
   assert.match(chat, /if \(!nextExperience \|\| !nextFocus \|\| submitted \|\| busy\) return/);
