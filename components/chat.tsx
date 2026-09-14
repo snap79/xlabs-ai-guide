@@ -34,6 +34,26 @@ const FOCUS: Record<string, string[]> = {
   linux: ["Services", "Storage", "Permissions", "Networking"],
   networking: ["Connectivity", "DNS", "Routing", "Firewall"],
 };
+const FOCUS_DETAIL: Record<string, Record<string, string>> = {
+  kubernetes: {
+    Deployments: "Kubernetes deployment rollouts",
+    Troubleshooting: "Kubernetes pod failures and CrashLoopBackOff",
+    Networking: "Kubernetes Services and networking",
+    "All-around": "Kubernetes pods, deployments, and Services",
+  },
+  linux: {
+    Services: "Linux systemd services",
+    Storage: "Linux storage and filesystems",
+    Permissions: "Linux permissions and ownership",
+    Networking: "Linux networking",
+  },
+  networking: {
+    Connectivity: "Networking application connectivity",
+    DNS: "Networking DNS",
+    Routing: "Networking routing",
+    Firewall: "Networking firewall filtering",
+  },
+};
 const HEADINGS = ["Strengths", "Growth Areas", "Overall Practical Level", "Recommended starting point", "Level", "Why it fits", "What you’ll practice"] as const;
 type Heading = (typeof HEADINGS)[number];
 type Screen = 1 | 2 | 3 | 4 | 5;
@@ -97,6 +117,7 @@ export function Chat() {
 
   useEffect(() => { if (!hasAssessment) setShowRecommendation(false); }, [hasAssessment, assistant?.id]);
   useEffect(() => () => { if (resetCopyRef.current) clearTimeout(resetCopyRef.current); }, []);
+  useEffect(() => { if (!busy && screen === 2) setProfileSubmitted(false); }, [assistant?.id, busy, screen]);
 
   const send = (text: string) => {
     if (!text.trim() || busy) return;
@@ -168,7 +189,8 @@ function Profile({ prompt, domain, busy, submitted, experience, focus, focusOpti
 }) {
   const submitOnce = (nextExperience: string, nextFocus: string) => {
     if (!nextExperience || !nextFocus || submitted || busy) return;
-    sendProfile("I " + nextExperience + " of " + domain + ". I want hands-on practice with " + domain + " " + nextFocus + ".");
+    const detailedFocus = FOCUS_DETAIL[domain]?.[nextFocus] ?? domain + " " + nextFocus;
+    sendProfile("I " + nextExperience + " of " + domain + ". I want hands-on practice with " + detailedFocus + ".");
     markSubmitted();
   };
   return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
