@@ -70,9 +70,13 @@ export function Chat() {
   const { messages, error, sendMessage, regenerate, setMessages, stop, status, clearError } = useChat();
   const busy = status === "submitted" || status === "streaming";
   const assistant = [...messages].reverse().find((message) => message.role === "assistant");
-  const learner = [...messages].reverse().find((message) => message.role === "user");
   const assistantText = normalizeAssistantText(textOf(assistant));
-  const learnerText = textOf(learner);
+  const scenarioIndex = messages.findIndex((message) => message.role === "assistant" && /here’s one short scenario/i.test(textOf(message)));
+  const originalScenarioText = scenarioIndex >= 0 ? normalizeAssistantText(textOf(messages[scenarioIndex] as typeof assistant)) : assistantText;
+  const scenarioAnswerText = scenarioIndex >= 0
+    ? textOf([...messages.slice(scenarioIndex + 1)].reverse().find((message) => message.role === "user"))
+    : "";
+  const scenarioFeedbackText = scenarioIndex >= 0 && assistantText !== originalScenarioText ? assistantText : "";
   const hasAssessment = assistantText.includes("## Recommended starting point");
   const isOutOfCoverage = !busy && assistantText.includes("enough verified XLabs catalog information") && assistantText.includes("recommend a specific starting point");
   const recommendedItem = VERIFIED_RECOMMENDATIONS.find((item) => assistantText.includes(item)) ?? null;
@@ -120,12 +124,12 @@ export function Chat() {
     <main className="min-h-dvh bg-[#f5f7f9] sm:px-4 sm:py-6">
       <section className="mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f8fafb] sm:h-[min(932px,calc(100dvh-3rem))] sm:rounded-2xl sm:border sm:shadow-sm">
         <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
-        <div className="hide-scrollbar flex-1 overflow-y-auto px-6 py-6">
+        <div className="hide-scrollbar flex-1 overflow-y-auto px-6 pb-32 pt-6">
           {screen === 1 && <Start busy={busy} choose={send} />}
           {screen === 2 && <Profile prompt={assistantText} domain={getDomain(messages)} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
             focusOptions={FOCUS[getDomain(messages)]} setExperience={setExperience} setFocus={setFocus}
             markSubmitted={() => setProfileSubmitted(true)} sendProfile={send} />}
-          {screen === 3 && <Scenario prompt={assistantText} answer={learnerText} busy={busy} />}
+          {screen === 3 && <Scenario prompt={originalScenarioText} feedback={scenarioFeedbackText} answer={scenarioAnswerText} busy={busy} />}
           {screen === 4 && <Insight result={result} next={() => setShowRecommendation(true)} />}
           {screen === 5 && <Recommendation result={result} confirmed={completedRecommendation} outOfCoverage={isOutOfCoverage}
             confirm={handleConfirmRecommendation} adjust={() => { setShowRecommendation(false); send("Not quite. Please adjust the recommendation using what I have already shared."); }} restart={restart} />}
@@ -175,12 +179,13 @@ function Profile({ prompt, domain, busy, submitted, experience, focus, focusOpti
     <div role="status" aria-live="polite" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white">{submitted || busy ? "Preparing your scenario…" : "Choose both options to continue"}{!submitted && !busy && <ChevronRight className="size-4" />}</div>
   </div>;
 }
-function Scenario({ prompt, answer, busy }: { prompt: string; answer: string; busy: boolean }) {
+function Scenario({ prompt, feedback, answer, busy }: { prompt: string; feedback: string; answer: string; busy: boolean }) {
   const scenario = prompt.replace(/^To make this recommendation less dependent on self-report, here’s one short scenario\. You can skip it if you prefer:\s*/i, "").trim();
   return <div><Label>PRACTICAL CHECK</Label><Card><p className="font-bold">Let’s try one practical scenario.</p><p className="mt-2 text-sm text-muted-foreground">You can skip it if you prefer.</p></Card>
     <div className="mt-6 rounded-2xl border border-sky-300 bg-white p-5"><p className="text-xs font-bold text-sky-700">SCENARIO</p><p className="mt-5 whitespace-pre-wrap text-base font-bold leading-6">{scenario}</p></div>
     <p className="mt-5 text-xs leading-5 text-muted-foreground">Answer in your own words. There can be more than one approach.</p>
     {answer && <div className="ml-auto mt-7 max-w-[82%] rounded-2xl rounded-br-md bg-sky-600 px-5 py-4 text-sm leading-6 text-white">{answer}</div>}
+    {feedback && !busy && <div className="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6"><p className="text-xs font-bold text-sky-700">FOLLOW-UP</p><p className="mt-2">{feedback}</p></div>}
     {busy && <div role="status" aria-live="polite" className="mt-4 rounded-2xl border bg-white p-4 text-sm"><p className="font-semibold">Reviewing your answer…</p><div className="mt-3 flex gap-1"><span className="size-2 animate-pulse rounded-full bg-sky-600" /><span className="size-2 animate-pulse rounded-full bg-sky-400" /><span className="size-2 animate-pulse rounded-full bg-sky-200" /></div></div>}
   </div>;
 }
