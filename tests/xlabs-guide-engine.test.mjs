@@ -359,6 +359,16 @@ test("does not award change-safety awareness without an explicit safety step", (
   assert.ok(score.missing.includes("a safe, bounded next step"));
 });
 
+test("comparison alone does not count as change-safety awareness", () => {
+  const score = scoreScenarioAnswer(
+    "First, compare the routing table with a working source to distinguish a missing route from an incorrect next hop, then verify reachability.",
+    "networking",
+    "static-routing",
+  );
+  assert.doesNotMatch(score.demonstrated.join(" "), /change-safety awareness/);
+  assert.ok(score.missing.includes("a safe, bounded next step"));
+});
+
 test("recognizes an explicitly safe or bounded correction", () => {
   const score = scoreScenarioAnswer(
     "I would inspect the BGP summary, advertised prefix and route policy to determine the cause, make one safe bounded correction, then verify received routes.",
