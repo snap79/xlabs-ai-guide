@@ -2,6 +2,8 @@
 
 Decision at audit time: **NO-GO for an unqualified public production launch.** Daily active users alone do not prove capacity or bounded spend.
 
+Phase 2 status (2026-10-25): see [staging validation plan](phase2-staging.md) and [readiness report](report.md). Baseline b76a986 verified locally. G1 has local evidence only; deployed acceptance/CI remain BLOCKED. G2 PASS is inherited from the baseline audit, not a new registry query. G3, G4, G5, G6, G7 and G8 remain BLOCKED by the evidence/approval requirements below. Offline tooling and plans do not satisfy those gates.
+
 Local verification update: G1 passes locally (203 tests, 26 API/browser checks, 26 evaluation cases and 27 journeys); G2 passes the current full and production registry audits with zero findings. Deployed acceptance, CI execution and the remaining gates are still pending. See test-results.md for exact evidence.
 
 ## Required gates

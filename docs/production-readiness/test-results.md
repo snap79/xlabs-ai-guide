@@ -1,5 +1,24 @@
 # Production-readiness test results
 
+## Phase 2 — 2026-10-25
+
+Verified baseline: b76a98654ce7080ce43bc8d272e54761c24e80a5, clean codex/production-readiness checkout. Used existing Node v24.22.1 and pnpm 10.6.2 wrappers; default shell Node 20/pnpm 11 were not used for validation. No dependency install/update, provider call, network test, push, deployment or live setting change occurred.
+
+| Check | Exact result | Evidence |
+| --- | --- | --- |
+| pnpm verify | Exit 0 on retry; 206/206 tests pass, 0 failed/skipped/cancelled; type-check and production build pass | evidence/phase2-verify-retry.log |
+| pnpm lint | Exit 0 | evidence/phase2-lint.log |
+| node --test tests/phase2-operations.test.mjs | Exit 0; 3/3 pass, 0 failed/skipped/cancelled (included in 206 total, not additive) | evidence/phase2-focused.log |
+| git diff --check | Exit 0 | Local review |
+
+Initial required verify ran 206 passing tests and passed type-check, but build failed with EPERM creating .next/types/app/api. Retried the same local check outside the sandbox through the escalation mechanism; it exited 0 without source/cache deletion. Both logs retained (initial: evidence/phase2-verify.log).
+
+Evidence logs include observed exit markers; trailing whitespace in Next build progress lines was normalized for Git whitespace checks.
+
+No route, conversation, catalog, dependency or UI changed. Per the Phase 2 instruction, prior 26 API/browser checks, 26 HTTP cases and 27 journeys/73 turns were retained rather than repeated. New tests verify offline preflight fail-closed behavior, summary privacy/usage handling and the multi-instance/cold-start quota limitation. Existing catalog/injection/domain/recommendation/mobile/desktop evidence remains Phase 1 evidence, not a new deployed check. Required deployed-URL evaluations remain BLOCKED: no deployment or live API testing was authorized. No user-reported conversation was supplied in this phase.
+
+Acceptance-to-evidence mapping and exact unexecuted provider, capacity, billing, alert and rollback plans: [phase2-staging.md](phase2-staging.md). Current release-gate dispositions: [report.md](report.md). No newly approved live URL; the existing production URL below was not accessed in Phase 2.
+
 Verified on 2026-10-25 (Asia/Riyadh), resuming checkpoint commit 273227af2fddc3c444044002946a16023f682c01 on codex/production-readiness. The checkpoint remains in history.
 
 ## Environment and safety

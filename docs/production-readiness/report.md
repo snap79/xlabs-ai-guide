@@ -2,6 +2,23 @@
 
 Updated 2026-10-25, Asia/Riyadh.
 
+## Phase 2 update — staging and launch validation
+
+Baseline b76a98654ce7080ce43bc8d272e54761c24e80a5 verified on the clean existing codex/production-readiness branch. No application runtime, prompt, catalog, UI, dependency or deployment configuration was changed. Added offline staging preflight, privacy-safe streaming event summary, three operational regression tests and the [controlled validation/approval plan](phase2-staging.md). Prior sections below retain Phase 1 evidence; the following table is the current gate disposition.
+
+| Gate | Status | Evidence and exact remaining requirement |
+| --- | --- | --- |
+| G1 Functional | BLOCKED overall; local checks verified separately | Phase 2 test-results.md entry; inherited 26 API/browser checks, 26 eval cases and 27 journeys/73 turns. Deployed acceptance and exact-head remote CI NOT TESTED; require approved push/deployment and isolated preview evaluation |
+| G2 Dependency security | PASS at baseline audit | Phase 1 full/runtime registry audits: 0 findings; dependencies/lock unchanged. No new audit or claim about future advisories |
+| G3 Abuse/cost | BLOCKED | New test proves independent-process/restart quota gap. Atomic durable quota, ingress identity verification, access policy and enforceable owner-approved account spend cap absent/unverified |
+| G4 AI quality | BLOCKED | Real-provider sample NOT TESTED; explicit bounded paid-call approval and hard cap required; proposed 24 admissions/USD 5 maximum requires price validation and owner agreement |
+| G5 Capacity | BLOCKED | Capacity NOT TESTED; isolated staging deployment, mock-load permission and agreed thresholds required; paid load needs separate approval |
+| G6 Observability | BLOCKED | Local metadata summary tested; production dashboard, alert delivery/acknowledgment, named operator and actual fallback billing reconciliation NOT TESTED |
+| G7 Deployment/recovery | BLOCKED | Deployed SHA/environment, prior known-good release and timed rollback NOT TESTED; live-change/deployment authorization required |
+| G8 Approval | BLOCKED | Local engineering and local commit authorized only. Push, merge, deploy/promote, paid calls, load tests and live settings changes remain unauthorized |
+
+Public launch remains **NO-GO**. Only G2 is satisfied within its recorded audit scope; the local portion of G1 is separately evidenced. No newly approved deployment/live URL exists. Existing production homepage reference below is historical, not Phase 2 live validation.
+
 **Local checks pass. Public launch remains gated.** Work resumed from verified commit 273227a on the existing codex/production-readiness branch. The existing application, repository and architecture were preserved.
 
 ## Verification
