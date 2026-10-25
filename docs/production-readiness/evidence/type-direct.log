@@ -1,0 +1,4 @@
+app/api/models/route.ts(2,30): error TS2307: Cannot find module 'next/server' or its corresponding type declarations.
+app/layout.tsx(1,31): error TS2307: Cannot find module 'next' or its corresponding type declarations.
+app/layout.tsx(2,35): error TS2307: Cannot find module 'next/font/google' or its corresponding type declarations.
+next.config.ts(1,33): error TS2307: Cannot find module 'next' or its corresponding type declarations.

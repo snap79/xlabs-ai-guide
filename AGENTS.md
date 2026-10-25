@@ -22,3 +22,14 @@ Apply this protocol to every change in this repository.
 ## Final report
 
 Map each acceptance item to verification evidence. Report the exact test totals, deployment status, live URL, and any remaining limitation. Never replace verification with an assumption.
+
+## Product engineering launch controls
+
+- Read docs/project-organization.md and docs/production-readiness/release-gates.md. Use the six workstreams; do not duplicate this application or repository.
+- Use Node 24 and the packageManager-pinned pnpm; run pnpm lint and pnpm test:e2e as well as pnpm verify for boundary/UI changes.
+- Test providers through scripts/test-server.mjs or XLABS_DISABLE_AI=1 by default. Never invoke paid models or load-test production without explicit approval.
+- Never push, merge, deploy, alter Vercel production settings, purchase services or add paid dependencies without explicit authorization.
+- Required deployed-URL evaluation is a release gate, not permission to override the user’s paid-call or production-test restrictions. Record blocked checks precisely.
+- Preserve verified catalog boundaries. Directional scores are not certification results, verified catalog levels or authorization.
+- Do not log transcripts, prompts, keys, headers, IPs or raw provider errors. Structured event metadata is acceptable.
+- Per-process quotas are only a backstop; do not claim distributed abuse control or measured DAU capacity without evidence.

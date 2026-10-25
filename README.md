@@ -1,32 +1,36 @@
-A simple [Next.js](https://nextjs.org) chatbot app to demonstrate the use of the Vercel AI Gateway with the [AI SDK](https://sdk.vercel.ai).
+# XLabs AI Guide
 
-## Getting Started
+Existing product: https://vercel-ai-gateway-demo-six-eta.vercel.app/
+Existing repository: https://github.com/snap79/vercel-ai-gateway-demo
 
-### One-time setup
+A five-step guide for Kubernetes, Linux and Networking troubleshooting. The server uses deterministic discovery, scenarios and directional scoring before AI Gateway fallback. Verified catalog facts remain deliberately limited.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel-labs%2Fai-sdk-gateway-demo)
+## Development
 
-1. Clone this repository with the Deploy button above
-1. Install the [Vercel CLI](https://vercel.com/docs/cli) if you don't already have it
-1. Clone the repository you created above: `git clone <repo-url>`
-1. Link it to a Vercel project: `vc link` or `vc deploy`
+Use Node 24 and pnpm 10.6.2.
 
-### Usage
-1. Install packages with `pnpm i` (or `npm i` or `yarn i`) and run the development server with `vc dev`
-1. Open http://localhost:3000 to try the chatbot
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm verify
+pnpm lint
+pnpm test:e2e:install
+pnpm test:e2e
+```
 
-### FAQ
+For manual local work without model spending, set XLABS_DISABLE_AI=1 and run pnpm dev. Deterministic journeys work; unknown requests needing AI return a controlled unavailable response. The browser/API suite uses a loopback mock Gateway and never requires paid credentials. The actual application still uses the existing Vercel credential configuration when AI is enabled; do not paste credentials into source or logs.
 
-1. If you prefer running your local development server directly rather than using `vc dev`, you'll need to run `vc env pull` to fetch the project's OIDC authentication token locally
-   1. the token expires every 12h, so you'll need to re-run this command periodically.
-   1. if you use `vc dev` it will auto-refresh the token for you, so you don't need to fetch it manually
-1. If you're linking to an existing, older project, you may need to enable the OIDC token feature in your project settings.
-   1. visit the project settings page (rightmost tab in your project's dashboard)
-   1. search for 'OIDC' in settings
-   1. toggle the button under "Secure Backend Access with OIDC Federation" to Enabled and click the "Save" button
+## Engineering guide
 
-## Authors
+- [Project and six workstreams](docs/project-organization.md)
+- [Architecture](docs/architecture.md)
+- [Product journeys](docs/product-journeys.md)
+- [Testing strategy](docs/testing-strategy.md)
+- [Audit](docs/production-readiness/audit.md)
+- [Checklist](docs/production-readiness/checklist.md)
+- [Test evidence](docs/production-readiness/test-results.md)
+- [Release gates and rollback](docs/production-readiness/release-gates.md)
 
-This repository is maintained by the [Vercel](https://vercel.com) team and community contributors. 
+Production launch remains gated by measurable evidence and explicit release approval. No new deployment is created by these instructions.
 
-Contributions are welcome! Feel free to open issues or submit pull requests to enhance functionality or fix bugs.
+The original Vercel template setup guidance is preserved in [docs/reference/original-template-readme.md](docs/reference/original-template-readme.md). Its create/clone/deploy instructions are historical template context, not directions to duplicate the existing product.

@@ -197,7 +197,7 @@ export function scoreScenarioAnswer(text: string, domain: Domain, competencyId?:
   const hasAction = /check|inspect|review|run|show|describe|look|test|verify|compare|confirm|read|query|capture/i.test(value) || evidenceCount > 0;
   const hasSequence = /first|then|next|before|after|start with|followed by/i.test(value);
   const hasHypothesis = /hypothesis|suspect|root cause|because|if |whether|distinguish|indicat|suggest|could be|to determine|to identify|rule out|narrow/i.test(value);
-  const hasSafety = /read.only|without changing|before (?:changing|restarting)|backup|snapshot|least privilege|avoid|recent change|compare|\bsafe\b|bounded/i.test(value);
+  const hasSafety = /read.only|without changing|before (?:changing|restarting)|backup|snapshot|least privilege|avoid|recent change|\bsafe\b|bounded/i.test(value);
   const hasValidation = /retest|verify|confirm|validate|after (?:the )?(?:change|fix)|expected (?:result|output)|prove/i.test(value);
 
   const evidenceScore = evidenceCount >= 3 ? 2 : evidenceCount >= 1 ? 1 : 0;

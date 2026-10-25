@@ -1,0 +1,185 @@
+2026-10-25T11:51:37.020Z eslint:cli CLI args: [ 'app/api/chat/route.ts', '--debug' ]
+2026-10-25T11:51:37.023Z eslint:cli Using flat config? true
+2026-10-25T11:51:37.028Z eslint:cli Running on files
+2026-10-25T11:51:37.030Z eslint:eslint Using config loader LegacyConfigLoader
+2026-10-25T11:51:37.030Z eslint:eslint Using file patterns: app/api/chat/route.ts
+2026-10-25T11:51:37.030Z eslint:eslint Deleting cache file at C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\.eslintcache
+2026-10-25T11:51:37.033Z eslint:eslint 1 files found in: 3ms
+2026-10-25T11:51:37.033Z eslint:config-loader Calculating config for file C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:37.033Z eslint:config-loader Searching for eslint.config.js
+2026-10-25T11:51:37.035Z eslint:config-loader [Legacy]: Calculating config for C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:37.036Z eslint:config-loader [Legacy]: Using config file C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\eslint.config.mjs and base path C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+2026-10-25T11:51:37.036Z eslint:config-loader Calculating config array from config file C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\eslint.config.mjs and base path C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+2026-10-25T11:51:37.037Z eslint:config-loader Loading config file C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\eslint.config.mjs
+2026-10-25T11:51:37.037Z eslint:config-loader Loading config from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\eslint.config.mjs
+2026-10-25T11:51:37.037Z eslint:config-loader Config file URL is file:///C:/Users/faizo/Documents/Codex/2026-10-25/you-are-the-original-developer-of/work/xlabs/eslint.config.mjs
+2026-10-25T11:51:37.133Z eslintrc:config-array-factory Loading {extends:"next/core-web-vitals"} relative to 
+2026-10-25T11:51:37.139Z eslintrc:config-array-factory package.json was not found: Cannot find module 'eslint-config-next/core-web-vitals/package.json'
+Require stack:
+- C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder__.js
+2026-10-25T11:51:37.140Z eslintrc:config-array-factory Loaded: eslint-config-next/core-web-vitals (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\core-web-vitals.js)
+2026-10-25T11:51:37.140Z eslintrc:config-array-factory Loading JS config file: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\core-web-vitals.js
+2026-10-25T11:51:37.145Z eslintrc:config-array-factory Loading {extends:"C:\\Users\\faizo\\Documents\\Codex\\2026-10-25\\you-are-the-original-developer-of\\work\\xlabs\\node_modules\\eslint-config-next\\index.js"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\core-web-vitals.js
+2026-10-25T11:51:37.146Z eslintrc:config-array-factory package.json was not found: Cannot find module 'C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js/package.json'
+Require stack:
+- C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\core-web-vitals.js
+2026-10-25T11:51:37.147Z eslintrc:config-array-factory Loaded: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js)
+2026-10-25T11:51:37.147Z eslintrc:config-array-factory Loading JS config file: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:37.182Z eslintrc:config-array-factory Loading {extends:"plugin:react/recommended"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:37.183Z eslintrc:config-array-factory Loading plugin "react" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:37.186Z eslintrc:config-array-factory Loaded: eslint-plugin-react@7.37.5 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react\index.js)
+2026-10-25T11:51:38.761Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react\index.js loaded in: 1575ms
+2026-10-25T11:51:38.761Z eslintrc:config-array-factory Loading plugin "react" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react\index.js
+2026-10-25T11:51:38.761Z eslintrc:config-array-factory Loaded: eslint-plugin-react@7.37.5 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react\index.js)
+2026-10-25T11:51:38.761Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react\index.js loaded in: 0ms
+2026-10-25T11:51:38.762Z eslintrc:config-array-factory Loading {extends:"plugin:react-hooks/recommended"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:38.762Z eslintrc:config-array-factory Loading plugin "react-hooks" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:38.766Z eslintrc:config-array-factory Loaded: eslint-plugin-react-hooks@5.2.0 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react-hooks\index.js)
+2026-10-25T11:51:38.771Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react-hooks\index.js loaded in: 5ms
+2026-10-25T11:51:38.771Z eslintrc:config-array-factory Loading plugin "react-hooks" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react-hooks\index.js
+2026-10-25T11:51:38.772Z eslintrc:config-array-factory Loaded: eslint-plugin-react-hooks@5.2.0 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react-hooks\index.js)
+2026-10-25T11:51:38.772Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react-hooks\index.js loaded in: 0ms
+2026-10-25T11:51:38.772Z eslintrc:config-array-factory Loading {extends:"plugin:@next/next/recommended"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:38.772Z eslintrc:config-array-factory Loading plugin "@next/next" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:38.777Z eslintrc:config-array-factory Loaded: @next/eslint-plugin-next@15.5.28 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js)
+2026-10-25T11:51:39.021Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js loaded in: 244ms
+2026-10-25T11:51:39.021Z eslintrc:config-array-factory Loading plugin "@next/next" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js
+2026-10-25T11:51:39.021Z eslintrc:config-array-factory Loaded: @next/eslint-plugin-next@15.5.28 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js)
+2026-10-25T11:51:39.021Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js loaded in: 0ms
+2026-10-25T11:51:39.021Z eslintrc:config-array-factory Loading parser "./parser.js" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:39.024Z eslintrc:config-array-factory package.json was not found: Cannot find module './parser.js/package.json'
+Require stack:
+- C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:39.024Z eslintrc:config-array-factory Loaded: ./parser.js (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\parser.js)
+2026-10-25T11:51:39.279Z eslintrc:config-array-factory Loading plugin "import" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:39.282Z eslintrc:config-array-factory Loaded: eslint-plugin-import@2.31.0 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-import\lib\index.js)
+2026-10-25T11:51:39.912Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-import\lib\index.js loaded in: 630ms
+2026-10-25T11:51:39.912Z eslintrc:config-array-factory Loading plugin "react" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:39.912Z eslintrc:config-array-factory Loaded: eslint-plugin-react@7.37.5 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react\index.js)
+2026-10-25T11:51:39.913Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-react\index.js loaded in: 0ms
+2026-10-25T11:51:39.913Z eslintrc:config-array-factory Loading plugin "jsx-a11y" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:39.915Z eslintrc:config-array-factory Loaded: eslint-plugin-jsx-a11y@6.10.2 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-jsx-a11y\lib\index.js)
+2026-10-25T11:51:41.133Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-plugin-jsx-a11y\lib\index.js loaded in: 1218ms
+2026-10-25T11:51:41.135Z eslintrc:config-array-factory Loading parser "@typescript-eslint/parser" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\index.js
+2026-10-25T11:51:41.139Z eslintrc:config-array-factory Loaded: @typescript-eslint/parser@8.31.1 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\parser\dist\index.js)
+2026-10-25T11:51:42.559Z eslintrc:config-array-factory Loading {extends:"plugin:@next/next/core-web-vitals"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\core-web-vitals.js
+2026-10-25T11:51:42.559Z eslintrc:config-array-factory Loading plugin "@next/next" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\core-web-vitals.js
+2026-10-25T11:51:42.559Z eslintrc:config-array-factory Loaded: @next/eslint-plugin-next@15.5.28 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js)
+2026-10-25T11:51:42.559Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js loaded in: 0ms
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Loading {extends:"plugin:@next/next/recommended"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Loading plugin "@next/next" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Loaded: @next/eslint-plugin-next@15.5.28 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js)
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js loaded in: 0ms
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Loading plugin "@next/next" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Loaded: @next/eslint-plugin-next@15.5.28 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js)
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js loaded in: 0ms
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Loading plugin "@next/next" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Loaded: @next/eslint-plugin-next@15.5.28 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js)
+2026-10-25T11:51:42.560Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@next\eslint-plugin-next\dist\index.js loaded in: 0ms
+2026-10-25T11:51:42.561Z eslintrc:config-array-factory Loading {extends:"next/typescript"} relative to 
+2026-10-25T11:51:42.566Z eslintrc:config-array-factory package.json was not found: Cannot find module 'eslint-config-next/typescript/package.json'
+Require stack:
+- C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder__.js
+2026-10-25T11:51:42.566Z eslintrc:config-array-factory Loaded: eslint-config-next/typescript (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\typescript.js)
+2026-10-25T11:51:42.566Z eslintrc:config-array-factory Loading JS config file: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\typescript.js
+2026-10-25T11:51:42.570Z eslintrc:config-array-factory Loading {extends:"plugin:@typescript-eslint/recommended"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\typescript.js
+2026-10-25T11:51:42.570Z eslintrc:config-array-factory Loading plugin "@typescript-eslint" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\eslint-config-next\typescript.js
+2026-10-25T11:51:42.574Z eslintrc:config-array-factory Loaded: @typescript-eslint/eslint-plugin@8.31.1 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js)
+2026-10-25T11:51:43.193Z eslint:rules Loading rule 'consistent-return' (remaining=289)
+2026-10-25T11:51:43.255Z eslint:rules Loading rule 'dot-notation' (remaining=288)
+2026-10-25T11:51:43.280Z eslint:rules Loading rule 'init-declarations' (remaining=287)
+2026-10-25T11:51:43.286Z eslint:rules Loading rule 'max-params' (remaining=286)
+2026-10-25T11:51:43.382Z eslint:rules Loading rule 'no-dupe-class-members' (remaining=285)
+2026-10-25T11:51:43.402Z eslint:rules Loading rule 'no-empty-function' (remaining=284)
+2026-10-25T11:51:43.457Z eslint:rules Loading rule 'no-invalid-this' (remaining=283)
+2026-10-25T11:51:43.466Z eslint:rules Loading rule 'no-loop-func' (remaining=282)
+2026-10-25T11:51:43.471Z eslint:rules Loading rule 'no-loss-of-precision' (remaining=281)
+2026-10-25T11:51:43.477Z eslint:rules Loading rule 'no-magic-numbers' (remaining=280)
+2026-10-25T11:51:43.560Z eslint:rules Loading rule 'no-restricted-imports' (remaining=279)
+2026-10-25T11:51:43.747Z eslint:rules Loading rule 'no-unused-expressions' (remaining=278)
+2026-10-25T11:51:43.763Z eslint:rules Loading rule 'no-useless-constructor' (remaining=277)
+2026-10-25T11:51:43.802Z eslint:rules Loading rule 'prefer-destructuring' (remaining=276)
+2026-10-25T11:51:44.045Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js loaded in: 1471ms
+2026-10-25T11:51:44.046Z eslintrc:config-array-factory Loading {extends:"./configs/eslintrc/base"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js
+2026-10-25T11:51:44.047Z eslintrc:config-array-factory package.json was not found: Cannot find module './configs/eslintrc/base/package.json'
+Require stack:
+- C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js
+2026-10-25T11:51:44.047Z eslintrc:config-array-factory Loaded: ./configs/eslintrc/base (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\configs\eslintrc\base.js)
+2026-10-25T11:51:44.047Z eslintrc:config-array-factory Loading JS config file: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\configs\eslintrc\base.js
+2026-10-25T11:51:44.052Z eslintrc:config-array-factory Loading parser "@typescript-eslint/parser" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\configs\eslintrc\base.js
+2026-10-25T11:51:44.055Z eslintrc:config-array-factory Loaded: @typescript-eslint/parser@8.31.1 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\parser\dist\index.js)
+2026-10-25T11:51:44.056Z eslintrc:config-array-factory Loading plugin "@typescript-eslint" from C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\configs\eslintrc\base.js
+2026-10-25T11:51:44.057Z eslintrc:config-array-factory Loaded: @typescript-eslint/eslint-plugin@8.31.1 (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js)
+2026-10-25T11:51:44.057Z eslintrc:config-array-factory Plugin C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js loaded in: 0ms
+2026-10-25T11:51:44.057Z eslintrc:config-array-factory Loading {extends:"./configs/eslintrc/eslint-recommended"} relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js
+2026-10-25T11:51:44.058Z eslintrc:config-array-factory package.json was not found: Cannot find module './configs/eslintrc/eslint-recommended/package.json'
+Require stack:
+- C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\index.js
+2026-10-25T11:51:44.058Z eslintrc:config-array-factory Loaded: ./configs/eslintrc/eslint-recommended (C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\configs\eslintrc\eslint-recommended.js)
+2026-10-25T11:51:44.058Z eslintrc:config-array-factory Loading JS config file: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\node_modules\@typescript-eslint\eslint-plugin\dist\configs\eslintrc\eslint-recommended.js
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Translating plugins: [object Object]
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Translating plugin: react
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Resolving plugin 'react relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Translating plugins: [object Object]
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Translating plugin: react-hooks
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Resolving plugin 'react-hooks relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Translating plugins: [object Object]
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Translating plugin: @next/next
+2026-10-25T11:51:44.065Z eslintrc:flat-compat Resolving plugin '@next/next relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Resolving parser 'undefined' relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Translating plugins: [object Object]
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Translating plugin: import
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Resolving plugin 'import relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Translating plugin: react
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Resolving plugin 'react relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Translating plugin: jsx-a11y
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Resolving plugin 'jsx-a11y relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.066Z eslintrc:flat-compat Translating environment: browser
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Translating environment: node
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Resolving parser 'undefined' relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Translating plugins: [object Object]
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Translating plugin: @next/next
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Resolving plugin '@next/next relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Translating plugins: [object Object]
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Translating plugin: @next/next
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Resolving plugin '@next/next relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Resolving parser 'undefined' relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.072Z eslintrc:flat-compat Translating plugins: [object Object]
+2026-10-25T11:51:44.073Z eslintrc:flat-compat Translating plugin: @typescript-eslint
+2026-10-25T11:51:44.073Z eslintrc:flat-compat Resolving plugin '@typescript-eslint relative to C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\__placeholder.js
+2026-10-25T11:51:44.073Z eslint:config-loader Config file C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\eslint.config.mjs is not empty
+2026-10-25T11:51:44.117Z eslint:rules Loading rule 'constructor-super' (remaining=275)
+2026-10-25T11:51:44.119Z eslint:rules Loading rule 'getter-return' (remaining=274)
+2026-10-25T11:51:44.123Z eslint:rules Loading rule 'no-class-assign' (remaining=273)
+2026-10-25T11:51:44.126Z eslint:rules Loading rule 'no-const-assign' (remaining=272)
+2026-10-25T11:51:44.129Z eslint:rules Loading rule 'no-dupe-args' (remaining=271)
+2026-10-25T11:51:44.132Z eslint:rules Loading rule 'no-dupe-keys' (remaining=270)
+2026-10-25T11:51:44.134Z eslint:rules Loading rule 'no-func-assign' (remaining=269)
+2026-10-25T11:51:44.136Z eslint:rules Loading rule 'no-import-assign' (remaining=268)
+2026-10-25T11:51:44.141Z eslint:rules Loading rule 'no-new-native-nonconstructor' (remaining=267)
+2026-10-25T11:51:44.144Z eslint:rules Loading rule 'no-new-symbol' (remaining=266)
+2026-10-25T11:51:44.147Z eslint:rules Loading rule 'no-obj-calls' (remaining=265)
+2026-10-25T11:51:44.153Z eslint:rules Loading rule 'no-redeclare' (remaining=264)
+2026-10-25T11:51:44.155Z eslint:rules Loading rule 'no-setter-return' (remaining=263)
+2026-10-25T11:51:44.160Z eslint:rules Loading rule 'no-this-before-super' (remaining=262)
+2026-10-25T11:51:44.163Z eslint:rules Loading rule 'no-undef' (remaining=261)
+2026-10-25T11:51:44.165Z eslint:rules Loading rule 'no-unreachable' (remaining=260)
+2026-10-25T11:51:44.168Z eslint:rules Loading rule 'no-unsafe-negation' (remaining=259)
+2026-10-25T11:51:44.171Z eslint:rules Loading rule 'no-var' (remaining=258)
+2026-10-25T11:51:44.175Z eslint:rules Loading rule 'no-with' (remaining=257)
+2026-10-25T11:51:44.177Z eslint:rules Loading rule 'prefer-const' (remaining=256)
+2026-10-25T11:51:44.182Z eslint:rules Loading rule 'prefer-rest-params' (remaining=255)
+2026-10-25T11:51:44.185Z eslint:rules Loading rule 'prefer-spread' (remaining=254)
+2026-10-25T11:51:44.188Z eslint:rules Loading rule 'no-array-constructor' (remaining=253)
+2026-10-25T11:51:44.190Z eslint:rules Loading rule 'no-unused-vars' (remaining=252)
+2026-10-25T11:51:44.236Z eslint:eslint Lint C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:44.236Z eslint:linter Linting code for C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts (pass 1)
+2026-10-25T11:51:44.236Z eslint:linter Verify
+2026-10-25T11:51:44.237Z eslint:linter With flat config: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:44.238Z eslint:languages:js Parsing: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:44.312Z eslint:languages:js Parsing successful: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:44.313Z eslint:languages:js Scope analysis: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:44.313Z eslint:languages:js Scope analysis successful: C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts
+2026-10-25T11:51:44.430Z eslint:linter Generating fixed text for C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\app\api\chat\route.ts (pass 1)
+2026-10-25T11:51:44.430Z eslint:source-code-fixer Applying fixes
+2026-10-25T11:51:44.430Z eslint:source-code-fixer shouldFix parameter was false, not attempting fixes

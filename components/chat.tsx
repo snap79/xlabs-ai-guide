@@ -97,7 +97,7 @@ export function Chat() {
     ? textOf([...messages.slice(scenarioIndex + 1)].reverse().find((message) => message.role === "user"))
     : "";
   const scenarioFeedbackText = scenarioIndex >= 0 && assistantText !== originalScenarioText ? assistantText : "";
-  const hasAssessment = assistantText.includes("## Recommended starting point");
+  const hasAssessment = !busy && assistantText.includes("## Recommended starting point");
   const isOutOfCoverage = !busy && assistantText.includes("enough verified XLabs catalog information") && assistantText.includes("recommend a specific starting point");
   const recommendedItem = VERIFIED_RECOMMENDATIONS.find((item) => assistantText.includes(item)) ?? null;
   const result = useMemo<Result>(() => ({
@@ -111,7 +111,7 @@ export function Chat() {
   }), [assistantText]);
 
   let screen: Screen = messages.length ? 2 : 1;
-  if (isScenario(assistantText)) screen = 3;
+  if (isScenario(assistantText) || (busy && scenarioIndex >= 0)) screen = 3;
   if (hasAssessment) screen = showRecommendation ? 5 : 4;
   if (completedRecommendation || isOutOfCoverage) screen = 5;
 
@@ -126,6 +126,7 @@ export function Chat() {
     setInput("");
   };
   const restart = () => {
+    if (resetCopyRef.current) clearTimeout(resetCopyRef.current);
     stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus(""); setProfileSubmitted(false);
     setShowRecommendation(false); setCompletedRecommendation(null); setCopyState("idle");
   };
@@ -170,7 +171,7 @@ function Header({ screen, copyState, restart, copy }: { screen: Screen; copyStat
     <div className="flex min-w-0 items-center gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-600 font-mono text-lg font-bold text-white">&gt;_</div>
       <div className="min-w-0"><h1 className="truncate text-sm font-bold">XLabs AI Guide</h1><p className="truncate text-xs text-muted-foreground">Find your best starting point</p></div>
     </div>
-    <div className="flex items-center gap-1"><span className="mr-1 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">{screen} of 5</span>
+    <div className="flex items-center gap-1"><span role="status" aria-live="polite" className="sr-only">{copyState === "copied" ? "Transcript copied" : copyState === "failed" ? "Could not copy transcript. Check clipboard access." : ""}</span><span className="mr-1 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">{screen} of 5</span>
       <Button variant="ghost" size="icon" onClick={restart} aria-label="Restart Test"><RotateCcw /></Button>
       <Button variant="ghost" size="icon" onClick={copy} aria-label="Copy Transcript">{copyState === "copied" ? <Check /> : <Copy />}</Button>
     </div>
@@ -195,9 +196,9 @@ function Profile({ prompt, domain, busy, submitted, experience, focus, focusOpti
   };
   return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
-      <Choice key={value} selected={experience === value} click={() => { setExperience(value); submitOnce(value, focus); }}>{label}</Choice>)}</div>
+      <Choice key={value} disabled={busy || submitted} selected={experience === value} click={() => { setExperience(value); submitOnce(value, focus); }}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
-      <button type="button" key={option} onClick={() => { setFocus(option); submitOnce(experience, option); }} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
+      <button type="button" key={option} disabled={busy || submitted} onClick={() => { setFocus(option); submitOnce(experience, option); }} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
     <div role="status" aria-live="polite" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white">{submitted || busy ? "Preparing your scenario…" : "Choose both options to continue"}{!submitted && !busy && <ChevronRight className="size-4" />}</div>
   </div>;
 }
@@ -230,8 +231,8 @@ function Recommendation({ result, confirmed, outOfCoverage, confirm, adjust, res
 function Row({ title, text, strong = false }: { title: string; text: string; strong?: boolean }) {
   return <div className="border-b py-5 last:border-0"><p className="text-xs font-bold text-sky-700">{title}</p><p className={cn("mt-2 whitespace-pre-wrap text-sm leading-5", strong && "font-bold")}>{text || "—"}</p></div>;
 }
-function Choice({ selected, click, children }: { selected: boolean; click: () => void; children: React.ReactNode }) {
-  return <button type="button" onClick={click} className={cn("flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-4 text-left text-sm", selected && "border-sky-600 bg-sky-50 font-semibold text-sky-700")}><span className={cn("grid size-5 place-items-center rounded-full border-2", selected && "border-sky-600 bg-sky-600 text-white")}>{selected && <Check className="size-3" />}</span>{children}</button>;
+function Choice({ selected, click, children, disabled }: { selected: boolean; click: () => void; children: React.ReactNode; disabled?: boolean }) {
+  return <button type="button" disabled={disabled} onClick={click} className={cn("flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-4 text-left text-sm", selected && "border-sky-600 bg-sky-50 font-semibold text-sky-700")}><span className={cn("grid size-5 place-items-center rounded-full border-2", selected && "border-sky-600 bg-sky-600 text-white")}>{selected && <Check className="size-3" />}</span>{children}</button>;
 }
 function Label({ children }: { children: React.ReactNode }) { return <p className="text-xs font-bold text-sky-700">{children}</p>; }
 function Card({ children }: { children: React.ReactNode }) { return <div className="mt-4 rounded-2xl border bg-white p-5">{children}</div>; }

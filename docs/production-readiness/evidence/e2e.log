@@ -1,0 +1,68 @@
+
+> ai-sdk-gateway-demo@0.1.0 test:e2e C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> playwright test
+
+[WebServer] (node:28864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:35040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:51392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 23 tests using 1 worker
+
+(node:33944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop] › e2e\api.spec.ts:4:5 › deterministic response obeys SDK SSE contract without provider use (1.7s)
+  ok  2 [desktop] › e2e\api.spec.ts:20:16 › missing history is rejected (48ms)
+  ok  3 [desktop] › e2e\api.spec.ts:20:16 › unsupported model is rejected (34ms)
+  ok  4 [desktop] › e2e\api.spec.ts:20:16 › system injection is rejected (41ms)
+  ok  5 [desktop] › e2e\api.spec.ts:20:16 › oversized text is rejected (33ms)
+  ok  6 [desktop] › e2e\api.spec.ts:23:5 › malformed JSON, media type and cross-origin are controlled (111ms)
+  ok  7 [desktop] › e2e\api.spec.ts:28:5 › AI branch streams through real SDK using local Gateway mock and bounded options (388ms)
+  ok  8 [desktop] › e2e\api.spec.ts:38:5 › provider errors are masked and SDK retry count is zero (97ms)
+  ok  9 [desktop] › e2e\api.spec.ts:47:5 › model catalog outage returns a sanitized 503 (982ms)
+  ok 10 [desktop] › e2e\api.spec.ts:52:5 › client abort propagates to the local provider (3.4s)
+  ok 11 [desktop] › e2e\api.spec.ts:62:5 › per-process request budget returns 429 with retry information (1.8s)
+  x  12 [desktop] › e2e\ui.spec.ts:6:7 › Kubernetes completes all five screens and confirms locally (8.0s)
+(node:26996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  13 [desktop] › e2e\ui.spec.ts:6:7 › Linux troubleshooting completes all five screens and confirms locally (7.9s)
+(node:45548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  14 [desktop] › e2e\ui.spec.ts:6:7 › Networking troubleshooting completes all five screens and confirms locally (7.9s)
+(node:54816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:54816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 15 [desktop] › e2e\ui.spec.ts:41:5 › generic affirmation and cross-domain answer cannot complete the practical check (2.8s)
+  ok 16 [desktop] › e2e\ui.spec.ts:56:5 › unsupported goal exits safely (1.8s)
+  ok 17 [desktop] › e2e\ui.spec.ts:61:5 › provider error offers retry and restart cancels an active stream (2.3s)
+(node:47308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  18 [mobile] › e2e\ui.spec.ts:6:7 › Kubernetes completes all five screens and confirms locally (7.7s)
+(node:43660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  19 [mobile] › e2e\ui.spec.ts:6:7 › Linux troubleshooting completes all five screens and confirms locally (7.6s)
+(node:49784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  20 [mobile] › e2e\ui.spec.ts:6:7 › Networking troubleshooting completes all five screens and confirms locally (8.4s)
+(node:59496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 21 [mobile] › e2e\ui.spec.ts:41:5 › generic affirmation and cross-domain answer cannot complete the practical check (2.7s)
+  ok 22 [mobile] › e2e\ui.spec.ts:56:5 › unsupported goal exits safely (1.8s)
+  ok 23 [mobile] › e2e\ui.spec.ts:61:5 › provider error offers retry and restart cancels an active stream (2.2s)
