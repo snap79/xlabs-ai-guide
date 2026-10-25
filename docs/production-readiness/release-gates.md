@@ -2,6 +2,8 @@
 
 Decision at audit time: **NO-GO for an unqualified public production launch.** Daily active users alone do not prove capacity or bounded spend.
 
+Local verification update: G1 passes locally (203 tests, 26 API/browser checks, 26 evaluation cases and 27 journeys); G2 passes the current full and production registry audits with zero findings. Deployed acceptance, CI execution and the remaining gates are still pending. See test-results.md for exact evidence.
+
 ## Required gates
 
 | Gate | Measurable acceptance | Evidence / owner |

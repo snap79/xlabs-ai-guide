@@ -1,52 +1,60 @@
-# Shutdown checkpoint — 2026-10-25
+# Production-readiness test results
 
-Branch: codex/production-readiness. Repository: snap79/vercel-ai-gateway-demo. Baseline: 3d6627ee9554d051b9658259a4a34adc932f42eb.
+Verified on 2026-10-25 (Asia/Riyadh), resuming checkpoint commit 273227af2fddc3c444044002946a16023f682c01 on codex/production-readiness. The checkpoint remains in history.
 
-The user requested a safe stop and local checkpoint commit. Nothing was pushed, merged or deployed. No paid model or production load test was run.
+## Environment and safety
 
-## Saved state
+Windows x64; Node v24.22.1; pnpm 10.6.2; Next 15.5.28; Playwright 1.56.1. Browser checks used installed Chrome with desktop and iPhone 13 viewport/touch emulation; this is not a real Safari/iOS run. CI=true and NEXT_TELEMETRY_DISABLED=1 were set for final noninteractive checks.
 
-Implemented bounded request validation, per-process quotas, output/retry/timeout/cancellation controls, sanitized errors and events, clipboard feedback, UI pending-state fixes, the existing comparison-only safety scoring fix, CI draft, documentation and additional tests.
+The existing checkout and application were reused. No paid AI generation, production load test, push, merge, deployment or Vercel setting change occurred. One ordinary read-only GET of the existing production homepage returned HTTP 200 with XLabs title and popular-goals content. It does not verify the deployed commit, API behavior or production capacity.
 
-## Evidence and exact status
+## Final local results
 
-- Original baseline: node --test tests/*.test.mjs using Node 24 — 145 passed.
-- Expanded pnpm test — 202 passed, 0 failed, 0 skipped (evidence/unit.log). A later origin regression test was added; rerun the final suite on resume.
-- pnpm verify — 202 tests and type-check passed; Next 15.5.28 production build compiled and generated all routes. The aggregate process was interrupted while cleanup/exit was pending, so no successful final aggregate exit is claimed (evidence/verify.log).
-- pnpm lint — a subsequent captured child exit was 0 before the latest development-dependency refresh (evidence/lint-final.log). A direct single-route debug lint also exited 0.
-- XLABS_TEST_CHROME=1 pnpm test:e2e — all 23 API/desktop/mobile test assertions passed using installed Chrome and a local Gateway mock. Runner shutdown did not finish before interruption; no final suite exit 0 is claimed (evidence/e2e-passed-assertions.log).
-- Three additional checks were then added (AI-specific quota and clipboard failure on desktop/mobile), making the pending final suite 26 tests. They have not been run.
-- pnpm audit --prod --json — 0 advisories after the runtime refresh (evidence/audit-prod-final.json), down from 82 baseline findings: 3 critical, 24 high, 44 moderate, 11 low.
-- pnpm audit --json — 36 development-tree findings before the latest development refresh: 23 high, 10 moderate, 3 low. Compatible overrides and a same-major ESLint refresh were in progress at shutdown. Rerun install/audits and all affected checks; do not assume these findings are resolved.
-- pnpm eval:all and pnpm eval:journeys have NOT yet been run over HTTP during this work. All 27 journey matrix cases did pass offline with actual engine replies.
-- Real-provider, deployed-URL, capacity, alert and rollback checks remain unperformed release gates.
-- Initial new tests had a strip-only TypeScript constructor incompatibility and an incorrect expected arithmetic total; both were corrected before the 202-pass run.
-- Initial browser checks found a same-origin regression caused by Next localhost normalization; fixed using browser-facing Host, with a unit regression added. A later test expected punctuation absent from existing catalog copy; that assertion was corrected.
-- Browser download was cancelled; installed Chrome was used. The test harness was subsequently changed to use the production build and explicit shutdown. That harness change remains unverified.
-- A pnpm update attempt with --node-linker was rejected as an unknown update flag; the corrected command used --config.node-linker=hoisted and --config.package-import-method=copy.
-- A standard clone was blocked by the Windows Git credential helper. The existing 45-file tree and exact original Git commit were recovered through the GitHub connector and hash-verified. The checkout is shallow.
+| Exact command / setup | Result | Evidence |
+| --- | --- | --- |
+| pnpm install --frozen-lockfile --offline --store-dir ../pnpm10-store --node-linker=hoisted --package-import-method=copy --ignore-scripts | Exit 0; lock matched manifest; interrupted development refresh completed from cache | Resumed install observation and current manifest/lock |
+| pnpm verify | Exit 0 reported by command; 203 tests pass, 0 failed/skipped; type-check passes; clean production build succeeds | evidence/resumed-verify.log, marker XLABS_VERIFY_EXIT=0 |
+| pnpm lint | Exit 0 | evidence/resumed-lint.log |
+| XLABS_TEST_CHROME=1 pnpm test:e2e | Exit 0; 26 passed, 0 failed/skipped; 34.6 seconds | evidence/resumed-e2e.log |
+| pnpm eval:local | Exit 0 reported by command; starts local server and invokes both existing evaluation scripts below | evidence/resumed-eval-local.log |
+| pnpm eval:all (invoked by eval:local with XLABS_GUIDE_URL=http://127.0.0.1:3000) | Exit 0; 26/26 cases pass | evidence/resumed-eval-local.log |
+| pnpm eval:journeys (same local harness) | Exit 0; 27/27 journeys pass across 73 user turns using actual preceding replies | evidence/resumed-eval-local.log |
+| pnpm audit --prod --json | Exit 0; 0 vulnerabilities; 123 dependency entries in registry metadata | evidence/resumed-audit-prod.json |
+| pnpm audit --json | Exit 0; 0 vulnerabilities across full tree; 453 entries in registry metadata | evidence/resumed-audit-all.json |
+| git diff --check | Exit 0; no whitespace errors | Final local review |
+| Parse .github/workflows/quality.yml with installed js-yaml | Exit 0; eval:local gate present | Local configuration review; not an actual GitHub Actions run |
 
-## Resume
+The two HTTP evaluation commands exercised 99 successful deterministic responses (26 single cases + 73 journey turns). Server logs recorded one 429 and successful backoff/retry. The mock provider recorded exactly 0 calls. This verifies the backoff helper and absence of provider generation on these fixtures, not the fraction of future real traffic that may need AI.
 
-Open this existing chat and say:
-“Resume XLabs from docs/production-readiness/shutdown-checkpoint.md on codex/production-readiness. Complete the interrupted dependency installation, rerun verification and finalize the readiness report. Do not push, deploy, run paid models or load-test production without approval.”
+Build output: static homepage, dynamic /api/chat and /api/models; homepage First Load JS 178 kB. Bundle size and functional response timings do not establish production capacity.
 
-Checkout path:
-C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+## What the suites demonstrate
 
-1. Read AGENTS.md, this checkpoint and the current Git status. Preserve the shutdown commit.
-2. Use Node 24 and pnpm 10.6.2. This workspace has a pinned pnpm wrapper in ../bin; prepend ../bin and the bundled Node 24 bin to PATH.
-3. Run pnpm install --frozen-lockfile. On this restricted Windows environment the successful install used --store-dir ../pnpm10-store --node-linker=hoisted --package-import-method=copy --ignore-scripts. Resolve any manifest/lock mismatch from the interrupted development refresh before changing application behavior.
-4. Rerun pnpm audit --prod --json and pnpm audit --json; record current findings.
-5. Run pnpm verify and pnpm lint to explicit exit status.
-6. Run pnpm test:e2e after the build. Locally set XLABS_TEST_CHROME=1 to use installed Chrome; elsewhere install Chromium with pnpm test:e2e:install.
-7. Run the existing HTTP evaluation commands against the local mock/offline harness. scripts/eval-http.mjs now honors one Retry-After response; this helper is unverified.
-8. Review the diff and finish the acceptance mapping, checklist and report. Do not claim launch readiness while release gates remain open.
+- All three supported domains, competency mapping, partial discovery, explicit switches and retained facts.
+- Scenario scoring, explicit safety evidence, irrelevant/cross-domain answers, skip, affirmation and knowledge/prompt boundaries.
+- Text-only bounded request schema, actual byte and aggregate limits, IDs, roles and malformed input.
+- Request and AI-specific quotas, Retry-After, deterministic SSE event order and no unnecessary provider call.
+- Real installed AI SDK streaming through a loopback mock, output cap/fallback options, sanitized provider failure, zero SDK retries, model-catalog outage and client abort propagation.
+- Five-screen desktop/mobile journeys, local confirmation without another request, transcript contents, restart/reset, clipboard success/failure announcements and restart during streaming.
 
-## Organization limitation
+## Failures encountered and resolved
 
-The Codex project has NOT been created. One manual UI flow remains: Add local project, select the existing checkout above, name it XLabs — Product Engineering. Six workstreams and previous-chat references are saved in docs/project-organization.md.
+1. A resumed pnpm verify run failed with EPERM creating .next/static/chunks/app/_not-found. Generated cache deletion was rejected by the sandbox. The old generated directory was preserved as ../build-cache-before-resume, then a new .next was built successfully. No source or Windows security setting was changed. Failed log: evidence/resumed-verify-cache-error.log.
+2. Starting a server in one sandbox execution and HTTP clients in another produced 26 fetch failures. The same commands pass when scripts/run-local-evals.mjs starts server and clients in a single process tree. Failed log: evidence/resumed-eval-separate-sandbox-error.log. No application rewrite was needed.
+3. Earlier successful compilation/audit outputs had unconfirmed terminal cleanup and were interrupted; final commands were run noninteractively with explicit exit markers. The browser runner now exits 0 with its production-build shutdown harness.
+4. The shutdown checkpoint preserves earlier test-authoring failures, the corrected origin regression, initial browser-copy expectation mismatch and interrupted dependency work. They are historical evidence, not current failures.
+5. The web-reading tool could not open the production URL; a direct ordinary read-only GET succeeded. No production API calls were made.
 
-## Process stop record
+## Not run / release gates
 
-Stop signals were requested for known terminal sessions. Three older tty-session stop requests were rejected by the current sandbox policy. Follow-up shell checks returned no visible node/pnpm processes and no listening ports 3000/4010. This is the available environment's observation, not a guarantee about unrelated host applications.
+- Deployed-URL eval:all/eval:journeys against a newly approved deployment: not run; local changes have not been deployed.
+- Paid real-model output quality, Gateway actual fallback routing/billing, truncation and real-provider cancellation: not run; approval required.
+- Staging/production load, measured 200–300 DAU capacity and runtime resource soak: not run; approval required.
+- Actual Vercel environment/plan/runtime/region, deployed SHA, provider quota and hard spend settings: not verified.
+- Durable multi-instance rate limiting, bot control and anonymous-access policy: unresolved product/platform gates.
+- Monitoring dashboard, alert drill, cost reconciliation and timed rollback: not performed.
+- GitHub Actions execution and branch enforcement: workflow prepared and parsed, not pushed or run remotely.
+- Manual accessibility, assistive technology and real Safari/WebKit testing: pending.
+- Codex project UI creation: still absent on resumed project listing; single manual flow is documented in project-organization.md.
+
+Readiness decision: local functional/security checks are green. Public launch remains NO-GO until release-gates.md is satisfied.

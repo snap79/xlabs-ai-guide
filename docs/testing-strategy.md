@@ -13,6 +13,7 @@ Use Node 24 and the packageManager-pinned pnpm 10.6.2. Install with pnpm install
 | Required aggregate | pnpm verify | Existing test + type-check + build sequence |
 | API integration / browser | pnpm test:e2e | Actual Next production routes + real SDK + local Gateway mock; desktop and mobile Chromium journeys |
 | Browser installation | pnpm test:e2e:install | Installs free Chromium test binary |
+| Local HTTP evaluation aggregate | pnpm eval:local | Starts a loopback mock server and runs the existing eval:all and eval:journeys scripts in the same process tree |
 | Existing HTTP journeys | pnpm eval:journeys | Multi-turn output expectations against XLABS_GUIDE_URL (defaults localhost:3000) |
 | Existing case matrix | pnpm eval:all | All single-history evaluation cases against configured URL |
 | Production dependency audit | pnpm audit --prod --json | Registry advisories for the locked runtime dependency tree |
@@ -30,3 +31,9 @@ Source-pattern tests inherited from the project remain useful for copy invariant
 Save exact commands, exit status, totals, environment and logs under docs/production-readiness/evidence/ or the delivered evidence bundle. Record failed initial runs and their resolutions. Skips must have a reason. A green local run is not a deployed production check or a capacity measurement.
 
 The deployed-URL journey requirement in AGENTS.md remains a release gate. The user's prohibition on paid calls, production load, push and deploy takes precedence; mark live provider/deployment checks pending until explicitly authorized.
+
+## Windows sandbox execution
+
+Use CI=true and NEXT_TELEMETRY_DISABLED=1 for noninteractive verification. The production-build browser harness now shuts down explicitly and has passed with a confirmed exit 0. For HTTP evaluation, use pnpm eval:local: separate shell executions can have isolated loopback networking. This runner fixes the target to localhost, uses placeholder Gateway credentials and fails if any deterministic evaluation reaches even the mock provider. Existing evaluation scripts honor one bounded Retry-After response rather than bypassing the limiter.
+
+If a resumed build hits EPERM in a generated .next directory, preserve that generated cache outside the checkout and rebuild in a fresh .next. Verify the absolute source and destination remain within the workspace before moving anything. Do not delete source files or change Windows security settings.

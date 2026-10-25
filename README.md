@@ -16,6 +16,7 @@ pnpm verify
 pnpm lint
 pnpm test:e2e:install
 pnpm test:e2e
+pnpm eval:local
 ```
 
 For manual local work without model spending, set XLABS_DISABLE_AI=1 and run pnpm dev. Deterministic journeys work; unknown requests needing AI return a controlled unavailable response. The browser/API suite uses a loopback mock Gateway and never requires paid credentials. The actual application still uses the existing Vercel credential configuration when AI is enabled; do not paste credentials into source or logs.

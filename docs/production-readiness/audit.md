@@ -8,7 +8,7 @@ Decision: **NO-GO for unrestricted launch until the open release gates are satis
 
 | Priority | Finding / code evidence | Local action / remaining risk |
 | --- | --- | --- |
-| P0 | Baseline production dependency audit: 82 findings (3 critical, 24 high, 44 moderate, 11 low), including Next 15.3.8 and Sharp advisories | Same-major Next 15.5.28 + matching ESLint config, Sharp 0.35.5 through Next, Zod 4.6.6, targeted compatible transitive overrides, unused streamdown and its Tailwind source removed. Locked runtime audit now 0; rerun before release |
+| P0 | Baseline production dependency audit: 82 findings (3 critical, 24 high, 44 moderate, 11 low), including Next 15.3.8 and Sharp advisories | Same-major Next 15.5.28 + matching ESLint config, Sharp 0.35.5 through Next, Zod 4.6.6, targeted compatible transitive overrides, unused streamdown and its Tailwind source removed. Resumed locked runtime and full development-tree audits both report 0; rerun before release |
 | P1 | POST /api/chat originally destructured req.json without validating history shape, byte count, role, parts or lengths | Incremental byte limit, bounded text-only sanitized messages, model allowlist and controlled 4xx |
 | P1 | Public paid endpoint had no authentication, quotas or spend controls | Per-process request 60/min and AI 10/min backstops implemented. Distributed quotas, bot control, identity/anonymous policy and provider spend caps remain open |
 | P1 | streamText had no explicit output cap, timeout or request abort and default SDK retries | 1,200 output tokens, 45-second deadline, request cancellation, maxRetries=0. Real provider validation and Gateway-internal retry accounting remain open |
@@ -22,6 +22,8 @@ Decision: **NO-GO for unrestricted launch until the open release gates are satis
 | P2 | Next build depends on fetching Google fonts | Build confirms compatibility in this environment; release environment egress remains a configuration check |
 
 Audit findings reflect registry-reported vulnerable versions, not an exploit demonstration. The application has no next/image import, custom rewrite or authentication middleware in source, so some Next advisory preconditions are absent; framework upgrades still remove affected dependencies. No attempt was made to exploit production.
+
+The interrupted development refresh was completed on resume: ESLint 9.39.5 and compatible transitive security overrides are installed. Both audit commands exited 0. ESLint 9 is deprecated upstream; a future ESLint major migration belongs in the maintenance backlog, not an untested launch rewrite.
 
 ## Abuse and authentication
 

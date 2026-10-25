@@ -13,7 +13,8 @@ Use together with audit.md, test-results.md and release-gates.md. Unchecked item
 
 - [x] Original 145 tests pass on baseline.
 - [x] Add request, quota, scoring and 27 actual-response offline journey regressions.
-- [ ] Final pnpm verify, lint, API and browser evidence reviewed in test-results.md.
+- [x] Final pnpm verify, lint, API and browser evidence reviewed in test-results.md.
+- [x] Existing 26 HTTP evaluation cases and 27 HTTP journeys pass locally; deterministic evaluations made zero provider calls.
 - [ ] Approved deployment passes existing live journey/case checks.
 - [ ] Real-provider fallback, latency, cancellation and 1,200-token sufficiency verified.
 - [ ] Manual accessibility and real Safari testing signed off.
@@ -23,7 +24,7 @@ Use together with audit.md, test-results.md and release-gates.md. Unchecked item
 - [x] Reject unbounded, malformed, role-injected and non-text requests.
 - [x] Cap output, disable SDK retries, forward cancellation and set timeout.
 - [x] Add bounded per-process request and AI budgets and sanitized error handling.
-- [ ] Final locked dependency audit has no untriaged high/critical runtime findings.
+- [x] Final locked production and full dependency audits report zero vulnerabilities.
 - [ ] Durable abuse protection works across instances and cold starts.
 - [ ] Public anonymous vs authenticated access is explicitly approved.
 - [ ] Every allowlisted model and fallback has an approved price/spend policy.
