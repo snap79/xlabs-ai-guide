@@ -19,6 +19,23 @@ Baseline b76a98654ce7080ce43bc8d272e54761c24e80a5 verified on the clean existing
 
 Public launch remains **NO-GO**. Only G2 is satisfied within its recorded audit scope; the local portion of G1 is separately evidenced. No newly approved deployment/live URL exists. Existing production homepage reference below is historical, not Phase 2 live validation.
 
+## Invited pilot decision
+
+The product owner approved an invitation-only limited pilot as the intended release shape. The approval does not select an identity service, quota store, cohort size, quota values, model routes or spend budget. The [invited pilot plan](invited-pilot.md) records the acceptance checklist, enforcement design, rollout stages, required tests and decisions. AI remains disabled and its permitted spend remains zero until a hard monetary cap and enforcement are explicitly approved and verified.
+
+Current source has no authentication or invitation checks on `/`, `/api/chat` or `/api/models`; current quotas are process-local. No invitation gate or distributed quota was implemented because identity/store choices and policy values are still open. This is a concrete G3 blocker. Decision status is distinct from deployment authorization: no push, merge, deployment, live setting change, paid provider test or load test was authorized by the pilot decision.
+
+| Pilot acceptance | Status |
+| --- | --- |
+| Product direction: closed invitation-only pilot | DECIDED |
+| Authentication, invitation, revocation and expiry | BLOCKED: owner choice required |
+| Cohort size, per-user/global quotas and reset windows | BLOCKED: owner values required |
+| Hard daily/monthly spend cap and model/fallback allowlist | BLOCKED: owner approval and provider enforcement evidence required |
+| Cross-instance enforcement and fail-closed outage behavior | NOT IMPLEMENTED |
+| Local quality/access/abuse tests after choices | NOT STARTED |
+| Preview deployment and deployed evaluation | NOT AUTHORIZED / NOT TESTED |
+| Live-provider, capacity, alert and rollback drills | NOT AUTHORIZED / NOT TESTED |
+
 **Local checks pass. Public launch remains gated.** Work resumed from verified commit 273227a on the existing codex/production-readiness branch. The existing application, repository and architecture were preserved.
 
 ## Verification

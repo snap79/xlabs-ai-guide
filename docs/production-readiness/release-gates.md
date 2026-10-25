@@ -4,6 +4,8 @@ Decision at audit time: **NO-GO for an unqualified public production launch.** D
 
 Phase 2 status (2026-10-25): see [staging validation plan](phase2-staging.md) and [readiness report](report.md). Baseline b76a986 verified locally. G1 has local evidence only; deployed acceptance/CI remain BLOCKED. G2 PASS is inherited from the baseline audit, not a new registry query. G3, G4, G5, G6, G7 and G8 remain BLOCKED by the evidence/approval requirements below. Offline tooling and plans do not satisfy those gates.
 
+Pilot direction update: the product owner selected a limited invitation-only pilot. See [invited-pilot.md](invited-pilot.md) for acceptance and unresolved product/platform decisions. This does not close G3 or authorize deployment, live settings, paid calls, load, push or promotion. AI stays disabled and the allowed spend is zero until an enforceable approved hard cap is verified.
+
 Local verification update: G1 passes locally (203 tests, 26 API/browser checks, 26 evaluation cases and 27 journeys); G2 passes the current full and production registry audits with zero findings. Deployed acceptance, CI execution and the remaining gates are still pending. See test-results.md for exact evidence.
 
 ## Required gates

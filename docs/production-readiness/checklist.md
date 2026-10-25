@@ -27,6 +27,10 @@ Use together with audit.md, test-results.md and release-gates.md. Unchecked item
 - [x] Final locked production and full dependency audits report zero vulnerabilities.
 - [ ] Durable abuse protection works across instances and cold starts.
 - [ ] Public anonymous vs authenticated access is explicitly approved.
+- [x] Product direction set to a limited invitation-only pilot; implementation policy remains pending in invited-pilot.md.
+- [ ] Select and implement invite verification, revocation and expiry for page, chat API and model API.
+- [ ] Approve cohort, per-participant/global quotas, reset windows and distributed quota store; verify multi-instance and cold-start behavior.
+- [ ] Approve and verify a hard daily/monthly spend cap across every enabled model and fallback; AI remains disabled until then.
 - [ ] Every allowlisted model and fallback has an approved price/spend policy.
 - [ ] Actual billing/usage and hard spend limits reconciled with owner.
 - [ ] Data retention, provider processing and privacy copy reviewed.

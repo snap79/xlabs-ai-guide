@@ -1,5 +1,16 @@
 # Production-readiness test results
 
+## Invited pilot planning update — 2026-10-25
+
+Product direction: invitation-only limited pilot. This update changes documentation only; application behavior, auth, API routes, quotas, dependencies and catalog are unchanged. Acceptance and unresolved access/quota/spend decisions are mapped in [invited-pilot.md](invited-pilot.md). No live URL was tested or approved. Existing Phase 1/2 browser and HTTP results are retained rather than rerun.
+
+| Check | Exact result | Evidence |
+| --- | --- | --- |
+| pnpm verify | Exit 0; 206 tests pass, 0 failed/skipped/cancelled; type-check and production build pass | evidence/invited-pilot-verify.log |
+| git diff --check | Exit 0 | Local review |
+
+No e2e rerun was needed because no application boundary or UI changed. No live provider calls, deployed evaluations, external load, deployment, push, merge or live settings changes occurred. Node v24.22.1 and packageManager-pinned pnpm 10.6.2 were used.
+
 ## Phase 2 — 2026-10-25
 
 Verified baseline: b76a98654ce7080ce43bc8d272e54761c24e80a5, clean codex/production-readiness checkout. Used existing Node v24.22.1 and pnpm 10.6.2 wrappers; default shell Node 20/pnpm 11 were not used for validation. No dependency install/update, provider call, network test, push, deployment or live setting change occurred.
