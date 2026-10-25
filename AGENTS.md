@@ -2,6 +2,23 @@
 
 Apply this protocol to every change in this repository.
 
+## Cross-conversation coordination
+
+The shared coordination records live in `docs/coordination/`. They are the repository-backed source of project status across the three XLabs Product Engineering conversations; chat history and summaries are context, not evidence.
+
+At the start of every task, read `AGENTS.md` and all three coordination records: `PROJECT_STATUS.md`, `ENGINEERING_STATUS.md`, and `RELEASE_STATUS.md`. Confirm the current branch, working tree, and relevant evidence before relying on a recorded status. Do not promote an unverified statement from another conversation into a fact.
+
+Ownership and update rule:
+- `00 — XLabs Hub` owns `PROJECT_STATUS.md`: product decisions, priorities, cross-workstream status, and links to supporting evidence.
+- `Prepare XLabs for production` owns `ENGINEERING_STATUS.md`: implementation, architecture, local verification, and engineering blockers.
+- `Validate staging and launch` owns `RELEASE_STATUS.md`: CI, preview/deployed validation, capacity, operations, release gates, and rollback evidence.
+
+Each owner updates its record when material work starts, changes status, reaches a decision, finishes, or becomes blocked. At completion, record the exact result, evidence path or URL, Git commit/branch when available, and remaining limitations. Use only these status values: `Completed`, `In Progress`, `Blocked`, and `Not Verified`. “Completed” requires linked evidence; unverified inherited context stays `Not Verified` until checked.
+
+The three current conversations use the same local project folder and Git worktree. File edits in that checkout are visible to all three immediately, including uncommitted changes. A commit in the shared checkout is also visible locally; it does not publish changes to GitHub. If a conversation is ever moved to a separate worktree, branch, or checkout, its edits are isolated until explicitly transferred and integrated. Record that condition and the required transfer in the owning status file; never imply automatic synchronization across isolated checkouts.
+
+Do not overwrite another conversation's owned status file. The Hub may summarize owner files in `PROJECT_STATUS.md` but should preserve their detailed evidence and limitations. Local file visibility does not authorize push, merge, deployment, live setting changes, paid provider use, or load testing; those still require the user's explicit approval under this guide.
+
 ## Before implementation
 
 1. Convert the user's requirements into a concrete acceptance checklist.
