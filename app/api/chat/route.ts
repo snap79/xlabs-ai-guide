@@ -6,9 +6,10 @@ import { XLABS_GUIDE_SYSTEM_PROMPT } from "@/lib/xlabs-guide-prompt";
 import { acceptsOrigin, readChatBody, RequestError, validateChatBody } from "@/lib/chat-request";
 import { aiBudget, clientKey, requestBudget } from "@/lib/request-budget";
 import { betaContext, betaEnabled, betaResponse, cookieFromRequest, localMockOnly } from "@/lib/beta-access";
-import { BETA_POLICY, BetaError, conservativeInputAllowance, requireAssessment, reserveGeneration, releaseGeneration } from "@/lib/beta-policy";
+import { BETA_POLICY, BetaError, conservativeInputAllowance, requireAssessment, releaseGeneration } from "@/lib/beta-policy";
 import { updateBeta } from "@/lib/beta-store";
 import { finishRecordedCall, recordDeterministic, recordRejection } from "@/lib/beta-report";
+import { admitBetaAI } from "@/lib/beta-ai-admission";
 import type { BetaCall } from "@/lib/beta-policy";
 
 export const maxDuration = 60;
@@ -73,12 +74,12 @@ export async function POST(req: Request) {
     let outputLimit = 1200;
     if (context) {
       // Local text tokenization is not a provider billing guarantee. No paid rollout until reviewed.
-      if (process.env.XLABS_BETA_COST_BOUND_VERIFIED !== "1") throw new BetaError(503, "Pilot AI cost verification is pending.");
+      // A separate Preview-only, one-call QA approval is checked atomically below.
       const reservationId = requestId;
       admittedAt = Date.now();
       const input = conservativeInputAllowance({ system: XLABS_GUIDE_SYSTEM_PROMPT, messages: convertToModelMessages(messages) });
       const reservation = await updateBeta(context.store, context.config.campaign, state =>
-        reserveGeneration(state, context.participant, assessmentId as string, reservationId, input, admittedAt));
+        admitBetaAI(state, context.participant, assessmentId as string, reservationId, input, admittedAt));
       outputLimit = reservation.output;
       releasePilot = async (outcome, metrics = {}) => {
         try { await updateBeta(context.store, context.config.campaign, state => {

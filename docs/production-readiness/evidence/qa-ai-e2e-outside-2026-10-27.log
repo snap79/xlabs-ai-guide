@@ -1,0 +1,53 @@
+
+> ai-sdk-gateway-demo@0.1.0 test:e2e C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> playwright test
+
+[WebServer] (node:38880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 32 tests using 1 worker
+
+(node:20576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop] › e2e\api.spec.ts:4:5 › deterministic response obeys SDK SSE contract without provider use (66ms)
+  ok  2 [desktop] › e2e\api.spec.ts:20:16 › missing history is rejected (16ms)
+  ok  3 [desktop] › e2e\api.spec.ts:20:16 › unsupported model is rejected (15ms)
+  ok  4 [desktop] › e2e\api.spec.ts:20:16 › system injection is rejected (17ms)
+  ok  5 [desktop] › e2e\api.spec.ts:20:16 › oversized text is rejected (15ms)
+  ok  6 [desktop] › e2e\api.spec.ts:23:5 › malformed JSON, media type and cross-origin are controlled (27ms)
+  ok  7 [desktop] › e2e\api.spec.ts:28:5 › AI branch streams through real SDK using local Gateway mock and bounded options (303ms)
+  ok  8 [desktop] › e2e\api.spec.ts:38:5 › provider errors are masked and SDK retry count is zero (33ms)
+  ok  9 [desktop] › e2e\api.spec.ts:47:5 › model catalog outage returns a sanitized 503 (28ms)
+  ok 10 [desktop] › e2e\api.spec.ts:52:5 › client abort propagates to the local provider (604ms)
+  ok 11 [desktop] › e2e\api.spec.ts:62:5 › per-process request budget returns 429 with retry information (509ms)
+  ok 12 [desktop] › e2e\api.spec.ts:68:5 › AI-specific budget blocks the eleventh provider request (2.7s)
+  ok 13 [desktop] › e2e\beta.spec.ts:21:5 › private Beta denies anonymous and forged identity before homepage/API content (132ms)
+  ok 14 [desktop] › e2e\beta.spec.ts:31:5 › private Beta login rejects cross-origin and wrong codes without contacting a store (21ms)
+  ok 15 [desktop] › e2e\beta.spec.ts:37:5 › private Beta feedback cannot be written anonymously or across origins (18ms)
+  ok 16 [desktop] › e2e\beta.spec.ts:43:5 › private Beta login has a password field, pilot limits and controlled failure feedback (463ms)
+  ok 17 [desktop] › e2e\ui.spec.ts:23:7 › Kubernetes completes all five screens and confirms locally (1.1s)
+  ok 18 [desktop] › e2e\ui.spec.ts:23:7 › Linux troubleshooting completes all five screens and confirms locally (1.1s)
+  ok 19 [desktop] › e2e\ui.spec.ts:23:7 › Networking troubleshooting completes all five screens and confirms locally (1.1s)
+  ok 20 [desktop] › e2e\ui.spec.ts:58:5 › generic affirmation and cross-domain answer cannot complete the practical check (1.0s)
+  ok 21 [desktop] › e2e\ui.spec.ts:73:5 › unsupported goal exits safely (479ms)
+  ok 22 [desktop] › e2e\ui.spec.ts:78:5 › provider error offers retry and restart cancels an active stream (988ms)
+  ok 23 [desktop] › e2e\ui.spec.ts:90:5 › clipboard failure is announced and restart clears it (636ms)
+  ok 24 [desktop] › e2e\ui.spec.ts:98:5 › Beta return link is keyboard accessible and never forwards assessment data (756ms)
+(node:30028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 25 [mobile] › e2e\ui.spec.ts:23:7 › Kubernetes completes all five screens and confirms locally (1.5s)
+  ok 26 [mobile] › e2e\ui.spec.ts:23:7 › Linux troubleshooting completes all five screens and confirms locally (1.4s)
+  ok 27 [mobile] › e2e\ui.spec.ts:23:7 › Networking troubleshooting completes all five screens and confirms locally (1.3s)
+  ok 28 [mobile] › e2e\ui.spec.ts:58:5 › generic affirmation and cross-domain answer cannot complete the practical check (1.3s)
+  ok 29 [mobile] › e2e\ui.spec.ts:73:5 › unsupported goal exits safely (655ms)
+  ok 30 [mobile] › e2e\ui.spec.ts:78:5 › provider error offers retry and restart cancels an active stream (923ms)
+  ok 31 [mobile] › e2e\ui.spec.ts:90:5 › clipboard failure is announced and restart clears it (544ms)
+  ok 32 [mobile] › e2e\ui.spec.ts:98:5 › Beta return link is keyboard accessible and never forwards assessment data (611ms)
+
+  32 passed (26.6s)
