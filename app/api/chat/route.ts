@@ -5,6 +5,11 @@ import { deterministicGuideReply } from "@/lib/xlabs-guide-engine";
 import { XLABS_GUIDE_SYSTEM_PROMPT } from "@/lib/xlabs-guide-prompt";
 import { acceptsOrigin, readChatBody, RequestError, validateChatBody } from "@/lib/chat-request";
 import { aiBudget, clientKey, requestBudget } from "@/lib/request-budget";
+import { betaContext, betaEnabled, betaResponse, cookieFromRequest, localMockOnly } from "@/lib/beta-access";
+import { BETA_POLICY, BetaError, conservativeInputAllowance, requireAssessment, reserveGeneration, releaseGeneration } from "@/lib/beta-policy";
+import { updateBeta } from "@/lib/beta-store";
+import { finishRecordedCall, recordDeterministic, recordRejection } from "@/lib/beta-report";
+import type { BetaCall } from "@/lib/beta-policy";
 
 export const maxDuration = 60;
 
@@ -31,6 +36,10 @@ function limited(retryAfter: number) {
 export async function POST(req: Request) {
   const requestId = crypto.randomUUID();
   const started = Date.now();
+  let releasePilot: ((outcome: Exclude<BetaCall["outcome"], "admitted">, metrics?: { inputTokens?: unknown; outputTokens?: unknown; providerResponseId?: unknown; reportedModel?: unknown }) => Promise<void>) | undefined;
+  let traceContext: { context: ReturnType<typeof betaContext>; assessmentId: string } | undefined;
+  let firstTextMs: number | null = null;
+  let admittedAt = 0;
   // Never log transcripts, headers, IPs, provider errors, prompts, or credentials.
   const log = (event: string, fields: Record<string, unknown> = {}) =>
     console.info(JSON.stringify({ requestId, event, durationMs: Date.now() - started, ...fields }));
@@ -38,31 +47,72 @@ export async function POST(req: Request) {
     if (!acceptsOrigin(req)) throw new RequestError(403, "Cross-origin request rejected.");
     const budget = requestBudget(clientKey(req));
     if (!budget.allowed) { log("rate_limited"); return limited(budget.retryAfter); }
-    const { messages, modelId } = validateChatBody(await readChatBody(req), DEFAULT_MODEL, SUPPORTED_MODELS);
+    const pilot = betaEnabled();
+    // Authentication precedes payload processing, deterministic replies and provider admission.
+    const context = pilot ? betaContext(cookieFromRequest(req)) : null;
+    const body = await readChatBody(req);
+    const { messages, modelId } = validateChatBody(body, DEFAULT_MODEL, pilot ? [BETA_POLICY.model] : SUPPORTED_MODELS);
+    const assessmentId = (body as { assessmentId?: unknown })?.assessmentId;
+    if (context) {
+      if (typeof assessmentId !== "string" || !/^[a-f0-9-]{36}$/.test(assessmentId)) throw new BetaError(400, "Start a new assessment to continue.");
+      await updateBeta(context.store, context.config.campaign, state => requireAssessment(state, context.participant, assessmentId, Date.now()));
+      traceContext = { context, assessmentId };
+    }
     if (req.signal.aborted) return new Response(null, { status: 499 });
     const reply = deterministicGuideReply(messages);
-    if (reply) { log("deterministic"); return textStreamResponse(reply); }
+    if (reply) {
+      if (traceContext) await updateBeta(context!.store, context!.config.campaign, state =>
+        recordDeterministic(state, context!.participant, traceContext!.assessmentId, Date.now(), Date.now() - started));
+      log("deterministic"); return textStreamResponse(reply);
+    }
     const paidBudget = aiBudget(clientKey(req));
     if (!paidBudget.allowed) { log("ai_rate_limited"); return limited(paidBudget.retryAfter); }
     // Offline verification must never reach a provider, even for unexpected inputs.
     if (process.env.XLABS_DISABLE_AI === "1") throw new RequestError(503, "AI assistance is temporarily unavailable.");
+    if (!context && !localMockOnly()) throw new BetaError(503, "Closed pilot configuration is required for AI assistance.");
+    let outputLimit = 1200;
+    if (context) {
+      // Local text tokenization is not a provider billing guarantee. No paid rollout until reviewed.
+      if (process.env.XLABS_BETA_COST_BOUND_VERIFIED !== "1") throw new BetaError(503, "Pilot AI cost verification is pending.");
+      const reservationId = requestId;
+      admittedAt = Date.now();
+      const input = conservativeInputAllowance({ system: XLABS_GUIDE_SYSTEM_PROMPT, messages: convertToModelMessages(messages) });
+      const reservation = await updateBeta(context.store, context.config.campaign, state =>
+        reserveGeneration(state, context.participant, assessmentId as string, reservationId, input, admittedAt));
+      outputLimit = reservation.output;
+      releasePilot = async (outcome, metrics = {}) => {
+        try { await updateBeta(context.store, context.config.campaign, state => {
+          finishRecordedCall(state, context.participant, assessmentId as string, reservationId, outcome, Date.now(), { ...metrics, firstTextMs });
+          releaseGeneration(state, context.participant, reservationId);
+        }); }
+        catch { log("pilot_lease_release_failed"); } // Keep reservation; do not refund uncertain charges.
+      };
+    }
     const result = streamText({
       model: gateway(modelId),
       system: XLABS_GUIDE_SYSTEM_PROMPT,
       messages: convertToModelMessages(messages),
-      maxOutputTokens: 1200,
+      maxOutputTokens: outputLimit,
       maxRetries: 0,
       abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(45000)]),
-      providerOptions: { gateway: { models: ["google/gemini-3-flash", "anthropic/claude-haiku-4.5"] } },
-      onFinish: ({ usage, finishReason }) => log("ai_finished", { modelId, finishReason, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens }),
-      onAbort: () => log("ai_aborted", { modelId }),
-      onError: () => log("ai_error", { modelId }),
+      providerOptions: pilot ? { gateway: { models: [BETA_POLICY.model], only: ["openai"] } } : { gateway: { models: ["google/gemini-3-flash", "anthropic/claude-haiku-4.5"] } },
+      onChunk: ({ chunk }) => { if (admittedAt && firstTextMs === null && chunk.type === "text-delta") firstTextMs = Date.now() - admittedAt; },
+      onFinish: async ({ usage, finishReason, response }) => { log("ai_finished", { modelId, finishReason, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens }); await releasePilot?.("finished", { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, providerResponseId: response.id, reportedModel: response.modelId }); },
+      onAbort: async () => { log("ai_aborted", { modelId }); await releasePilot?.("aborted"); },
+      onError: async () => { log("ai_error", { modelId }); await releasePilot?.("error"); },
     });
     return result.toUIMessageStreamResponse({
       headers: { "Cache-Control": "no-cache, no-store", "X-Request-Id": requestId },
       onError: () => "The guide could not respond. Please try again.",
     });
   } catch (error) {
+    await releasePilot?.(req.signal.aborted ? "aborted" : "error");
+    if (traceContext) {
+      const { context, assessmentId } = traceContext;
+      try { await updateBeta(context.store, context.config.campaign, state => recordRejection(state, context.participant, assessmentId, Date.now(), error instanceof BetaError || error instanceof RequestError ? error.status : 503)); }
+      catch { log("pilot_telemetry_write_failed"); }
+    }
+    if (error instanceof BetaError) { log("pilot_rejected", { status: error.status }); return betaResponse(error); }
     if (error instanceof RequestError) { log("request_rejected", { status: error.status }); return Response.json({ error: error.message }, { status: error.status }); }
     log(req.signal.aborted ? "request_aborted" : "request_failed");
     return Response.json({ error: "The guide could not respond. Please try again." }, { status: req.signal.aborted ? 499 : 503 });

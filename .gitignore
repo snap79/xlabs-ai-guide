@@ -44,3 +44,4 @@ next-env.d.ts
 # browser test outputs
 /playwright-report/
 /test-results/
+/.beta-secrets/

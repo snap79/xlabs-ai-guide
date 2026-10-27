@@ -8,6 +8,7 @@ import { DEFAULT_MODEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { AlertCircle, Check, CheckCircle2, ChevronRight, Copy, RotateCcw, SendIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { BetaFeedback } from "@/components/beta-feedback";
 
 const INTRO = "I’ll ask a few short questions and use one practical scenario to suggest a suitable starting point.";
 const VERIFIED_RECOMMENDATIONS = [
@@ -78,7 +79,13 @@ function getDomain(messages: Array<{ role: string; parts: Array<{ type: string; 
   return value.includes("linux") ? "linux" : value.includes("network") ? "networking" : "kubernetes";
 }
 
-export function Chat() {
+export function Chat({ pilot = false }: { pilot?: boolean }) {
+  const assessmentRef = useRef<string | null>(null);
+  const epochRef = useRef(0);
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
+  const [pilotError, setPilotError] = useState("");
+  const [trackingFailed, setTrackingFailed] = useState(false);
   const [input, setInput] = useState("");
   const [experience, setExperience] = useState("");
   const [focus, setFocus] = useState("");
@@ -88,7 +95,7 @@ export function Chat() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const resetCopyRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { messages, error, sendMessage, regenerate, setMessages, stop, status, clearError } = useChat();
-  const busy = status === "submitted" || status === "streaming";
+  const busy = starting || status === "submitted" || status === "streaming";
   const assistant = [...messages].reverse().find((message) => message.role === "assistant");
   const assistantText = normalizeAssistantText(textOf(assistant));
   const scenarioIndex = messages.findIndex((message) => message.role === "assistant" && /here’s one short scenario/i.test(textOf(message)));
@@ -118,14 +125,44 @@ export function Chat() {
   useEffect(() => { if (!hasAssessment) setShowRecommendation(false); }, [hasAssessment, assistant?.id]);
   useEffect(() => () => { if (resetCopyRef.current) clearTimeout(resetCopyRef.current); }, []);
   useEffect(() => { if (!busy && screen === 2) setProfileSubmitted(false); }, [assistant?.id, busy, screen]);
+  useEffect(() => {
+    const id = assessmentRef.current;
+    if (!pilot || !id) return;
+    let active = true;
+    // Only fixed step/confirmation metadata; never include conversation text or user input.
+    fetch("/api/beta/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ assessmentId: id, step: screen, confirmed: Boolean(completedRecommendation) }),
+      signal: AbortSignal.timeout(10000) }).then(response => { if (active && !response.ok) setTrackingFailed(true); })
+      .catch(() => { if (active) setTrackingFailed(true); });
+    return () => { active = false; };
+  }, [pilot, screen, completedRecommendation]);
 
-  const send = (text: string) => {
-    if (!text.trim() || busy) return;
+  const send = async (text: string) => {
+    if (!text.trim() || busy || startingRef.current) return;
     clearError();
-    sendMessage({ text: text.trim() }, { body: { modelId: DEFAULT_MODEL } });
+    setPilotError("");
+    const epoch = epochRef.current;
+    if (pilot && !assessmentRef.current) {
+      startingRef.current = true; setStarting(true);
+      try {
+        const response = await fetch("/api/beta/assessment", { method: "POST", signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(response.status === 429 ? "Daily assessment limit reached. Please return tomorrow (UTC)." : response.status === 401 ? "Pilot session expired. Reload to sign in again." : "Pilot is closed or temporarily unavailable.");
+        const body = await response.json();
+        if (epoch !== epochRef.current) return;
+        if (typeof body.assessmentId !== "string") throw new Error("Pilot is temporarily unavailable.");
+        assessmentRef.current = body.assessmentId;
+      } catch (error) {
+        if (epoch === epochRef.current) { setPilotError(error instanceof Error ? error.message : "Pilot is temporarily unavailable."); setProfileSubmitted(false); }
+        return;
+      } finally { if (epoch === epochRef.current) { startingRef.current = false; setStarting(false); } }
+    }
+    if (epoch !== epochRef.current) return;
+    sendMessage({ text: text.trim() }, { body: { modelId: DEFAULT_MODEL, ...(pilot ? { assessmentId: assessmentRef.current } : {}) } });
     setInput("");
   };
   const restart = () => {
+    epochRef.current++; assessmentRef.current = null; startingRef.current = false; setStarting(false); setPilotError("");
+    setTrackingFailed(false);
     if (resetCopyRef.current) clearTimeout(resetCopyRef.current);
     stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus(""); setProfileSubmitted(false);
     setShowRecommendation(false); setCompletedRecommendation(null); setCopyState("idle");
@@ -146,6 +183,8 @@ export function Chat() {
     <main className="min-h-dvh bg-[#f5f7f9] sm:px-4 sm:py-6">
       <section className="mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f8fafb] sm:h-[min(932px,calc(100dvh-3rem))] sm:rounded-2xl sm:border sm:shadow-sm">
         <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
+        {pilot && <p className="px-5 pt-2 text-xs text-slate-600">Private Beta: the pilot report records pseudonymous usage numbers and optional ratings, not conversation text.</p>}
+        {trackingFailed && <p role="alert" className="px-5 pt-2 text-xs text-amber-900">Some progress tracking could not be saved. Your assessment can continue.</p>}
         <div className="hide-scrollbar flex-1 overflow-y-auto px-6 pb-32 pt-6">
           {screen === 1 && <Start busy={busy} choose={send} />}
           {screen === 2 && <Profile prompt={assistantText} domain={getDomain(messages)} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
@@ -155,10 +194,11 @@ export function Chat() {
           {screen === 4 && <Insight result={result} next={() => setShowRecommendation(true)} />}
           {screen === 5 && <Recommendation result={result} confirmed={completedRecommendation} outOfCoverage={isOutOfCoverage}
             confirm={handleConfirmRecommendation} adjust={() => { setShowRecommendation(false); send("Not quite. Please adjust the recommendation using what I have already shared."); }} restart={restart} />}
+          {pilot && screen === 5 && assessmentRef.current && <BetaFeedback key={assessmentRef.current} assessmentId={assessmentRef.current} />}
         </div>
-        {error && !completedRecommendation && <div className="px-4 pb-3"><Alert variant="destructive"><AlertCircle />
-          <AlertDescription className="flex items-center justify-between gap-3"><span>The guide could not respond.</span>
-            <Button variant="outline" size="sm" onClick={() => regenerate({ body: { modelId: DEFAULT_MODEL } })}>Retry</Button>
+        {(error || pilotError) && !completedRecommendation && <div className="px-4 pb-3"><Alert variant="destructive"><AlertCircle />
+          <AlertDescription className="flex items-center justify-between gap-3"><span>{pilotError || (pilot ? "AI assistance is unavailable or an allowance was reached. Retry later, restart within your daily limit, or reload to sign in." : "The guide could not respond.")}</span>
+            {error && <Button variant="outline" size="sm" disabled={busy} onClick={() => regenerate({ body: { modelId: DEFAULT_MODEL, ...(pilot ? { assessmentId: assessmentRef.current } : {}) } })}>Retry</Button>}
           </AlertDescription></Alert></div>}
         {screen <= 3 && <div className={cn((completedRecommendation || isOutOfCoverage) && "hidden")}><Composer value={input} disabled={busy} placeholder={screen === 1 ? "Describe another goal…" : "Type your answer…"} change={setInput} submit={() => send(input)} /></div>}
       </section>

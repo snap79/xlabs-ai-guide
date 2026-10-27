@@ -88,3 +88,15 @@ Build output: static homepage, dynamic /api/chat and /api/models; homepage First
 - Codex project UI creation: still absent on resumed project listing; single manual flow is documented in project-organization.md.
 
 Readiness decision: local functional/security checks are green. Public launch remains NO-GO until release-gates.md is satisfied.
+
+## Seven-day budget/access implementation — 2026-10-27 (local, unpublished)
+
+Base1cc826c plus uncommitted patch; Node24.22.1/pnpm10.6.2. Final `pnpm verify`:219 tests pass,0 failed/skipped/cancelled; type/build pass,exit0. `pnpm lint`:exit0. `XLABS_TEST_CHROME=1 pnpm test:e2e`:31 passed in26.2s,exit0. Full `pnpm audit --json`:0 vulnerabilities,455 entries,exit0.13 new unit/contract cases and3 new API/browser cases are included, not additive. Evidence: evidence/beta-budget-verify-2026-10-27.log, beta-budget-lint-2026-10-27.log, beta-budget-e2e-2026-10-27.log, beta-budget-audit-2026-10-27.json.
+
+The logs retain corrected initial TypeScript test-header error, sandbox build EPERM, and new test's ambiguous alert locator (Next route announcer), followed by successful reruns. Final server-only tokenizer js-tiktoken1.0.21 is MIT, pinned; no other existing locked versions changed. No prompt/catalog/scoring changes. Local durable-store contract tests use SQLite, not a production Vercel store; Redis transport uses HTTP mocks. Real Redis/valid-session/live billing/token/capacity/deployed journey gates remain untested. Input counting includes local o200k encoding plus4096 allowance and is not authoritative invoice proof; paid gate remains closed. See beta-budget.md for acceptance mapping, external blockers, setup and prepared unsent Syed WhatsApp draft. No paid model/store calls, new service, commit, push, deployment or live settings change for this patch.
+
+## Self-paced participant reporting — 2026-10-27 (unpublished)
+
+Final `pnpm verify`:227 passed,0 failed/skipped/cancelled; type-check/build pass,exit0. `pnpm lint`:exit0. `XLABS_TEST_CHROME=1 pnpm test:e2e`:32 passed in29.1s,exit0. Node24.22.1/pnpm10.6.2, parentAIoff and loopback fake Gateway.8 new report/privacy/attribution tests included in227;1 new protected feedback API test included in32. Evidence: evidence/async-report-verify-2026-10-27.log, async-report-lint-2026-10-27.log, async-report-e2e-2026-10-27.log. No lock/dependency change since prior audit0.
+
+Acceptance mapping and explicit limits: async-pilot-reporting.md. Reports separate fixed replies, provider admissions/observed outcomes, known token usage/unknown gaps, estimates/reservations/unreconciled billedUSD, numeric timing and optional self-ratings. No appointment needed once activated; no raw content recorded. Real authenticated feedback UI/storage, Redis/Vercel integration, provider billing reconciliation and actual participant evaluation NOT TESTED because store/candidate not bound/deployed. No live/paid calls, push/commit/deploy or service created. Prior PDF/Preview not updated by this local patch.

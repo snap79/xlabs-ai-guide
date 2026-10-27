@@ -28,7 +28,7 @@ const mock = http.createServer(async (req, res) => {
 mock.listen(4010,"127.0.0.1");
 const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","--hostname","127.0.0.1","--port","3000"],{
   stdio:"inherit",
-  env:{...process.env,AI_GATEWAY_BASE_URL:"http://127.0.0.1:4010",AI_GATEWAY_API_KEY:"local-test-placeholder",VERCEL_OIDC_TOKEN:"",XLABS_DISABLE_AI:"0",NEXT_TELEMETRY_DISABLED:"1"},
+  env:{...process.env,AI_GATEWAY_BASE_URL:"http://127.0.0.1:4010",AI_GATEWAY_API_KEY:"local-test-placeholder",VERCEL_OIDC_TOKEN:"",XLABS_DISABLE_AI:"0",XLABS_LOCAL_MOCK:"1",NEXT_TELEMETRY_DISABLED:"1"},
 });
 const stop=()=>{child.kill();mock.closeAllConnections();mock.close();};
 process.on("SIGTERM",stop);process.on("SIGINT",stop);

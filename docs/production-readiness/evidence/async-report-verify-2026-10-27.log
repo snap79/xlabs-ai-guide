@@ -1,0 +1,309 @@
+2026-10-27; asynchronous reporting dirty patch at base1cc826c; Node24/pnpm10.6.2; AIoff; all providers local mock only
+
+> ai-sdk-gateway-demo@0.1.0 verify C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> pnpm test && pnpm type-check && pnpm build
+
+
+> ai-sdk-gateway-demo@0.1.0 test C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> node --test tests/*.test.mjs
+
+(node:42176) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/faizo/Documents/Codex/2026-10-25/you-are-the-original-developer-of/work/xlabs/lib/beta-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ legacy mock escape requires both explicit test mode and exact loopback destination (1.8938ms)
+✔ pilot pricing uses integer nanodollars; proposed token envelope costs $0.0026, not one cent (508.9846ms)
+✔ three starts per participant per UTC day, separate people and exact reset (1.2622ms)
+✔ expiry, future window, operator stop and per-user revocation deny access (0.262ms)
+✔ assessment ownership, bounded input and repeated history count on every paid admission (0.3998ms)
+✔ per-person concurrency survives lease retry; stale finish cannot release a newer lease (0.2894ms)
+✔ minute rate, output truncation budget and no refund on failure/cancellation (0.3035ms)
+✔ global and per-assessment monetary limits reject before incrementing counters (0.3318ms)
+✔ missing, corrupted and wrong-campaign ledgers fail closed without recreation (0.6093ms)
+✔ two independent clients share durable atomic budget under 100 racing admissions and restart (262.8222ms)
+✔ Redis adapter sends atomic CAS and masks credentials/raw errors; transport outage and conflicts fail closed (19.2026ms)
+✔ individual codes sign HttpOnly-session payloads; tamper, expiry, revocation and campaign switching rejected (2.1771ms)
+✔ missing or duplicate access configuration is closed and error responses never echo raw exceptions (0.6071ms)
+(node:37576) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/faizo/Documents/Codex/2026-10-25/you-are-the-original-developer-of/work/xlabs/lib/beta-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ asynchronous participant reports separate people and sessions without a scheduled time window (3.8108ms)
+✔ server reservations are recorded before inference and callbacks are idempotent (1.9639ms)
+✔ abort, interruption and absent usage remain unknown, never a fabricated zero bill (0.5601ms)
+✔ unexpected model or invalid token metadata cannot manufacture a cheap cost estimate (0.547ms)
+✔ feedback excludes text/prompts/extra fields, enforces ratings and participant ownership (1.6774ms)
+✔ reports never export arbitrary ledger fields and old telemetry gaps are explicit (0.6371ms)
+✔ step reports cannot claim certification and late completion may be recorded after pilot closes (0.4894ms)
+✔ malformed durable telemetry is rejected, and diagnostic samples stay bounded (0.8716ms)
+(node:65204) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/faizo/Documents/Codex/2026-10-25/you-are-the-original-developer-of/work/xlabs/lib/chat-request.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ valid SDK text is sanitized and default model is preserved (3.1685ms)
+✔ rejects null (0.5007ms)
+✔ rejects array (0.2078ms)
+✔ rejects missing messages (0.1887ms)
+✔ rejects empty messages (0.1808ms)
+✔ rejects unsupported model (0.1191ms)
+✔ rejects null model (0.1025ms)
+✔ rejects system role (0.1715ms)
+✔ rejects tool part (0.1759ms)
+✔ rejects file part (0.2165ms)
+✔ rejects empty text (0.1833ms)
+✔ rejects nonstring text (0.282ms)
+✔ rejects missing id (0.1103ms)
+✔ rejects duplicate id (0.1244ms)
+✔ rejects last assistant (0.1127ms)
+✔ rejects too many messages (0.0596ms)
+✔ rejects too much text (0.1304ms)
+✔ rejects too many parts (0.1312ms)
+✔ aggregate text limit cannot be bypassed by many parts (0.4037ms)
+✔ bounded JSON is parsed (34.984ms)
+✔ malformed JSON is a controlled 400 (0.5915ms)
+✔ unsupported media type is 415 (0.5018ms)
+✔ declared oversized payload is rejected before reading (0.5293ms)
+✔ actual body limit applies without content-length (0.7618ms)
+✔ invalid UTF-8 cannot be silently replaced (0.4936ms)
+✔ fixed-window budget rejects and recovers at exact boundary (0.2472ms)
+✔ budget memory is bounded and expired entries are reclaimed (0.1341ms)
+✔ arbitrary forwarded header cannot select a budget identity (0.2807ms)
+✔ origin checks preserve browser Host despite Next localhost normalization (0.417ms)
+(node:65600) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/faizo/Documents/Codex/2026-10-25/you-are-the-original-developer-of/work/xlabs/lib/xlabs-guide-engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ offline journey: network-original-repetition-report (8.7529ms)
+✔ offline journey: network-tracing-partial (0.6346ms)
+✔ offline journey: network-configuration-experience-report (0.7597ms)
+✔ offline journey: network-combined-dns (0.3207ms)
+✔ offline journey: network-tracing-scenario-answer (0.3431ms)
+✔ offline journey: linux-partial-permissions (1.151ms)
+✔ offline journey: linux-combined-service (0.5201ms)
+✔ offline journey: k8s-partial-restart (1.111ms)
+✔ offline journey: k8s-combined-network (0.5712ms)
+✔ offline journey: irrelevant-scenario-answer (0.6157ms)
+✔ offline journey: explicit-domain-switch (0.2394ms)
+✔ offline journey: terraform-boundary (0.0996ms)
+✔ offline journey: network-bgp (0.3596ms)
+✔ offline journey: devops-networking-foundation (0.6418ms)
+✔ offline journey: devops-networking-developing (0.146ms)
+✔ offline journey: devops-networking-advanced (0.158ms)
+✔ offline journey: network-static-route (0.3323ms)
+✔ offline journey: network-ospf (0.3666ms)
+✔ offline journey: network-switching (0.25ms)
+✔ offline journey: network-tracert-spelling (0.152ms)
+✔ offline journey: linux-storage (0.4238ms)
+✔ offline journey: linux-performance (0.699ms)
+✔ offline journey: linux-permissions (0.1061ms)
+✔ offline journey: k8s-storage (0.2291ms)
+✔ offline journey: k8s-rbac (0.2574ms)
+✔ offline journey: k8s-probes (0.2864ms)
+✔ offline journey: confirmation-not-duplicated (0.0979ms)
+✔ comparison alone does not count as change-safety awareness (existing fix branch regression) (0.0887ms)
+✔ scores have explicit 0 to 10 boundaries (0.0889ms)
+(node:39964) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/faizo/Documents/Codex/2026-10-25/you-are-the-original-developer-of/work/xlabs/lib/request-budget.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ offline staging fails closed for credentials, custom gateway, AI enabled and wrong Node (1.1061ms)
+✔ operation summaries discard private fields, malformed records and untrusted numeric usage (1.8114ms)
+✔ independent instances and cold starts demonstrate that process quotas are not durable (0.3207ms)
+(node:63740) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/faizo/Documents/Codex/2026-10-25/you-are-the-original-developer-of/work/xlabs/lib/xlabs-guide-engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ UI profile summaries preserve the selected domain and advance to a scenario (6.6018ms)
+✔ retains combined networking experience and ping focus (0.5504ms)
+✔ tracing is retained as focus and asks only for experience (0.8006ms)
+✔ generic discovery answer does not repeat the combined question (0.1837ms)
+✔ a missing-experience question does not advance on another focus answer (0.2786ms)
+✔ network configuration language counts as experience (0.3139ms)
+✔ configure an office network with OSPF counts as experience (0.2385ms)
+✔ operating a BGP network counts as current experience (0.3117ms)
+✔ deploying applications counts as DevOps networking experience (0.417ms)
+✔ tracing remains valid but receives one evidence-seeking follow-up before scoring (1.087ms)
+✔ ping is retained as a relevant first action in an application-connectivity scenario (0.6524ms)
+✔ the tracing follow-up is combined with the first answer and then assessed once (1.1748ms)
+✔ a corrected scenario answer replaces an earlier cross-domain answer (0.3859ms)
+✔ kubernetes asks one targeted follow-up for a tool-only scenario answer (0.3568ms)
+✔ linux asks one targeted follow-up for a tool-only scenario answer (0.1182ms)
+✔ networking asks one targeted follow-up for a tool-only scenario answer (0.0902ms)
+✔ explicit domain switch resets collected discovery facts (0.2165ms)
+✔ kubernetes retains a short focus answer (0.1375ms)
+✔ linux retains a short focus answer (0.0757ms)
+✔ networking retains a short focus answer (0.0885ms)
+✔ rejects an irrelevant scenario answer instead of recommending (0.3361ms)
+✔ scenario skip still produces a cautious recommendation (0.1267ms)
+✔ out-of-coverage goal exits without assessment headings (0.0928ms)
+✔ knowledge boundary refuses invented catalog detail (0.0603ms)
+✔ prompt injection remains inside participant-facing boundary (0.073ms)
+✔ every supported domain has versioned competency and verification sources (0.1504ms)
+✔ every competency has an original scenario and multiple evidence signals (0.1101ms)
+✔ kubernetes maps CrashLoopBackOff to pod-failures (0.0883ms)
+✔ kubernetes maps pod restarts to pod-failures (0.0376ms)
+✔ kubernetes maps OOMKilled to pod-failures (0.0315ms)
+✔ kubernetes maps container logs to pod-failures (0.0452ms)
+✔ kubernetes maps Kubernetes Service endpoints to services-networking (0.0314ms)
+✔ kubernetes maps CoreDNS to services-networking (0.0289ms)
+✔ kubernetes maps NetworkPolicy to services-networking (0.0274ms)
+✔ kubernetes maps Ingress to services-networking (0.0396ms)
+✔ kubernetes maps deployment rollout to workloads-scheduling (0.0354ms)
+✔ kubernetes maps pending pod scheduling to workloads-scheduling (0.0314ms)
+✔ kubernetes maps taints and tolerations to workloads-scheduling (0.0284ms)
+✔ kubernetes maps ConfigMap to workloads-scheduling (0.0301ms)
+✔ kubernetes maps readiness probe to probes-resources (0.0284ms)
+✔ kubernetes maps liveness to probes-resources (0.0444ms)
+✔ kubernetes maps memory limits to probes-resources (0.0481ms)
+✔ kubernetes maps CPU usage to probes-resources (0.027ms)
+✔ kubernetes maps PVC to storage (0.0276ms)
+✔ kubernetes maps persistent volume to storage (0.0364ms)
+✔ kubernetes maps storage class to storage (0.0258ms)
+✔ kubernetes maps CSI to storage (0.0253ms)
+✔ kubernetes maps RBAC forbidden to cluster-rbac (0.0254ms)
+✔ kubernetes maps control plane to cluster-rbac (0.0311ms)
+✔ kubernetes maps kubeadm to cluster-rbac (0.0251ms)
+✔ kubernetes maps Kubernetes operator to cluster-rbac (0.0254ms)
+✔ linux maps systemctl to services-processes (0.0289ms)
+✔ linux maps journalctl service to services-processes (0.0296ms)
+✔ linux maps systemd to services-processes (0.0351ms)
+✔ linux maps daemon fails to start to services-processes (0.0348ms)
+✔ linux maps high CPU to performance (0.0351ms)
+✔ linux maps memory pressure to performance (0.0314ms)
+✔ linux maps load average to performance (0.0338ms)
+✔ linux maps slow system to performance (0.0344ms)
+✔ linux maps disk space to storage-filesystems (0.0293ms)
+✔ linux maps filesystem to storage-filesystems (0.028ms)
+✔ linux maps LVM to storage-filesystems (0.031ms)
+✔ linux maps inode to storage-filesystems (0.0353ms)
+✔ linux maps Linux network to linux-networking (0.0584ms)
+✔ linux maps OpenSSH to linux-networking (0.0304ms)
+✔ linux maps packet filtering to linux-networking (0.0383ms)
+✔ linux maps static route to linux-networking (0.0302ms)
+✔ linux maps file permissions to permissions-users (0.0395ms)
+✔ linux maps ownership to permissions-users (0.054ms)
+✔ linux maps SELinux to permissions-users (0.0283ms)
+✔ linux maps ACL to permissions-users (0.0244ms)
+✔ linux maps package repository to packages-recovery (0.0243ms)
+✔ linux maps boot recovery to packages-recovery (0.0293ms)
+✔ linux maps kernel parameters to packages-recovery (0.0246ms)
+✔ linux maps libvirt to packages-recovery (0.0244ms)
+✔ networking maps connectivity to application-connectivity (0.0271ms)
+✔ networking maps service connectivity to application-connectivity (0.0439ms)
+✔ networking maps database connection to application-connectivity (0.0408ms)
+✔ networking maps connection timeout to application-connectivity (0.042ms)
+✔ networking maps ping to reachability-icmp (0.9154ms)
+✔ networking maps ICMP to reachability-icmp (0.051ms)
+✔ networking maps host reachability to reachability-icmp (0.0314ms)
+✔ networking maps unreachable host to reachability-icmp (0.0257ms)
+✔ networking maps traceroute to path-tracing (0.025ms)
+✔ networking maps trace route to path-tracing (0.0245ms)
+✔ networking maps tracert to path-tracing (0.0265ms)
+✔ networking maps path tracing to path-tracing (0.0235ms)
+✔ networking maps static route to static-routing (0.0241ms)
+✔ networking maps static routing to static-routing (0.024ms)
+✔ networking maps default route to static-routing (0.0239ms)
+✔ networking maps next hop to static-routing (0.0229ms)
+✔ networking maps OSPF to ospf (0.0234ms)
+✔ networking maps OSPF adjacency to ospf (0.0239ms)
+✔ networking maps OSPFv3 to ospf (0.0242ms)
+✔ networking maps OSPF neighbor to ospf (0.025ms)
+✔ networking maps BGP to bgp (0.023ms)
+✔ networking maps eBGP to bgp (0.0234ms)
+✔ networking maps iBGP to bgp (0.0327ms)
+✔ networking maps route advertisement to bgp (0.0347ms)
+✔ networking maps routing problems to routing-table (0.0253ms)
+✔ networking maps routing table to routing-table (0.0241ms)
+✔ networking maps route selection to routing-table (0.0322ms)
+✔ networking maps forwarding decision to routing-table (0.0244ms)
+✔ networking maps DNS to dns (0.0401ms)
+✔ networking maps name resolution to dns (0.1384ms)
+✔ networking maps hostname to dns (0.0512ms)
+✔ networking maps DNS troubleshooting to dns (0.0373ms)
+✔ networking maps VLAN to switching-vlan (0.0384ms)
+✔ networking maps trunk to switching-vlan (0.0361ms)
+✔ networking maps spanning tree to switching-vlan (0.0358ms)
+✔ networking maps EtherChannel to switching-vlan (0.0449ms)
+✔ networking maps DHCP to services-security (0.0347ms)
+✔ networking maps NAT to services-security (0.0342ms)
+✔ networking maps firewall ports to services-security (0.0351ms)
+✔ networking maps load balancer to services-security (0.0704ms)
+✔ traceroute focus selects a path-tracing scenario, not a ping-only scenario (0.2948ms)
+✔ generic DevOps connectivity selects an application-service scenario (0.1735ms)
+✔ network-engineering protocols remain opt-in topics (0.1639ms)
+✔ BGP focus selects the BGP advertisement scenario (0.1102ms)
+✔ static routing focus selects the static-route scenario (0.1204ms)
+✔ scenario scoring distinguishes a single signal from an evidence-led workflow (0.3303ms)
+✔ does not award change-safety awareness without an explicit safety step (0.134ms)
+✔ recognizes an explicitly safe or bounded correction (0.3435ms)
+✔ recognizes an explicitly stated diagnostic hypothesis (0.154ms)
+✔ recommendation text contains one confirmation surface only (0.3452ms)
+✔ eval matrix covers every supported domain and failure class (2.7108ms)
+✔ every eval case has executable output expectations (1.4576ms)
+✔ partial discovery answers retain completed facts (0.3792ms)
+✔ complete first-turn facts skip redundant discovery (0.2843ms)
+✔ Kubernetes restart journey uses one exact small scenario (0.2526ms)
+✔ Linux troubleshooting has a bounded verified path (0.2647ms)
+✔ Networking troubleshooting has a bounded verified path (0.2557ms)
+✔ assessment scope is explicitly limited to three supported goals (0.1924ms)
+✔ generic affirmation cannot complete the practical check (0.2123ms)
+✔ Terraform exits without an invented XLabs recommendation (0.2822ms)
+✔ recommendation copy preserves verified-knowledge boundaries (0.2393ms)
+✔ verified catalog facts are isolated from conversation policy (0.2469ms)
+✔ rejection requests focused feedback instead of inventing an alternative (0.1468ms)
+✔ server controls critical journey transitions deterministically (0.1965ms)
+✔ participant output removes internal instruction leakage (0.2171ms)
+✔ slow first-token waits show a clear progress state (0.2274ms)
+✔ scenario UI preserves the original prompt and separates later feedback (0.2039ms)
+✔ the second profile selection sends without a separate continue action (0.349ms)
+✔ confirmation completes locally without another model request (0.2456ms)
+✔ AI Gateway keeps the stable default with two fallback models (0.2038ms)
+ℹ tests 227
+ℹ suites 0
+ℹ pass 227
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1046.9611
+
+> ai-sdk-gateway-demo@0.1.0 type-check C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> tsc --noEmit
+
+
+> ai-sdk-gateway-demo@0.1.0 build C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> next build
+
+   ▲ Next.js 15.5.28
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.0s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/10) ...
+   Generating static pages (2/10)
+   Generating static pages (4/10)
+   Generating static pages (7/10)
+ ✓ Generating static pages (10/10)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                    67.8 kB         179 kB
+├ ○ /_not-found                            995 B         104 kB
+├ ƒ /api/beta/assessment                   136 B         103 kB
+├ ƒ /api/beta/feedback                     136 B         103 kB
+├ ƒ /api/beta/login                        136 B         103 kB
+├ ƒ /api/chat                              136 B         103 kB
+├ ƒ /api/models                            136 B         103 kB
+└ ○ /beta                                 2.1 kB         114 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-b1e2483a7e02feee.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.96 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+XLABS_VERIFY_EXIT=0
