@@ -1,0 +1,30 @@
+XLabs local verification evidence
+Date: 2026-10-26 Asia/Riyadh
+Branch: codex/production-readiness
+HEAD: 220716f3f74644fa34718b1a3907d8ebf0e0e20c
+Node: v24.22.1
+pnpm: 10.6.2
+Command: pnpm verify
+Environment: XLABS_DISABLE_AI=1; NEXT_TELEMETRY_DISABLED=1; CI=true
+AI disabled by XLABS_DISABLE_AI=1. No provider authorization, deployment, external load or dependency install was used.
+Sanitized command summary:
+ℹ tests 206
+ℹ pass 206
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 636.8942
+> tsc --noEmit
+> next build
+ ✓ Compiled successfully in 7.6s
+ ✓ Generating static pages (7/7)
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      75 kB         178 kB
+├ ○ /_not-found                            995 B         104 kB
+├ ƒ /api/chat                              127 B         103 kB
+└ ƒ /api/models                            127 B         103 kB
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+XLABS_VERIFY_EXIT=0
+Harness note: pnpm verify returned exit 0 and emitted the summary above. The PowerShell wrapper session did not terminate after writing the evidence, so it was interrupted during shell teardown; the wrapper session exit is not the pnpm verify exit.

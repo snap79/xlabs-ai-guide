@@ -167,7 +167,12 @@ export function Chat() {
 }
 
 function Header({ screen, copyState, restart, copy }: { screen: Screen; copyState: string; restart: () => void; copy: () => void }) {
-  return <header className="flex shrink-0 items-center justify-between gap-2 border-b bg-white px-5 py-4">
+  return <header className="shrink-0 border-b bg-white px-5 py-3">
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <a href="https://xlabs.sh/" referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-sky-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Back to XLabs</a>
+      <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">Beta</span>
+    </div>
+    <div className="flex items-center justify-between gap-2">
     <div className="flex min-w-0 items-center gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-600 font-mono text-lg font-bold text-white">&gt;_</div>
       <div className="min-w-0"><h1 className="truncate text-sm font-bold">XLabs AI Guide</h1><p className="truncate text-xs text-muted-foreground">Find your best starting point</p></div>
     </div>
@@ -175,6 +180,8 @@ function Header({ screen, copyState, restart, copy }: { screen: Screen; copyStat
       <Button variant="ghost" size="icon" onClick={restart} aria-label="Restart Test"><RotateCcw /></Button>
       <Button variant="ghost" size="icon" onClick={copy} aria-label="Copy Transcript">{copyState === "copied" ? <Check /> : <Copy />}</Button>
     </div>
+    </div>
+    <p className="mt-3 text-xs leading-5 text-slate-600">Beta: results provide directional guidance, not certification.</p>
   </header>;
 }
 function Start({ busy, choose }: { busy: boolean; choose: (value: string) => void }) {
