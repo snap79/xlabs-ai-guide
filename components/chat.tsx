@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { buildGuideState } from "@/lib/xlabs-guide-engine";
 import { DEFAULT_MODEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { AlertCircle, Check, CheckCircle2, ChevronRight, Copy, RotateCcw, SendIcon } from "lucide-react";
@@ -74,11 +75,6 @@ function readSection(text: string, heading: Heading) {
 function isScenario(text: string) {
   return /here’s one short scenario|what would you (?:check|inspect) first|what result did it show|please state what you would inspect first/i.test(text);
 }
-function getDomain(messages: Array<{ role: string; parts: Array<{ type: string; text?: string }> }>) {
-  const value = textOf(messages.find((message) => message.role === "user")).toLowerCase();
-  return value.includes("linux") ? "linux" : value.includes("network") ? "networking" : "kubernetes";
-}
-
 export function Chat({ pilot = false }: { pilot?: boolean }) {
   const assessmentRef = useRef<string | null>(null);
   const epochRef = useRef(0);
@@ -117,7 +113,8 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
     practice: readSection(assistantText, "What you’ll practice"),
   }), [assistantText]);
 
-  let screen: Screen = messages.length ? 2 : 1;
+  const domain = buildGuideState(messages).domain;
+  let screen: Screen = domain ? 2 : 1;
   if (isScenario(assistantText) || (busy && scenarioIndex >= 0)) screen = 3;
   if (hasAssessment) screen = showRecommendation ? 5 : 4;
   if (completedRecommendation || isOutOfCoverage) screen = 5;
@@ -186,9 +183,9 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
         {pilot && <p className="px-5 pt-2 text-xs text-slate-600">Private Beta: the pilot report records pseudonymous usage numbers and optional ratings, not conversation text.</p>}
         {trackingFailed && <p role="alert" className="px-5 pt-2 text-xs text-amber-900">Some progress tracking could not be saved. Your assessment can continue.</p>}
         <div className="hide-scrollbar flex-1 overflow-y-auto px-6 pb-32 pt-6">
-          {screen === 1 && <Start busy={busy} choose={send} />}
-          {screen === 2 && <Profile prompt={assistantText} domain={getDomain(messages)} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
-            focusOptions={FOCUS[getDomain(messages)]} setExperience={setExperience} setFocus={setFocus}
+          {screen === 1 && <Start busy={busy} choose={send} prompt={assistantText} />}
+          {screen === 2 && domain && <Profile prompt={assistantText} domain={domain} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
+            focusOptions={FOCUS[domain]} setExperience={setExperience} setFocus={setFocus}
             markSubmitted={() => setProfileSubmitted(true)} sendProfile={send} />}
           {screen === 3 && <Scenario prompt={originalScenarioText} feedback={scenarioFeedbackText} answer={scenarioAnswerText} busy={busy} />}
           {screen === 4 && <Insight result={result} next={() => setShowRecommendation(true)} />}
@@ -224,8 +221,8 @@ function Header({ screen, copyState, restart, copy }: { screen: Screen; copyStat
     <p className="mt-3 text-xs leading-5 text-slate-600">Beta: results provide directional guidance, not certification.</p>
   </header>;
 }
-function Start({ busy, choose }: { busy: boolean; choose: (value: string) => void }) {
-  return <div><Label>START CHAT</Label><Card><p className="font-bold">Hi — I’m your XLabs AI Guide.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{INTRO}</p><p className="mt-3 font-bold">What would you like to improve?</p></Card>
+function Start({ busy, choose, prompt }: { busy: boolean; choose: (value: string) => void; prompt: string }) {
+  return <div><Label>START CHAT</Label><Card><p className="font-bold">Hi — I’m your XLabs AI Guide.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || INTRO}</p><p className="mt-3 font-bold">What would you like to improve?</p></Card>
     <p className="mb-3 mt-10 text-xs font-bold text-muted-foreground">POPULAR GOALS</p><div className="space-y-3">{DOMAINS.map((domain) =>
       <button key={domain} disabled={busy} onClick={() => choose(domain)} className="flex w-full items-center justify-between rounded-2xl border bg-white px-5 py-5 text-left text-sm font-semibold hover:border-sky-400 hover:bg-sky-50 disabled:opacity-50"><span>{domain}</span><ChevronRight className="size-5 text-muted-foreground" /></button>)}</div>
     <p className="mt-6 text-xs text-muted-foreground">Choose a goal or describe your own below.</p>

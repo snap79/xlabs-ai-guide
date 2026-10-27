@@ -106,3 +106,28 @@ test("Beta return link is keyboard accessible and never forwards assessment data
   await expect(page).toHaveURL("https://xlabs.sh/");
   await expect(page).toHaveTitle("Mock XLabs home");
 });
+for (const [goal,expected,wrong] of [
+  ["Kubernetes","Deployments","Services"],
+  ["Linux troubleshooting","Services","Deployments"],
+  ["Networking troubleshooting","DNS","Deployments"],
+]) test("actual greeting stays at goal selection then respects "+goal,async({page})=>{
+  let intercepted=false;
+  await page.route("**/api/chat",async route=>{
+    if(intercepted)return route.continue();intercepted=true;
+    const events=[{type:"start"},{type:"start-step"},{type:"text-start",id:"greeting"},
+      {type:"text-delta",id:"greeting",delta:"Hi there! Which learning goal would you like to improve today?"},
+      {type:"text-end",id:"greeting"},{type:"finish-step"},{type:"finish",finishReason:"stop"}];
+    await route.fulfill({status:200,headers:{"Content-Type":"text/event-stream","x-vercel-ai-ui-message-stream":"v1"},
+      body:events.map(e=>"data: "+JSON.stringify(e)+"\n\n").join("")+"data: [DONE]\n\n"});
+  });
+  await page.goto("/");
+  await page.getByRole("textbox").fill("Hello. This is a synthetic QA check. Please greet me briefly and ask which goal I want to improve.");
+  await page.getByRole("button",{name:"Send message"}).click();
+  await expect(page.getByText("Hi there! Which learning goal would you like to improve today?",{exact:true})).toBeVisible();
+  await expect(page.getByText("1 of 5")).toBeVisible();
+  await expect(page.getByRole("button",{name:"I know the basics",exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:goal,exact:true}).click();
+  await expect(page.getByText("2 of 5")).toBeVisible();
+  await expect(page.getByRole("button",{name:expected,exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:wrong,exact:true})).toHaveCount(0);
+});

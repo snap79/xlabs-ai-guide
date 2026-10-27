@@ -50,3 +50,21 @@ test("private Beta login has a password field, pilot limits and controlled failu
   await expect(page.getByRole("alert").filter({ hasText: "Invalid access code." })).toHaveText("Invalid access code.");
   await expect(page.getByText(/3 assessments per day \(UTC\)/)).toBeVisible();
 });
+
+test('private invitation fragment is cleared before a single login POST and never sent in the URL',async({page})=>{
+ const code='A'.repeat(43);let calls=0;
+ await page.route('**/api/beta/login',async route=>{
+  calls++;expect(route.request().url()).not.toContain(code);expect(new URL(page.url()).hash).toBe('');
+  expect(route.request().postDataJSON()).toEqual({code});
+  await route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Invalid pilot access code.'})});
+ });
+ await page.goto(base+'/beta#invite='+code);
+ await expect(page.getByRole('alert').filter({hasText:'Invalid access code.'})).toBeVisible();
+ expect(calls).toBe(1);expect(new URL(page.url()).hash).toBe('');
+});
+test('malformed invitation fragment is removed without an authentication request',async({page})=>{
+ let calls=0;await page.route('**/api/beta/login',async route=>{calls++;await route.abort();});
+ await page.goto(base+'/beta#invite=invalid');
+ await expect(page.getByText('Invalid invitation link.',{exact:true})).toBeVisible();
+ expect(calls).toBe(0);expect(new URL(page.url()).hash).toBe('');
+});

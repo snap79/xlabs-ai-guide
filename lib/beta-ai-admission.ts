@@ -5,7 +5,8 @@ import { BetaError, reserveGeneration, type BetaLedger } from "./beta-policy.ts"
 export function admitBetaAI(state: BetaLedger, participant: string, assessment: string,
   request: string, input: number, now: number, env: NodeJS.ProcessEnv = process.env) {
   if (env.XLABS_DISABLE_AI === "1") throw new BetaError(503, "AI assistance is temporarily unavailable.");
-  if (env.XLABS_BETA_COST_BOUND_VERIFIED !== "1") {
+  const invited = env.VERCEL_ENV === "preview" && env.XLABS_BETA_INVITED_AI === "syed-P1-reservation-v1" && participant === "P1";
+  if (env.XLABS_BETA_COST_BOUND_VERIFIED !== "1" && !invited) {
     if (env.VERCEL_ENV !== "preview" || env.XLABS_BETA_QA_AI !== "one-call-P5" || participant !== "P5") {
       throw new BetaError(503, "Pilot AI cost verification is pending.");
     }

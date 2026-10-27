@@ -19,3 +19,13 @@ test('QA retains input, cost, ownership and campaign stop boundaries',()=>{
  const{state,id}=setup();assert.throws(()=>admitBetaAI(state,'P5',id,randomUUID(),20001,now,qa),{status:429});
  state.enabled=false;assert.throws(()=>admitBetaAI(state,'P5',id,randomUUID(),100,now,qa),{status:403});assert.equal(state.reserved,0);
 });
+
+test('owner-approved reservation-risk mode permits only Syed P1 in Preview with all quotas retained',()=>{
+ const env={VERCEL_ENV:'preview',XLABS_BETA_INVITED_AI:'syed-P1-reservation-v1',XLABS_BETA_COST_BOUND_VERIFIED:'0'};
+ const state=createBetaLedger('syed-test',now),id=randomUUID();beginAssessment(state,'P1',id,now);
+ assert.throws(()=>admitBetaAI(state,'P1',id,randomUUID(),100,now,{...env,VERCEL_ENV:'production'}),{status:503});
+ assert.throws(()=>admitBetaAI(state,'P2',id,randomUUID(),100,now,env),{status:503});
+ assert.throws(()=>admitBetaAI(state,'P1',id,randomUUID(),100,now,{...env,XLABS_DISABLE_AI:'1'}),{status:503});
+ admitBetaAI(state,'P1',id,randomUUID(),8000,now,env);
+ assert.ok(state.reserved>0);assert.throws(()=>admitBetaAI(state,'P1',id,randomUUID(),100,now,env),{status:429});
+});
