@@ -48,3 +48,11 @@ No Vercel setting, production alias, secret, or deployment was changed during th
 ## Decisions
 
 Preserve the Next.js / AI SDK / Gateway / Tailwind / shadcn architecture. Add controls at existing boundaries. Reuse the comparison-only safety correction already present on fix/scenario-safety-compare-signal. Do not add a database or authentication product without a product decision. Durable rate limiting, real model evaluation and production telemetry are explicit release gates.
+
+## Bounded scenario clarification (local candidate, 2026-10-29)
+
+The deterministic engine distinguishes answer relevance from sufficient reasoning evidence. Related short nouns/actions receive focused hypothetical clarification instead of a mismatch rejection. GuideState retains active scenario, latest answer, non-knowledge intent and clarification count; relevant evidence accumulates across turns, while repeated text adds no credit and cross-domain/injection detours are excluded. The current message/history protocol is retained for compatibility; this is not a server-persisted assessment record.
+
+After two focused clarifications, the guide offers an explicit limited-evidence or skip exit. Another weak reply after that choice ends with insufficient evidence rather than repeating indefinitely. Numeric rubric calculation stays internal for weak evidence; an externally displayed numeric level requires scenario evidence and an explanatory hypothesis. The original rubric function is unchanged and remains heuristic, not certification or a general semantic correctness model.
+
+No lab commands are executed. Scenario text explicitly frames hypothetical checks. Beginner self-report changes question complexity, never demonstrated skill. Recommendation adjustment reuses accumulated evidence and has dedicated feedback controls, rather than reopening experience collection. Provider prompts mirror the deterministic rule, but paid-model quality is a separate unverified gate.

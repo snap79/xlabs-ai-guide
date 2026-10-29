@@ -1,0 +1,203 @@
+
+> ai-sdk-gateway-demo@0.1.0 test:e2e C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> playwright test
+
+[WebServer] (node:67004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:39132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 54 tests using 1 worker
+
+(node:60032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop] › e2e\api.spec.ts:4:5 › deterministic response obeys SDK SSE contract without provider use (87ms)
+  ok  2 [desktop] › e2e\api.spec.ts:20:16 › missing history is rejected (21ms)
+  ok  3 [desktop] › e2e\api.spec.ts:20:16 › unsupported model is rejected (20ms)
+  ok  4 [desktop] › e2e\api.spec.ts:20:16 › system injection is rejected (14ms)
+  ok  5 [desktop] › e2e\api.spec.ts:20:16 › oversized text is rejected (16ms)
+  ok  6 [desktop] › e2e\api.spec.ts:23:5 › malformed JSON, media type and cross-origin are controlled (34ms)
+  ok  7 [desktop] › e2e\api.spec.ts:28:5 › AI branch streams through real SDK using local Gateway mock and bounded options (313ms)
+  ok  8 [desktop] › e2e\api.spec.ts:38:5 › provider errors are masked and SDK retry count is zero (31ms)
+  ok  9 [desktop] › e2e\api.spec.ts:47:5 › model catalog outage returns a sanitized 503 (16ms)
+  ok 10 [desktop] › e2e\api.spec.ts:52:5 › client abort propagates to the local provider (472ms)
+  ok 11 [desktop] › e2e\api.spec.ts:62:5 › per-process request budget returns 429 with retry information (453ms)
+  ok 12 [desktop] › e2e\api.spec.ts:68:5 › AI-specific budget blocks the eleventh provider request (2.7s)
+  ok 13 [desktop] › e2e\beta.spec.ts:21:5 › private Beta denies anonymous and forged identity before homepage/API content (115ms)
+  ok 14 [desktop] › e2e\beta.spec.ts:31:5 › private Beta login rejects cross-origin and wrong codes without contacting a store (24ms)
+  ok 15 [desktop] › e2e\beta.spec.ts:37:5 › private Beta feedback cannot be written anonymously or across origins (20ms)
+  ok 16 [desktop] › e2e\beta.spec.ts:43:5 › private Beta login has a password field, pilot limits and controlled failure feedback (449ms)
+  ok 17 [desktop] › e2e\beta.spec.ts:54:5 › private invitation fragment is cleared before a single login POST and never sent in the URL (407ms)
+  ok 18 [desktop] › e2e\beta.spec.ts:65:5 › malformed invitation fragment is removed without an authentication request (354ms)
+  ok 19 [desktop] › e2e\ui.spec.ts:25:7 › Kubernetes completes all five screens and confirms locally (1.2s)
+  ok 20 [desktop] › e2e\ui.spec.ts:25:7 › Linux troubleshooting completes all five screens and confirms locally (1.3s)
+  ok 21 [desktop] › e2e\ui.spec.ts:25:7 › Networking troubleshooting completes all five screens and confirms locally (1.4s)
+  ok 22 [desktop] › e2e\ui.spec.ts:60:5 › generic affirmation and cross-domain answer cannot complete the practical check (1.2s)
+  ok 23 [desktop] › e2e\ui.spec.ts:75:5 › unsupported goal exits safely (517ms)
+  ok 24 [desktop] › e2e\ui.spec.ts:80:5 › provider error offers retry and restart cancels an active stream (859ms)
+  ok 25 [desktop] › e2e\ui.spec.ts:92:5 › clipboard failure is announced and restart clears it (576ms)
+  ok 26 [desktop] › e2e\ui.spec.ts:100:5 › Beta return link is keyboard accessible and never forwards assessment data (664ms)
+  ok 27 [desktop] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Kubernetes (733ms)
+  ok 28 [desktop] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Linux troubleshooting (782ms)
+  ok 29 [desktop] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Networking troubleshooting (747ms)
+  ok 30 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 1440x900 keeps controls reachable (1.4s)
+  ok 31 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 1280x600 keeps controls reachable (1.1s)
+  x  32 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable (848ms)
+(node:45492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  33 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable (1.3s)
+(node:61620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 34 [desktop] › e2e\ui.spec.ts:173:5 › repeated pod answers remain separate turns after actual follow-ups (1.6s)
+  ok 35 [desktop] › e2e\ui.spec.ts:201:6 › Linux troubleshooting short answers remain in a supported, bounded conversation (1.2s)
+  ok 36 [desktop] › e2e\ui.spec.ts:201:6 › Networking troubleshooting short answers remain in a supported, bounded conversation (1.3s)
+(node:75892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 37 [mobile] › e2e\ui.spec.ts:25:7 › Kubernetes completes all five screens and confirms locally (1.5s)
+  ok 38 [mobile] › e2e\ui.spec.ts:25:7 › Linux troubleshooting completes all five screens and confirms locally (1.5s)
+  ok 39 [mobile] › e2e\ui.spec.ts:25:7 › Networking troubleshooting completes all five screens and confirms locally (1.8s)
+  ok 40 [mobile] › e2e\ui.spec.ts:60:5 › generic affirmation and cross-domain answer cannot complete the practical check (1.3s)
+  ok 41 [mobile] › e2e\ui.spec.ts:75:5 › unsupported goal exits safely (558ms)
+  ok 42 [mobile] › e2e\ui.spec.ts:80:5 › provider error offers retry and restart cancels an active stream (913ms)
+  ok 43 [mobile] › e2e\ui.spec.ts:92:5 › clipboard failure is announced and restart clears it (9.6s)
+  ok 44 [mobile] › e2e\ui.spec.ts:100:5 › Beta return link is keyboard accessible and never forwards assessment data (9.7s)
+  ok 45 [mobile] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Kubernetes (9.7s)
+  ok 46 [mobile] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Linux troubleshooting (9.7s)
+  ok 47 [mobile] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Networking troubleshooting (9.6s)
+  ok 48 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 1440x900 keeps controls reachable (8.6s)
+  ok 49 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 1280x600 keeps controls reachable (10.2s)
+  x  50 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable (9.8s)
+(node:71100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  51 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable (859ms)
+(node:56132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 52 [mobile] › e2e\ui.spec.ts:173:5 › repeated pod answers remain separate turns after actual follow-ups (1.2s)
+  ok 53 [mobile] › e2e\ui.spec.ts:201:6 › Linux troubleshooting short answers remain in a supported, bounded conversation (992ms)
+  ok 54 [mobile] › e2e\ui.spec.ts:201:6 › Networking troubleshooting short answers remain in a supported, bounded conversation (1.4s)
+
+
+  1) [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable ─────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: < [32m160[39m
+    Received:   [31m162[39m
+
+      155 |     const question = await page.getByText('SCENARIO', { exact: true }).locator('..').boundingBox();
+      156 |     const answer = await page.getByRole('textbox').boundingBox();
+    > 157 |     expect(answer!.y - (question!.y + question!.height)).toBeLessThan(160);
+          |                                                          ^
+      158 |     if (viewport.width === 1440) await page.screenshot({ path: 'docs/production-readiness/evidence/focused-scenario-'+info.project.name+'-2026-10-29.png', fullPage: true });
+      159 |     await page.getByRole('textbox').fill('yes');
+      160 |     await page.getByRole('button', { name: 'Send message' }).click();
+        at C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\e2e\ui.spec.ts:157:58
+
+    Error Context: test-results\ui-responsive-layout-390x664-keeps-controls-reachable-desktop\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-responsive-layout-390x664-keeps-controls-reachable-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\ui-responsive-layout-390x664-keeps-controls-reachable-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable ─────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: < [32m160[39m
+    Received:   [31m162[39m
+
+      155 |     const question = await page.getByText('SCENARIO', { exact: true }).locator('..').boundingBox();
+      156 |     const answer = await page.getByRole('textbox').boundingBox();
+    > 157 |     expect(answer!.y - (question!.y + question!.height)).toBeLessThan(160);
+          |                                                          ^
+      158 |     if (viewport.width === 1440) await page.screenshot({ path: 'docs/production-readiness/evidence/focused-scenario-'+info.project.name+'-2026-10-29.png', fullPage: true });
+      159 |     await page.getByRole('textbox').fill('yes');
+      160 |     await page.getByRole('button', { name: 'Send message' }).click();
+        at C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\e2e\ui.spec.ts:157:58
+
+    Error Context: test-results\ui-responsive-layout-320x568-keeps-controls-reachable-desktop\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-responsive-layout-320x568-keeps-controls-reachable-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\ui-responsive-layout-320x568-keeps-controls-reachable-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable ──────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: < [32m160[39m
+    Received:   [31m162[39m
+
+      155 |     const question = await page.getByText('SCENARIO', { exact: true }).locator('..').boundingBox();
+      156 |     const answer = await page.getByRole('textbox').boundingBox();
+    > 157 |     expect(answer!.y - (question!.y + question!.height)).toBeLessThan(160);
+          |                                                          ^
+      158 |     if (viewport.width === 1440) await page.screenshot({ path: 'docs/production-readiness/evidence/focused-scenario-'+info.project.name+'-2026-10-29.png', fullPage: true });
+      159 |     await page.getByRole('textbox').fill('yes');
+      160 |     await page.getByRole('button', { name: 'Send message' }).click();
+        at C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\e2e\ui.spec.ts:157:58
+
+    Error Context: test-results\ui-responsive-layout-390x664-keeps-controls-reachable-mobile\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-responsive-layout-390x664-keeps-controls-reachable-mobile\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\ui-responsive-layout-390x664-keeps-controls-reachable-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable ──────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: < [32m160[39m
+    Received:   [31m162[39m
+
+      155 |     const question = await page.getByText('SCENARIO', { exact: true }).locator('..').boundingBox();
+      156 |     const answer = await page.getByRole('textbox').boundingBox();
+    > 157 |     expect(answer!.y - (question!.y + question!.height)).toBeLessThan(160);
+          |                                                          ^
+      158 |     if (viewport.width === 1440) await page.screenshot({ path: 'docs/production-readiness/evidence/focused-scenario-'+info.project.name+'-2026-10-29.png', fullPage: true });
+      159 |     await page.getByRole('textbox').fill('yes');
+      160 |     await page.getByRole('button', { name: 'Send message' }).click();
+        at C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\e2e\ui.spec.ts:157:58
+
+    Error Context: test-results\ui-responsive-layout-320x568-keeps-controls-reachable-mobile\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-responsive-layout-320x568-keeps-controls-reachable-mobile\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\ui-responsive-layout-320x568-keeps-controls-reachable-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable ──────────
+    [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable ──────────
+    [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable ───────────
+    [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable ───────────
+  50 passed (2.1m)
+ ELIFECYCLE  Command failed with exit code 1.
+E2E_EXIT=1

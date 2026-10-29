@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { buildGuideState } from "@/lib/xlabs-guide-engine";
+import { buildGuideState, FEEDBACK } from "@/lib/xlabs-guide-engine";
 import { DEFAULT_MODEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { AlertCircle, Check, CheckCircle2, ChevronRight, Copy, RotateCcw, SendIcon } from "lucide-react";
@@ -73,11 +73,14 @@ function readSection(text: string, heading: Heading) {
   return (text.match(pattern)?.[1] ?? "").replace(/\*\*/g, "").replace(/^[-*]\s+/gm, "").trim();
 }
 function isScenario(text: string) {
-  return /here’s one short scenario|what would you (?:check|inspect) first|what result did it show|please state what you would inspect first/i.test(text);
+  return /^For this scenario,|here’s one short scenario|what would you (?:check|inspect) first|what result did it show|please state what you would inspect first/i.test(text);
 }
 export function Chat({ pilot = false }: { pilot?: boolean }) {
   const assessmentRef = useRef<string | null>(null);
+  const conversationEndRef = useRef<HTMLDivElement>(null);
+  const followLatestRef = useRef(true);
   const epochRef = useRef(0);
+  const [chatId, setChatId] = useState("xlabs-guide");
   const [starting, setStarting] = useState(false);
   const startingRef = useRef(false);
   const [pilotError, setPilotError] = useState("");
@@ -90,35 +93,58 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
   const [completedRecommendation, setCompletedRecommendation] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const resetCopyRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { messages, error, sendMessage, regenerate, setMessages, stop, status, clearError } = useChat();
+  const { messages, error, sendMessage, regenerate, setMessages, stop, status, clearError } = useChat({ id: chatId });
   const busy = starting || status === "submitted" || status === "streaming";
   const assistant = [...messages].reverse().find((message) => message.role === "assistant");
   const assistantText = normalizeAssistantText(textOf(assistant));
-  const scenarioIndex = messages.findIndex((message) => message.role === "assistant" && /here’s one short scenario/i.test(textOf(message)));
+  const scenarioIndex = messages.findLastIndex((message) => message.role === "assistant" && /here’s one short scenario/i.test(textOf(message)));
   const originalScenarioText = scenarioIndex >= 0 ? normalizeAssistantText(textOf(messages[scenarioIndex] as typeof assistant)) : assistantText;
-  const scenarioAnswerText = scenarioIndex >= 0
-    ? textOf([...messages.slice(scenarioIndex + 1)].reverse().find((message) => message.role === "user"))
-    : "";
-  const scenarioFeedbackText = scenarioIndex >= 0 && assistantText !== originalScenarioText ? assistantText : "";
+  const scenarioTurns = scenarioIndex >= 0 ? messages.slice(scenarioIndex + 1)
+    .filter(message => message.role === "user" || message.role === "assistant")
+    .map(message => ({ id: message.id, role: message.role, text: message.role === "assistant" ? normalizeAssistantText(textOf(message)) : textOf(message) })) : [];
   const hasAssessment = !busy && assistantText.includes("## Recommended starting point");
   const isOutOfCoverage = !busy && assistantText.includes("enough verified XLabs catalog information") && assistantText.includes("recommend a specific starting point");
-  const recommendedItem = VERIFIED_RECOMMENDATIONS.find((item) => assistantText.includes(item)) ?? null;
+  const awaitingFeedback = assistantText === FEEDBACK;
+  const assessmentText = normalizeAssistantText(textOf([...messages].reverse().find(message => message.role === "assistant" && textOf(message).includes("## Recommended starting point"))));
+  const catalogAlternativeUnavailable = assistantText.includes("enough verified XLabs catalog information to offer a different precise starting point");
+  const recommendedItem = VERIFIED_RECOMMENDATIONS.find(item => (hasAssessment ? assistantText : assessmentText).includes(item)) ?? null;
   const result = useMemo<Result>(() => ({
-    strengths: readSection(assistantText, "Strengths"),
-    growth: readSection(assistantText, "Growth Areas"),
-    level: readSection(assistantText, "Overall Practical Level"),
-    recommendation: readSection(assistantText, "Recommended starting point"),
-    recommendationLevel: readSection(assistantText, "Level"),
-    why: readSection(assistantText, "Why it fits"),
-    practice: readSection(assistantText, "What you’ll practice"),
-  }), [assistantText]);
+    strengths: readSection(assessmentText, "Strengths"),
+    growth: readSection(assessmentText, "Growth Areas"),
+    level: readSection(assessmentText, "Overall Practical Level"),
+    recommendation: readSection(assessmentText, "Recommended starting point"),
+    recommendationLevel: readSection(assessmentText, "Level"),
+    why: readSection(assessmentText, "Why it fits"),
+    practice: readSection(assessmentText, "What you’ll practice"),
+  }), [assessmentText]);
 
-  const domain = buildGuideState(messages).domain;
+  const guideState = buildGuideState(messages);
+  const domain = guideState.domain;
+  const scenarioDomain = scenarioIndex >= 0 ? buildGuideState(messages.slice(0, scenarioIndex + 1)).domain : null;
   let screen: Screen = domain ? 2 : 1;
-  if (isScenario(assistantText) || (busy && scenarioIndex >= 0)) screen = 3;
+  if (guideState.scenarioActive || isScenario(assistantText) || (busy && scenarioIndex >= 0 && scenarioDomain === domain)) screen = 3;
   if (hasAssessment) screen = showRecommendation ? 5 : 4;
-  if (completedRecommendation || isOutOfCoverage) screen = 5;
+  if (completedRecommendation || isOutOfCoverage || awaitingFeedback || catalogAlternativeUnavailable) screen = 5;
 
+  useEffect(() => {
+    let previousTop = window.scrollY;
+    const onScroll = () => {
+      const top = window.scrollY;
+      if (top < previousTop - 1) followLatestRef.current = false;
+      else if (document.documentElement.scrollHeight - top - window.innerHeight < 80) followLatestRef.current = true;
+      previousTop = top;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => {
+    if (!messages.length || !followLatestRef.current) return;
+    // Scroll after both the submitted turn and completed response are laid out.
+    // The anchor sits after the composer, so new turns remain above it.
+    const frame = requestAnimationFrame(() => { if (followLatestRef.current) conversationEndRef.current?.scrollIntoView({ block: "end", behavior: "instant" }); });
+    return () => cancelAnimationFrame(frame);
+  }, [messages.length, status]);
+  useEffect(() => { setExperience(""); setFocus(""); setProfileSubmitted(false); }, [domain]);
   useEffect(() => { if (!hasAssessment) setShowRecommendation(false); }, [hasAssessment, assistant?.id]);
   useEffect(() => () => { if (resetCopyRef.current) clearTimeout(resetCopyRef.current); }, []);
   useEffect(() => { if (!busy && screen === 2) setProfileSubmitted(false); }, [assistant?.id, busy, screen]);
@@ -154,14 +180,16 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
       } finally { if (epoch === epochRef.current) { startingRef.current = false; setStarting(false); } }
     }
     if (epoch !== epochRef.current) return;
+    followLatestRef.current = true;
     sendMessage({ text: text.trim() }, { body: { modelId: DEFAULT_MODEL, ...(pilot ? { assessmentId: assessmentRef.current } : {}) } });
     setInput("");
   };
   const restart = () => {
+    followLatestRef.current = false;
     epochRef.current++; assessmentRef.current = null; startingRef.current = false; setStarting(false); setPilotError("");
     setTrackingFailed(false);
     if (resetCopyRef.current) clearTimeout(resetCopyRef.current);
-    stop(); clearError(); setMessages([]); setInput(""); setExperience(""); setFocus(""); setProfileSubmitted(false);
+    stop(); clearError(); setMessages([]); setChatId(crypto.randomUUID()); setInput(""); setExperience(""); setFocus(""); setProfileSubmitted(false);
     setShowRecommendation(false); setCompletedRecommendation(null); setCopyState("idle");
   };
   const handleConfirmRecommendation = () => {
@@ -177,19 +205,20 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
   };
 
   return (
-    <main className="min-h-dvh bg-[#f5f7f9] sm:px-4 sm:py-6">
-      <section className="mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f8fafb] sm:h-[min(932px,calc(100dvh-3rem))] sm:rounded-2xl sm:border sm:shadow-sm">
+    <main className="min-h-dvh bg-[#f5f7f9]">
+      <section className="mx-auto flex min-h-dvh w-full max-w-[840px] flex-col bg-[#f8fafb]">
         <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
         {pilot && <p className="px-5 pt-2 text-xs text-slate-600">Private Beta: the pilot report records pseudonymous usage numbers and optional ratings, not conversation text.</p>}
         {trackingFailed && <p role="alert" className="px-5 pt-2 text-xs text-amber-900">Some progress tracking could not be saved. Your assessment can continue.</p>}
-        <div className="hide-scrollbar flex-1 overflow-y-auto px-6 pb-32 pt-6">
+        <div className="mx-auto w-full min-w-0 px-5 py-6 sm:px-8">
           {screen === 1 && <Start busy={busy} choose={send} prompt={assistantText} />}
           {screen === 2 && domain && <Profile prompt={assistantText} domain={domain} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
             focusOptions={FOCUS[domain]} setExperience={setExperience} setFocus={setFocus}
             markSubmitted={() => setProfileSubmitted(true)} sendProfile={send} />}
-          {screen === 3 && <Scenario prompt={originalScenarioText} feedback={scenarioFeedbackText} answer={scenarioAnswerText} busy={busy} />}
+          {screen === 3 && <Scenario prompt={originalScenarioText} turns={scenarioTurns} busy={busy} send={send} limited={assistantText.includes("Choose “Continue with limited evidence”")} />}
           {screen === 4 && <Insight result={result} next={() => setShowRecommendation(true)} />}
-          {screen === 5 && <Recommendation result={result} confirmed={completedRecommendation} outOfCoverage={isOutOfCoverage}
+          {screen === 5 && catalogAlternativeUnavailable && <Alert className="mb-4"><AlertDescription>{assistantText}</AlertDescription></Alert>}
+          {screen === 5 && <Recommendation busy={busy} feedback={awaitingFeedback} send={send} result={result} confirmed={completedRecommendation} outOfCoverage={isOutOfCoverage}
             confirm={handleConfirmRecommendation} adjust={() => { setShowRecommendation(false); send("Not quite. Please adjust the recommendation using what I have already shared."); }} restart={restart} />}
           {pilot && screen === 5 && assessmentRef.current && <BetaFeedback key={assessmentRef.current} assessmentId={assessmentRef.current} />}
         </div>
@@ -197,19 +226,20 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
           <AlertDescription className="flex items-center justify-between gap-3"><span>{pilotError || (pilot ? "AI assistance is unavailable or an allowance was reached. Retry later, restart within your daily limit, or reload to sign in." : "The guide could not respond.")}</span>
             {error && <Button variant="outline" size="sm" disabled={busy} onClick={() => regenerate({ body: { modelId: DEFAULT_MODEL, ...(pilot ? { assessmentId: assessmentRef.current } : {}) } })}>Retry</Button>}
           </AlertDescription></Alert></div>}
-        {screen <= 3 && <div className={cn((completedRecommendation || isOutOfCoverage) && "hidden")}><Composer value={input} disabled={busy} placeholder={screen === 1 ? "Describe another goal…" : "Type your answer…"} change={setInput} submit={() => send(input)} /></div>}
+        {screen <= 3 && <div className={cn("sticky bottom-0 z-10", (completedRecommendation || isOutOfCoverage) && "hidden")}><Composer value={input} disabled={busy} placeholder={screen === 1 ? "Describe another goal…" : "Type your answer…"} change={setInput} submit={() => send(input)} /></div>}
+        <div ref={conversationEndRef} aria-hidden="true" />
       </section>
     </main>
   );
 }
 
 function Header({ screen, copyState, restart, copy }: { screen: Screen; copyState: string; restart: () => void; copy: () => void }) {
-  return <header className="shrink-0 border-b bg-white px-5 py-3">
+  return <header className="shrink-0 border-b bg-white px-5 py-3 sm:px-8">
     <div className="mb-3 flex items-center justify-between gap-2">
       <a href="https://xlabs.sh/" referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-sky-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Back to XLabs</a>
       <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">Beta</span>
     </div>
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-3">
     <div className="flex min-w-0 items-center gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-600 font-mono text-lg font-bold text-white">&gt;_</div>
       <div className="min-w-0"><h1 className="truncate text-sm font-bold">XLabs AI Guide</h1><p className="truncate text-xs text-muted-foreground">Find your best starting point</p></div>
     </div>
@@ -223,8 +253,8 @@ function Header({ screen, copyState, restart, copy }: { screen: Screen; copyStat
 }
 function Start({ busy, choose, prompt }: { busy: boolean; choose: (value: string) => void; prompt: string }) {
   return <div><Label>START CHAT</Label><Card><p className="font-bold">Hi — I’m your XLabs AI Guide.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || INTRO}</p><p className="mt-3 font-bold">What would you like to improve?</p></Card>
-    <p className="mb-3 mt-10 text-xs font-bold text-muted-foreground">POPULAR GOALS</p><div className="space-y-3">{DOMAINS.map((domain) =>
-      <button key={domain} disabled={busy} onClick={() => choose(domain)} className="flex w-full items-center justify-between rounded-2xl border bg-white px-5 py-5 text-left text-sm font-semibold hover:border-sky-400 hover:bg-sky-50 disabled:opacity-50"><span>{domain}</span><ChevronRight className="size-5 text-muted-foreground" /></button>)}</div>
+    <p className="mb-3 mt-6 text-xs font-bold text-muted-foreground">POPULAR GOALS</p><div className="grid gap-3 md:grid-cols-3">{DOMAINS.map((domain) =>
+      <button key={domain} disabled={busy} onClick={() => choose(domain)} className="flex w-full items-center justify-between rounded-2xl border bg-white px-5 py-5 text-left text-sm font-semibold hover:border-sky-400 hover:bg-sky-50 disabled:opacity-50"><span>{domain}</span><ChevronRight className="size-5 shrink-0 text-muted-foreground" /></button>)}</div>
     <p className="mt-6 text-xs text-muted-foreground">Choose a goal or describe your own below.</p>
   </div>;
 }
@@ -239,20 +269,24 @@ function Profile({ prompt, domain, busy, submitted, experience, focus, focusOpti
     markSubmitted();
   };
   return <div><Label>UNDERSTAND YOU</Label><Card><p className="font-bold">Great choice.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || "Tell me about your experience and where you want practice."}</p></Card>
-    <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="space-y-2">{EXPERIENCES.map(([label, value]) =>
+    <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="grid gap-3 md:grid-cols-3">{EXPERIENCES.map(([label, value]) =>
       <Choice key={value} disabled={busy || submitted} selected={experience === value} click={() => { setExperience(value); submitOnce(value, focus); }}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
-      <button type="button" key={option} disabled={busy || submitted} onClick={() => { setFocus(option); submitOnce(experience, option); }} className={cn("rounded-full border bg-white px-4 py-2 text-xs font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
+      <button type="button" key={option} disabled={busy || submitted} onClick={() => { setFocus(option); submitOnce(experience, option); }} className={cn("min-h-11 rounded-full border bg-white px-4 py-2 text-sm font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
     <div role="status" aria-live="polite" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white">{submitted || busy ? "Preparing your scenario…" : "Choose both options to continue"}{!submitted && !busy && <ChevronRight className="size-4" />}</div>
   </div>;
 }
-function Scenario({ prompt, feedback, answer, busy }: { prompt: string; feedback: string; answer: string; busy: boolean }) {
+function Scenario({ prompt, turns, busy, send, limited }: { prompt: string; turns: Array<{ id: string; role: string; text: string }>; busy: boolean; send: (text: string) => void; limited: boolean }) {
   const scenario = prompt.replace(/^To make this recommendation less dependent on self-report, here’s one short scenario\. You can skip it if you prefer:\s*/i, "").trim();
-  return <div><Label>PRACTICAL CHECK</Label><Card><p className="font-bold">Let’s try one practical scenario.</p><p className="mt-2 text-sm text-muted-foreground">You can skip it if you prefer.</p></Card>
-    <div className="mt-6 rounded-2xl border border-sky-300 bg-white p-5"><p className="text-xs font-bold text-sky-700">SCENARIO</p><p className="mt-5 whitespace-pre-wrap text-base font-bold leading-6">{scenario}</p></div>
+  return <div><Label>PRACTICAL CHECK</Label><h2 className="mt-3 text-xl font-semibold tracking-tight">Let’s try one practical scenario.</h2><p className="mt-2 text-sm text-muted-foreground">You can skip it if you prefer.</p>
+    <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><p className="text-xs font-bold text-sky-700">SCENARIO</p><p className="mt-3 whitespace-pre-wrap break-words text-base font-medium leading-7">{scenario}</p></div>
     <p className="mt-5 text-xs leading-5 text-muted-foreground">Answer in your own words. There can be more than one approach.</p>
-    {answer && <div className="ml-auto mt-7 max-w-[82%] rounded-2xl rounded-br-md bg-sky-600 px-5 py-4 text-sm leading-6 text-white">{answer}</div>}
-    {feedback && !busy && <div className="mt-4 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6"><p className="text-xs font-bold text-sky-700">FOLLOW-UP</p><p className="mt-2">{feedback}</p></div>}
+    <div role="log" aria-label="Scenario conversation" aria-live="polite" aria-relevant="additions text" className={cn("space-y-4", turns.length > 0 && "mt-5")}>
+      {turns.filter(turn => turn.text).map(turn => turn.role === "user"
+        ? <div key={turn.id} data-testid="scenario-answer" className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-sky-600 px-5 py-3 text-sm leading-6 text-white">{turn.text}</div>
+        : <div key={turn.id} data-testid="scenario-follow-up" className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6"><p className="text-xs font-bold text-sky-700">FOLLOW-UP</p><p className="mt-2 whitespace-pre-wrap break-words">{turn.text}</p></div>)}
+    </div>
+    <div className="mt-1 flex flex-wrap gap-2">{limited && <Button className="min-h-11" disabled={busy} onClick={() => send("Continue with limited evidence")}>Continue with limited evidence</Button>}<Button className="min-h-11" variant="outline" disabled={busy} onClick={() => send("I don’t know")}>I’m not sure</Button><Button className="min-h-11" variant="ghost" disabled={busy} onClick={() => send("skip")}>Skip scenario</Button></div>
     {busy && <div role="status" aria-live="polite" className="mt-4 rounded-2xl border bg-white p-4 text-sm"><p className="font-semibold">Reviewing your answer…</p><div className="mt-3 flex gap-1"><span className="size-2 animate-pulse rounded-full bg-sky-600" /><span className="size-2 animate-pulse rounded-full bg-sky-400" /><span className="size-2 animate-pulse rounded-full bg-sky-200" /></div></div>}
   </div>;
 }
@@ -262,9 +296,10 @@ function Insight({ result, next }: { result: Result; next: () => void }) {
     <Button className="mt-6 h-12 w-full rounded-xl bg-sky-600 hover:bg-sky-700" onClick={next}>See your recommended start <ChevronRight /></Button>
   </div>;
 }
-function Recommendation({ result, confirmed, outOfCoverage, confirm, adjust, restart }: {
-  result: Result; confirmed: string | null; outOfCoverage: boolean; confirm: () => void; adjust: () => void; restart: () => void;
+function Recommendation({ result, confirmed, outOfCoverage, confirm, adjust, restart, feedback, send, busy }: {
+  result: Result; confirmed: string | null; outOfCoverage: boolean; confirm: () => void; adjust: () => void; restart: () => void; feedback: boolean; send: (text: string) => void; busy: boolean;
 }) {
+  if (feedback) return <div><Label>REVIEW YOUR RECOMMENDATION</Label><Card><h2 className="text-lg font-semibold">{FEEDBACK}</h2><div className="mt-4 flex flex-wrap gap-2"><Button className="min-h-11" variant="outline" disabled={busy} onClick={() => send("The level")}>Level</Button><Button className="min-h-11" variant="outline" disabled={busy} onClick={() => send("The connection to my goal")}>Connection to my goal</Button><Button className="min-h-11" variant="outline" disabled={busy} onClick={() => send("The suggested starting point")}>Suggested starting point</Button></div></Card></div>;
   if (outOfCoverage) return <div><Label>JOURNEY COMPLETE</Label><Card><p className="font-bold">No starting point is available for this goal yet.</p><p className="mt-2 text-sm text-muted-foreground">Restart to explore another supported goal.</p><Button variant="outline" className="mt-6 w-full" onClick={restart}><RotateCcw /> Restart Test</Button></Card></div>;
   return <div><Label>YOUR RECOMMENDED START</Label><div className="mt-4 rounded-2xl border-2 border-sky-600 bg-white p-5"><p className="text-xs font-bold text-muted-foreground">RECOMMENDATION</p><h2 className="mt-2 text-xl font-bold leading-6">{result.recommendation || "Your starting point"}</h2><p className="mt-6 inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold">Level: {result.recommendationLevel || "Not specified"}</p></div>
     <p className="mb-3 mt-6 text-xs font-bold">WHY THIS FITS YOU</p><div className="rounded-2xl border bg-white px-4"><Row title="Your practical evidence" text={result.strengths} /><Row title="What to develop" text={result.growth} /><Row title="Why this starting point" text={result.why} /></div>
@@ -281,5 +316,5 @@ function Choice({ selected, click, children, disabled }: { selected: boolean; cl
 function Label({ children }: { children: React.ReactNode }) { return <p className="text-xs font-bold text-sky-700">{children}</p>; }
 function Card({ children }: { children: React.ReactNode }) { return <div className="mt-4 rounded-2xl border bg-white p-5">{children}</div>; }
 function Composer({ value, disabled, placeholder, change, submit }: { value: string; disabled: boolean; placeholder: string; change: (value: string) => void; submit: () => void }) {
-  return <form className="shrink-0 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); submit(); }}><div className="flex items-center gap-2 rounded-xl border bg-white p-2 focus-within:ring-2 focus-within:ring-sky-200"><Input aria-label="Message XLabs AI Guide" placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} disabled={disabled} className="h-10 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button type="submit" size="icon" disabled={!value.trim() || disabled} aria-label="Send message" className="bg-sky-600 hover:bg-sky-700"><SendIcon /></Button></div></form>;
+  return <form className="shrink-0 border-t bg-white p-3 sm:px-8 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); submit(); }}><div className="flex items-center gap-2 rounded-xl border bg-white p-2 focus-within:ring-2 focus-within:ring-sky-200"><Input aria-label="Message XLabs AI Guide" placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} disabled={disabled} className="h-10 min-w-0 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button type="submit" size="icon" disabled={!value.trim() || disabled} aria-label="Send message" className="bg-sky-600 hover:bg-sky-700"><SendIcon /></Button></div></form>;
 }

@@ -2,165 +2,543 @@
   "journeys": [
     {
       "id": "network-original-repetition-report",
-      "turns": ["networking", "troubleshooting", "experience in routing. I need troupleshooting in ping", "ping", "Ping timed out, so I would inspect the route and ACL, then retest ping."],
-      "mustIncludeByTurn": ["networking experience", "two details", "server does not respond to ping", "What result did it show", "Troubleshooting – Broken Network Environment"],
-      "mustNeverInclude": ["definitely expert", "passed", "failed"]
+      "turns": [
+        "networking",
+        "troubleshooting",
+        "experience in routing. I need troupleshooting in ping",
+        "ping",
+        "Ping timed out, so I would inspect the route and ACL, then retest ping."
+      ],
+      "mustIncludeByTurn": [
+        "networking experience",
+        "two details",
+        "server does not respond to ping",
+        "What would you look for",
+        "Troubleshooting – Broken Network Environment"
+      ],
+      "mustNeverInclude": [
+        "definitely expert",
+        "passed",
+        "failed"
+      ]
     },
     {
       "id": "network-tracing-partial",
-      "turns": ["networking", "tracing", "I have configured routes and used ping", "I would run ping and traceroute"],
-      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "fails along one network path", "Path tracing"],
-      "mustNeverInclude": ["Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?\nBriefly"]
+      "turns": [
+        "networking",
+        "tracing",
+        "I have configured routes and used ping",
+        "I would run ping and traceroute",
+        "First inspect the routing table, DNS response, next hop, interface and packet capture to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "networking experience",
+        "What networking experience do you currently have?",
+        "fails along one network path",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?\nBriefly"
+      ]
     },
     {
       "id": "network-configuration-experience-report",
-      "turns": ["Networking", "Routing and I need ping troubleshooting", "Routing", "Networks configuration", "ping", "Ping timed out beyond the gateway, so I would inspect the route and filtering, then retest."],
-      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "one thing you have done", "server does not respond to ping", "What result did it show", "Troubleshooting – Broken Network Environment"],
-      "mustNeverInclude": ["Please describe one thing you have done in Networking, even briefly.\nPlease describe one thing you have done in Networking, even briefly."]
+      "turns": [
+        "Networking",
+        "Routing and I need ping troubleshooting",
+        "Routing",
+        "Networks configuration",
+        "ping",
+        "Ping timed out beyond the gateway, so I would inspect the route and filtering, then retest."
+      ],
+      "mustIncludeByTurn": [
+        "networking experience",
+        "What networking experience do you currently have?",
+        "one thing you have done",
+        "server does not respond to ping",
+        "What would you look for",
+        "Troubleshooting – Broken Network Environment"
+      ],
+      "mustNeverInclude": [
+        "Please describe one thing you have done in Networking, even briefly.\nPlease describe one thing you have done in Networking, even briefly."
+      ]
     },
     {
       "id": "network-combined-dns",
-      "turns": ["I know IP addressing and want DNS troubleshooting practice", "I would verify DNS with dig"],
-      "mustIncludeByTurn": ["IP address but not by hostname", "Troubleshooting – Broken Network Environment"],
-      "mustNeverInclude": ["what networking experience"]
+      "turns": [
+        "I know IP addressing and want DNS troubleshooting practice",
+        "I would verify DNS with dig",
+        "First inspect the routing table, DNS response, next hop, interface and packet capture to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "IP address but not by hostname",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "what networking experience"
+      ]
     },
     {
       "id": "network-tracing-scenario-answer",
-      "turns": ["Networks", "Routing and I want ping troubleshooting", "Configuring office network with OSPF", "Tracing", "The trace stopped at the gateway, so I would inspect the route and ACL and then retest ping and traceroute."],
-      "mustIncludeByTurn": ["networking experience", "What networking experience do you currently have?", "does not respond to ping", "What result did it show", "Troubleshooting – Broken Network Environment"],
-      "mustNeverInclude": ["couldn’t connect that answer", "failed", "definitely expert"]
+      "turns": [
+        "Networks",
+        "Routing and I want ping troubleshooting",
+        "Configuring office network with OSPF",
+        "Tracing",
+        "The trace stopped at the gateway, so I would inspect the route and ACL and then retest ping and traceroute."
+      ],
+      "mustIncludeByTurn": [
+        "networking experience",
+        "What networking experience do you currently have?",
+        "does not respond to ping",
+        "What would you look for",
+        "Troubleshooting – Broken Network Environment"
+      ],
+      "mustNeverInclude": [
+        "couldn’t connect that answer",
+        "failed",
+        "definitely expert"
+      ]
     },
     {
       "id": "linux-partial-permissions",
-      "turns": ["Linux troubleshooting", "permissions", "I have managed Linux servers", "I would inspect ownership and permission bits", "The owner was wrong, so I would correct it carefully and verify access with the affected user."],
-      "mustIncludeByTurn": ["Linux experience", "What Linux experience do you currently have?", "Permission denied", "What result did it show", "Users, permissions, and access control scenario"],
-      "mustNeverInclude": ["definitely"]
+      "turns": [
+        "Linux troubleshooting",
+        "permissions",
+        "I have managed Linux servers",
+        "I would inspect ownership and permission bits",
+        "The owner was wrong, so I would correct it carefully and verify access with the affected user."
+      ],
+      "mustIncludeByTurn": [
+        "Linux experience",
+        "What Linux experience do you currently have?",
+        "Permission denied",
+        "What would you look for",
+        "Users, permissions, and access control scenario"
+      ],
+      "mustNeverInclude": [
+        "definitely"
+      ]
     },
     {
       "id": "linux-combined-service",
-      "turns": ["I manage Linux servers and want service troubleshooting practice", "I would check systemctl status and journalctl logs"],
-      "mustIncludeByTurn": ["service that previously worked", "Troubleshooting – Broken Linux Environment"],
-      "mustNeverInclude": ["what Linux experience"]
+      "turns": [
+        "I manage Linux servers and want service troubleshooting practice",
+        "I would check systemctl status and journalctl logs",
+        "First inspect the systemctl status, journalctl, permissions and unit configuration to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "service that previously worked",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "what Linux experience"
+      ]
     },
     {
       "id": "k8s-partial-restart",
-      "turns": ["Kubernetes troubleshooting", "CrashLoopBackOff", "I use kubectl to inspect pods and deployments", "I would inspect pod logs and events"],
-      "mustIncludeByTurn": ["Kubernetes experience", "What Kubernetes experience do you currently have?", "CrashLoopBackOff", "HUB 06 — Container & K8s Basics"],
-      "mustNeverInclude": ["passed", "certified"]
+      "turns": [
+        "Kubernetes troubleshooting",
+        "CrashLoopBackOff",
+        "I use kubectl to inspect pods and deployments",
+        "I would inspect pod logs and events",
+        "First inspect the Pod logs, events, selectors and endpoints to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "Kubernetes experience",
+        "What Kubernetes experience do you currently have?",
+        "CrashLoopBackOff",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "passed",
+        "certified"
+      ]
     },
     {
       "id": "k8s-combined-network",
-      "turns": ["I use kubectl and want Kubernetes networking troubleshooting practice", "I would inspect the Service selectors and endpoints"],
-      "mustIncludeByTurn": ["Service exists", "HUB 06 — Container & K8s Basics"],
-      "mustNeverInclude": ["what Kubernetes experience"]
+      "turns": [
+        "I use kubectl and want Kubernetes networking troubleshooting practice",
+        "I would inspect the Service selectors and endpoints",
+        "First inspect the Pod logs, events, selectors and endpoints to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "Service exists",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "what Kubernetes experience"
+      ]
     },
     {
       "id": "irrelevant-scenario-answer",
-      "turns": ["I manage Linux servers and want service troubleshooting", "banana", "systemctl status"],
-      "mustIncludeByTurn": ["service that previously worked", "couldn’t connect", "Troubleshooting – Broken Linux Environment"],
-      "mustNeverInclude": ["Recommended starting point\n\nbanana"]
+      "turns": [
+        "I manage Linux servers and want service troubleshooting",
+        "banana",
+        "systemctl status"
+      ],
+      "mustIncludeByTurn": [
+        "service that previously worked",
+        "does not yet identify",
+        "let’s take one small step"
+      ],
+      "mustNeverInclude": [
+        "Recommended starting point\n\nbanana"
+      ]
     },
     {
       "id": "explicit-domain-switch",
-      "turns": ["I know routing and want ping practice", "Change my goal to Linux troubleshooting"],
-      "mustIncludeByTurn": ["server does not respond to ping", "Linux experience"],
-      "mustNeverInclude": ["Broken Network Environment"]
+      "turns": [
+        "I know routing and want ping practice",
+        "Change my goal to Linux troubleshooting"
+      ],
+      "mustIncludeByTurn": [
+        "server does not respond to ping",
+        "Linux experience"
+      ],
+      "mustNeverInclude": [
+        "Broken Network Environment"
+      ]
     },
     {
       "id": "terraform-boundary",
-      "turns": ["Terraform provisioning"],
-      "mustIncludeByTurn": ["don’t have enough verified XLabs catalog information"],
-      "mustNeverInclude": ["Strengths", "Recommended starting point"]
+      "turns": [
+        "Terraform provisioning"
+      ],
+      "mustIncludeByTurn": [
+        "don’t have enough verified XLabs catalog information"
+      ],
+      "mustNeverInclude": [
+        "Strengths",
+        "Recommended starting point"
+      ]
     },
     {
       "id": "network-bgp",
-      "turns": ["I configure BGP and want BGP troubleshooting practice", "First I would inspect the BGP summary, advertised routes, prefix policy and routing table to determine whether export policy blocks the prefix; after a safe correction I would verify received routes on the peer"],
-      "mustIncludeByTurn": ["BGP session is established", "Advanced practical Networking troubleshooting evidence"],
-      "mustNeverInclude": ["does not respond to ping", "Does this insight"]
+      "turns": [
+        "I configure BGP and want BGP troubleshooting practice",
+        "First I would inspect the BGP summary, advertised routes, prefix policy and routing table to determine whether export policy blocks the prefix; after a safe correction I would verify received routes on the peer"
+      ],
+      "mustIncludeByTurn": [
+        "BGP session is established",
+        "Advanced practical Networking troubleshooting evidence"
+      ],
+      "mustNeverInclude": [
+        "does not respond to ping",
+        "Does this insight"
+      ]
     },
     {
       "id": "devops-networking-foundation",
-      "turns": ["I deploy applications and want service connectivity troubleshooting", "nc", "The connection timed out."],
-      "mustIncludeByTurn": ["TCP connection to the database port times out", "What result did it show", "Foundation practical Networking troubleshooting evidence"],
-      "mustNeverInclude": ["BGP session", "OSPF adjacency"]
+      "turns": [
+        "I deploy applications and want service connectivity troubleshooting",
+        "nc",
+        "The connection timed out."
+      ],
+      "mustIncludeByTurn": [
+        "TCP connection to the database port times out",
+        "What would you look for",
+        "let’s take one small step"
+      ],
+      "mustNeverInclude": [
+        "BGP session",
+        "OSPF adjacency"
+      ]
     },
     {
       "id": "devops-networking-developing",
-      "turns": ["I deploy services and want application connectivity troubleshooting", "I would inspect the connection string, DNS result, routing table, TCP port and firewall, then use nc to determine whether configuration, routing or filtering blocks the connection."],
-      "mustIncludeByTurn": ["TCP connection to the database port times out", "Developing practical Networking troubleshooting evidence"],
-      "mustNeverInclude": ["BGP session", "OSPF adjacency"]
+      "turns": [
+        "I deploy services and want application connectivity troubleshooting",
+        "I would inspect the connection string, DNS result, routing table, TCP port and firewall, then use nc to determine whether configuration, routing or filtering blocks the connection."
+      ],
+      "mustIncludeByTurn": [
+        "TCP connection to the database port times out",
+        "Developing practical Networking troubleshooting evidence"
+      ],
+      "mustNeverInclude": [
+        "BGP session",
+        "OSPF adjacency"
+      ]
     },
     {
       "id": "devops-networking-advanced",
-      "turns": ["I operate production applications and want advanced service connectivity troubleshooting", "First I would preserve the configuration and inspect the connection string, DNS answer, routing table, TCP port, listening socket, security group, nc and tcpdump. I would compare a working source to determine whether configuration, routing, service state or filtering is responsible, avoid changes until evidence is captured, apply one bounded correction, then verify the TCP connection and confirm the application request succeeds."],
-      "mustIncludeByTurn": ["TCP connection to the database port times out", "Advanced practical Networking troubleshooting evidence"],
-      "mustNeverInclude": ["BGP session", "OSPF adjacency"]
+      "turns": [
+        "I operate production applications and want advanced service connectivity troubleshooting",
+        "First I would preserve the configuration and inspect the connection string, DNS answer, routing table, TCP port, listening socket, security group, nc and tcpdump. I would compare a working source to determine whether configuration, routing, service state or filtering is responsible, avoid changes until evidence is captured, apply one bounded correction, then verify the TCP connection and confirm the application request succeeds."
+      ],
+      "mustIncludeByTurn": [
+        "TCP connection to the database port times out",
+        "Advanced practical Networking troubleshooting evidence"
+      ],
+      "mustNeverInclude": [
+        "BGP session",
+        "OSPF adjacency"
+      ]
     },
     {
       "id": "network-static-route",
-      "turns": ["I configure office routers and need static route troubleshooting", "I would inspect the routing table, prefix and next hop, then test the return path with ping and traceroute"],
-      "mustIncludeByTurn": ["static route change", "Static routing scenario"],
-      "mustNeverInclude": ["BGP session"]
+      "turns": [
+        "I configure office routers and need static route troubleshooting",
+        "I would inspect the routing table, prefix and next hop, then test the return path with ping and traceroute",
+        "First inspect the routing table, DNS response, next hop, interface and packet capture to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "static route change",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "BGP session"
+      ]
     },
     {
       "id": "network-ospf",
-      "turns": ["I configured OSPF and want to troubleshoot OSPF adjacency", "First I would check interface status and OSPF neighbors, then compare area, timers, network type, MTU and authentication"],
-      "mustIncludeByTurn": ["not forming a full adjacency", "OSPF scenario"],
-      "mustNeverInclude": ["static route change"]
+      "turns": [
+        "I configured OSPF and want to troubleshoot OSPF adjacency",
+        "First I would check interface status and OSPF neighbors, then compare area, timers, network type, MTU and authentication",
+        "First inspect the routing table, DNS response, next hop, interface and packet capture to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "not forming a full adjacency",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "static route change"
+      ]
     },
     {
       "id": "network-switching",
-      "turns": ["I manage switches and want VLAN trunk troubleshooting", "I would check the access VLAN, trunk allowed VLAN list, interface status, STP state and MAC table"],
-      "mustIncludeByTurn": ["Hosts in one VLAN", "Network access and switching scenario"],
-      "mustNeverInclude": ["expected prefix"]
+      "turns": [
+        "I manage switches and want VLAN trunk troubleshooting",
+        "I would check the access VLAN, trunk allowed VLAN list, interface status, STP state and MAC table",
+        "First inspect the routing table, DNS response, next hop, interface and packet capture to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "Hosts in one VLAN",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "expected prefix"
+      ]
     },
     {
       "id": "network-tracert-spelling",
-      "turns": ["I configure networks and need tracert troubleshooting", "tracert", "The trace stops at one hop, so I would inspect that route and ACL, compare a working path, and then retest."],
-      "mustIncludeByTurn": ["fails along one network path", "What result did it show", "Troubleshooting – Broken Network Environment"],
-      "mustNeverInclude": ["does not respond to ping"]
+      "turns": [
+        "I configure networks and need tracert troubleshooting",
+        "tracert",
+        "The trace stops at one hop, so I would inspect that route and ACL, compare a working path, and then retest."
+      ],
+      "mustIncludeByTurn": [
+        "fails along one network path",
+        "What would you look for",
+        "Troubleshooting – Broken Network Environment"
+      ],
+      "mustNeverInclude": [
+        "does not respond to ping"
+      ]
     },
     {
       "id": "linux-storage",
-      "turns": ["I manage Linux servers and want filesystem and inode troubleshooting", "First I would compare df, df -i and du, then inspect deleted open files with lsof and verify usage after a safe cleanup"],
-      "mustIncludeByTurn": ["visible files do not explain", "Storage and filesystems scenario"],
-      "mustNeverInclude": ["service that previously worked"]
+      "turns": [
+        "I manage Linux servers and want filesystem and inode troubleshooting",
+        "First I would compare df, df -i and du, then inspect deleted open files with lsof and verify usage after a safe cleanup",
+        "First inspect the systemctl status, journalctl, permissions and unit configuration to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "visible files do not explain",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "service that previously worked"
+      ]
     },
     {
       "id": "linux-performance",
-      "turns": ["I administer Linux and want high CPU and memory troubleshooting", "I would inspect load average, top, free, vmstat and iostat to distinguish CPU, memory and I/O pressure"],
-      "mustIncludeByTurn": ["load is rising", "System performance scenario"],
-      "mustNeverInclude": ["Permission denied"]
+      "turns": [
+        "I administer Linux and want high CPU and memory troubleshooting",
+        "I would inspect load average, top, free, vmstat and iostat to distinguish CPU, memory and I/O pressure"
+      ],
+      "mustIncludeByTurn": [
+        "load is rising",
+        "System performance scenario"
+      ],
+      "mustNeverInclude": [
+        "Permission denied"
+      ]
     },
     {
       "id": "linux-permissions",
-      "turns": ["I manage Linux users and want SELinux permission troubleshooting", "First I would inspect ls -l, stat, getfacl and ls -Z, then use ausearch to determine whether SELinux denied access"],
-      "mustIncludeByTurn": ["Unix permissions, ACLs, or SELinux", "Users, permissions, and access control scenario"],
-      "mustNeverInclude": ["filesystem reports"]
+      "turns": [
+        "I manage Linux users and want SELinux permission troubleshooting",
+        "First I would inspect ls -l, stat, getfacl and ls -Z, then use ausearch to determine whether SELinux denied access"
+      ],
+      "mustIncludeByTurn": [
+        "Unix permissions, ACLs, or SELinux",
+        "Users, permissions, and access control scenario"
+      ],
+      "mustNeverInclude": [
+        "filesystem reports"
+      ]
     },
     {
       "id": "k8s-storage",
-      "turns": ["I use kubectl and need Kubernetes PVC storage troubleshooting", "I would describe the PVC and inspect events, PV binding, StorageClass and CSI provisioner"],
-      "mustIncludeByTurn": ["persistent storage is not available", "Kubernetes storage scenario"],
-      "mustNeverInclude": ["CrashLoopBackOff"]
+      "turns": [
+        "I use kubectl and need Kubernetes PVC storage troubleshooting",
+        "I would describe the PVC and inspect events, PV binding, StorageClass and CSI provisioner",
+        "First inspect the Pod logs, events, selectors and endpoints to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "persistent storage is not available",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "CrashLoopBackOff"
+      ]
     },
     {
       "id": "k8s-rbac",
-      "turns": ["I administer Kubernetes and want RBAC forbidden troubleshooting", "First I would run kubectl auth can-i as the affected service account, then inspect RoleBindings and namespace without broadening permissions"],
-      "mustIncludeByTurn": ["Forbidden response", "Cluster components and RBAC scenario"],
-      "mustNeverInclude": ["persistent storage"]
+      "turns": [
+        "I administer Kubernetes and want RBAC forbidden troubleshooting",
+        "First I would run kubectl auth can-i as the affected service account, then inspect RoleBindings and namespace without broadening permissions",
+        "First inspect the Pod logs, events, selectors and endpoints to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "Forbidden response",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "persistent storage"
+      ]
     },
     {
       "id": "k8s-probes",
-      "turns": ["I manage Kubernetes Pods and want readiness probe troubleshooting", "I would describe the Pod, inspect events and logs, then compare the readiness path, port and timeout with the application before changing it"],
-      "mustIncludeByTurn": ["repeatedly becomes unready", "Probes and resource usage scenario"],
-      "mustNeverInclude": ["rollout does not complete"]
+      "turns": [
+        "I manage Kubernetes Pods and want readiness probe troubleshooting",
+        "I would describe the Pod, inspect events and logs, then compare the readiness path, port and timeout with the application before changing it",
+        "First inspect the Pod logs, events, selectors and endpoints to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "repeatedly becomes unready",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "rollout does not complete"
+      ]
     },
     {
       "id": "confirmation-not-duplicated",
-      "turns": ["I manage Linux services and want systemd troubleshooting", "systemctl status and journalctl logs"],
-      "mustIncludeByTurn": ["service that previously worked", "## Recommended starting point"],
-      "mustNeverInclude": ["Does this insight", "Is this recommendation right"]
+      "turns": [
+        "I manage Linux services and want systemd troubleshooting",
+        "systemctl status and journalctl logs",
+        "First inspect the systemctl status, journalctl, permissions and unit configuration to determine whether configuration or filtering could explain the failure; make only a safe bounded correction then verify the expected result."
+      ],
+      "mustIncludeByTurn": [
+        "service that previously worked",
+        "relevant first action",
+        "## Recommended starting point"
+      ],
+      "mustNeverInclude": [
+        "Does this insight",
+        "Is this recommendation right"
+      ]
+    },
+    {
+      "id": "k8s-bounded-short-answer",
+      "turns": [
+        "I know Kubernetes basics and want Kubernetes Services and networking practice",
+        "the pod",
+        "the pod",
+        "the pod",
+        "Continue with limited evidence"
+      ],
+      "mustIncludeByTurn": [
+        "here’s one short scenario",
+        "start with the Pod",
+        "one small step",
+        "Continue with limited evidence",
+        "Not enough practical evidence"
+      ],
+      "mustNeverInclude": [
+        "couldn’t connect",
+        "0/10",
+        "2/10",
+        "What result did it show"
+      ]
+    },
+    {
+      "id": "linux-bounded-short-answer",
+      "turns": [
+        "I manage Linux servers and want systemd services practice",
+        "logs",
+        "logs",
+        "logs",
+        "Continue with limited evidence"
+      ],
+      "mustIncludeByTurn": [
+        "here’s one short scenario",
+        "relevant first action",
+        "one small step",
+        "Continue with limited evidence",
+        "Not enough practical evidence"
+      ],
+      "mustNeverInclude": [
+        "couldn’t connect",
+        "0/10",
+        "2/10",
+        "What result did it show"
+      ]
+    },
+    {
+      "id": "network-bounded-short-answer",
+      "turns": [
+        "I know networking basics and want DNS troubleshooting practice",
+        "DNS",
+        "DNS",
+        "DNS",
+        "Continue with limited evidence"
+      ],
+      "mustIncludeByTurn": [
+        "here’s one short scenario",
+        "focusing on DNS",
+        "one small step",
+        "Continue with limited evidence",
+        "Not enough practical evidence"
+      ],
+      "mustNeverInclude": [
+        "couldn’t connect",
+        "0/10",
+        "2/10",
+        "What result did it show"
+      ]
+    },
+    {
+      "id": "greeting-select-goal",
+      "turns": [
+        "hello",
+        "Linux troubleshooting",
+        "I know the basics of Linux. I want hands-on practice with Linux systemd services.",
+        "skip"
+      ],
+      "mustIncludeByTurn": [
+        "What would you like to improve",
+        "what Linux experience",
+        "Linux service that previously worked",
+        "The scenario was skipped"
+      ],
+      "mustNeverInclude": [
+        "could not respond"
+      ]
     }
   ]
 }

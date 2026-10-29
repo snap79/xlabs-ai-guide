@@ -115,7 +115,7 @@ test("tracing remains valid but receives one evidence-seeking follow-up before s
   );
   const reply = deterministicGuideReply(messages);
   assert.match(reply, /relevant first action/i);
-  assert.match(reply, /what result did it show/i);
+  assert.match(reply, /what would you look for/i);
   assert.doesNotMatch(reply, /Recommended starting point/);
   assert.doesNotMatch(reply, /couldn’t connect that answer/);
 });
@@ -128,8 +128,8 @@ test("ping is retained as a relevant first action in an application-connectivity
   );
   const reply = deterministicGuideReply(messages);
   assert.match(reply, /relevant first action/i);
-  assert.match(reply, /what result did it show/i);
-  assert.doesNotMatch(reply, /couldn’t connect that answer/i);
+  assert.match(reply, /what would you look for/i);
+  assert.doesNotMatch(reply, /does not yet identify/i);
 });
 
 test("the tracing follow-up is combined with the first answer and then assessed once", () => {
@@ -147,7 +147,7 @@ test("the tracing follow-up is combined with the first answer and then assessed 
   assert.match(state.scenarioAnswer, /stopped at the default gateway/);
   const reply = deterministicGuideReply(messages);
   assert.match(reply, /Recommended starting point/);
-  assert.doesNotMatch(reply, /what result did it show/i);
+  assert.doesNotMatch(reply, /what would you look for/i);
 });
 
 test("a corrected scenario answer replaces an earlier cross-domain answer", () => {
@@ -161,7 +161,7 @@ test("a corrected scenario answer replaces an earlier cross-domain answer", () =
   const state = buildGuideState(messages);
   assert.doesNotMatch(state.scenarioAnswer, /terraform/i);
   assert.match(state.scenarioAnswer, /systemctl status/i);
-  assert.match(deterministicGuideReply(messages), /Troubleshooting – Broken Linux Environment/);
+  assert.match(deterministicGuideReply(messages), /one small step/);
 });
 
 for (const [domain, goal, scenarioText, shortAnswer] of [
@@ -171,8 +171,8 @@ for (const [domain, goal, scenarioText, shortAnswer] of [
 ]) {
   test(`${domain} asks one targeted follow-up for a tool-only scenario answer`, () => {
     const reply = deterministicGuideReply(history(["user", goal], ["assistant", scenarioText], ["user", shortAnswer]));
-    assert.match(reply, /tool name alone is not enough/i);
-    assert.match(reply, /what result did it show/i);
+    assert.match(reply, /relevant first action/i);
+    assert.match(reply, /what would you look for/i);
     assert.doesNotMatch(reply, /Recommended starting point/);
   });
 }
@@ -209,7 +209,7 @@ test("rejects an irrelevant scenario answer instead of recommending", () => {
     ["user", "banana"],
   );
   const reply = deterministicGuideReply(messages);
-  assert.match(reply, /couldn’t connect that answer/i);
+  assert.match(reply, /does not yet identify/i);
   assert.doesNotMatch(reply, /Recommended starting point/);
 });
 
@@ -381,7 +381,7 @@ test("recommendation text contains one confirmation surface only", () => {
   const messages = history(
     ["user", "I configure BGP and need BGP troubleshooting practice"],
     ["assistant", "A BGP session is established, but an expected prefix is not being learned by the peer. What would you inspect first, and how would you distinguish advertisement, policy, and best-path causes?"],
-    ["user", "I would inspect advertised routes and the route policy"],
+    ["user", "First inspect advertised routes and route policy to determine whether export filtering blocks the prefix; make a safe bounded change then verify the peer receives it."],
   );
   const reply = deterministicGuideReply(messages);
   assert.match(reply, /## Recommended starting point/);

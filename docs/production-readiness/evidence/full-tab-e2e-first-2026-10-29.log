@@ -1,0 +1,167 @@
+
+> ai-sdk-gateway-demo@0.1.0 test:e2e C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> playwright test
+
+[WebServer] (node:70396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:59944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 64 tests using 1 worker
+
+(node:35948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop] › e2e\api.spec.ts:4:5 › deterministic response obeys SDK SSE contract without provider use (76ms)
+  ok  2 [desktop] › e2e\api.spec.ts:20:16 › missing history is rejected (17ms)
+  ok  3 [desktop] › e2e\api.spec.ts:20:16 › unsupported model is rejected (16ms)
+  ok  4 [desktop] › e2e\api.spec.ts:20:16 › system injection is rejected (13ms)
+  ok  5 [desktop] › e2e\api.spec.ts:20:16 › oversized text is rejected (14ms)
+  ok  6 [desktop] › e2e\api.spec.ts:23:5 › malformed JSON, media type and cross-origin are controlled (38ms)
+  ok  7 [desktop] › e2e\api.spec.ts:28:5 › AI branch streams through real SDK using local Gateway mock and bounded options (320ms)
+  ok  8 [desktop] › e2e\api.spec.ts:38:5 › provider errors are masked and SDK retry count is zero (47ms)
+  ok  9 [desktop] › e2e\api.spec.ts:47:5 › model catalog outage returns a sanitized 503 (24ms)
+  ok 10 [desktop] › e2e\api.spec.ts:52:5 › client abort propagates to the local provider (566ms)
+  ok 11 [desktop] › e2e\api.spec.ts:62:5 › per-process request budget returns 429 with retry information (548ms)
+  ok 12 [desktop] › e2e\api.spec.ts:68:5 › AI-specific budget blocks the eleventh provider request (2.8s)
+  ok 13 [desktop] › e2e\beta.spec.ts:21:5 › private Beta denies anonymous and forged identity before homepage/API content (129ms)
+  ok 14 [desktop] › e2e\beta.spec.ts:31:5 › private Beta login rejects cross-origin and wrong codes without contacting a store (26ms)
+  ok 15 [desktop] › e2e\beta.spec.ts:37:5 › private Beta feedback cannot be written anonymously or across origins (22ms)
+  ok 16 [desktop] › e2e\beta.spec.ts:43:5 › private Beta login has a password field, pilot limits and controlled failure feedback (494ms)
+  ok 17 [desktop] › e2e\beta.spec.ts:54:5 › private invitation fragment is cleared before a single login POST and never sent in the URL (428ms)
+  ok 18 [desktop] › e2e\beta.spec.ts:65:5 › malformed invitation fragment is removed without an authentication request (425ms)
+  ok 19 [desktop] › e2e\ui.spec.ts:25:7 › Kubernetes completes all five screens and confirms locally (1.4s)
+  ok 20 [desktop] › e2e\ui.spec.ts:25:7 › Linux troubleshooting completes all five screens and confirms locally (1.5s)
+  ok 21 [desktop] › e2e\ui.spec.ts:25:7 › Networking troubleshooting completes all five screens and confirms locally (1.5s)
+  ok 22 [desktop] › e2e\ui.spec.ts:60:5 › generic affirmation and cross-domain answer cannot complete the practical check (1.3s)
+  ok 23 [desktop] › e2e\ui.spec.ts:75:5 › unsupported goal exits safely (562ms)
+  ok 24 [desktop] › e2e\ui.spec.ts:80:5 › provider error offers retry and restart cancels an active stream (1.0s)
+  ok 25 [desktop] › e2e\ui.spec.ts:92:5 › clipboard failure is announced and restart clears it (610ms)
+  ok 26 [desktop] › e2e\ui.spec.ts:100:5 › Beta return link is keyboard accessible and never forwards assessment data (687ms)
+  ok 27 [desktop] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Kubernetes (673ms)
+  ok 28 [desktop] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Linux troubleshooting (689ms)
+  ok 29 [desktop] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Networking troubleshooting (791ms)
+  ok 30 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 1440x900 keeps controls reachable (1.5s)
+  ok 31 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 1280x600 keeps controls reachable (1.4s)
+  ok 32 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable (1.4s)
+  ok 33 [desktop] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable (1.2s)
+  ok 34 [desktop] › e2e\ui.spec.ts:173:5 › repeated pod answers remain separate turns after actual follow-ups (1.4s)
+  ok 35 [desktop] › e2e\ui.spec.ts:201:6 › Linux troubleshooting short answers remain in a supported, bounded conversation (922ms)
+  ok 36 [desktop] › e2e\ui.spec.ts:201:6 › Networking troubleshooting short answers remain in a supported, bounded conversation (916ms)
+  ok 37 [desktop] › e2e\ui.spec.ts:215:5 › adjusting a recommendation preserves split-turn evidence and never reopens the profile (943ms)
+  ok 38 [desktop] › e2e\ui.spec.ts:225:5 › ordinary greeting asks for goal without provider error (619ms)
+  ok 39 [desktop] › e2e\ui.spec.ts:230:5 › instruction refusal remains in scenario and valid answer can resume (850ms)
+  x  40 [desktop] › e2e\ui.spec.ts:236:5 › unavailable alternative keeps recommendation and remains confirmable (960ms)
+(node:79440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 41 [desktop] › e2e\ui.spec.ts:242:5 › restart at response render boundary never restores old messages (1.5s)
+(node:61380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 42 [mobile] › e2e\ui.spec.ts:25:7 › Kubernetes completes all five screens and confirms locally (1.4s)
+  ok 43 [mobile] › e2e\ui.spec.ts:25:7 › Linux troubleshooting completes all five screens and confirms locally (1.3s)
+  ok 44 [mobile] › e2e\ui.spec.ts:25:7 › Networking troubleshooting completes all five screens and confirms locally (1.4s)
+  ok 45 [mobile] › e2e\ui.spec.ts:60:5 › generic affirmation and cross-domain answer cannot complete the practical check (1.2s)
+  ok 46 [mobile] › e2e\ui.spec.ts:75:5 › unsupported goal exits safely (516ms)
+  ok 47 [mobile] › e2e\ui.spec.ts:80:5 › provider error offers retry and restart cancels an active stream (818ms)
+  ok 48 [mobile] › e2e\ui.spec.ts:92:5 › clipboard failure is announced and restart clears it (513ms)
+  ok 49 [mobile] › e2e\ui.spec.ts:100:5 › Beta return link is keyboard accessible and never forwards assessment data (715ms)
+  ok 50 [mobile] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Kubernetes (649ms)
+  ok 51 [mobile] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Linux troubleshooting (620ms)
+  ok 52 [mobile] › e2e\ui.spec.ts:115:8 › actual greeting stays at goal selection then respects Networking troubleshooting (642ms)
+  ok 53 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 1440x900 keeps controls reachable (10.5s)
+  ok 54 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 1280x600 keeps controls reachable (8.3s)
+  ok 55 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 390x664 keeps controls reachable (10.0s)
+  ok 56 [mobile] › e2e\ui.spec.ts:138:7 › responsive layout 320x568 keeps controls reachable (9.9s)
+  ok 57 [mobile] › e2e\ui.spec.ts:173:5 › repeated pod answers remain separate turns after actual follow-ups (10.0s)
+  ok 58 [mobile] › e2e\ui.spec.ts:201:6 › Linux troubleshooting short answers remain in a supported, bounded conversation (4.3s)
+  ok 59 [mobile] › e2e\ui.spec.ts:201:6 › Networking troubleshooting short answers remain in a supported, bounded conversation (10.0s)
+  ok 60 [mobile] › e2e\ui.spec.ts:215:5 › adjusting a recommendation preserves split-turn evidence and never reopens the profile (9.9s)
+  ok 61 [mobile] › e2e\ui.spec.ts:225:5 › ordinary greeting asks for goal without provider error (9.5s)
+  ok 62 [mobile] › e2e\ui.spec.ts:230:5 › instruction refusal remains in scenario and valid answer can resume (9.8s)
+  x  63 [mobile] › e2e\ui.spec.ts:236:5 › unavailable alternative keeps recommendation and remains confirmable (9.9s)
+(node:55044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 64 [mobile] › e2e\ui.spec.ts:242:5 › restart at response render boundary never restores old messages (1.2s)
+
+
+  1) [desktop] › e2e\ui.spec.ts:236:5 › unavailable alternative keeps recommendation and remains confirmable
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: getByRole('alert')
+    Expected substring: [32m"offer a different precise starting point"[39m
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <div role="alert" data-slot="alert" class="relative w-full rounded-lg border px-4 py-3 text-sm grid has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] grid-cols-[0_1fr] has-[>svg]:gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current bg-card text-card-foreground mb-4">…</div> aka getByRole('alert').filter({ hasText: 'There isn’t enough verified' })
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('alert')[22m
+
+
+      237 |  await page.goto('/');await page.getByRole('button',{name:'Linux troubleshooting',exact:true}).click();await page.getByRole('button',{name:'I know the basics',exact:true}).click();await page.getByRole('button',{name:'Services',exact:true}).click();await page.getByRole('button',{name:'Skip scenario',exact:true}).click();
+      238 |  await page.getByRole('button',{name:'See your recommended start',exact:true}).click();await page.getByRole('button',{name:'Adjust recommendation',exact:true}).click();await page.getByRole('button',{name:'Suggested starting point',exact:true}).click();
+    > 239 |  await expect(page.getByText('5 of 5')).toBeVisible();await expect(page.getByRole('alert')).toContainText('offer a different precise starting point');await expect(page.getByRole('heading',{name:'Troubleshooting – Broken Linux Environment',exact:true})).toBeVisible();
+          |                                                                                             ^
+      240 |  await expect(page.getByRole('button',{name:'I know the basics',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Confirm recommendation',exact:true}).click();await expect(page.getByText('Recommendation confirmed',{exact:true})).toBeVisible();
+      241 | });
+      242 | test('restart at response render boundary never restores old messages',async({page})=>{
+        at C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\e2e\ui.spec.ts:239:93
+
+    Error Context: test-results\ui-unavailable-alternative-a788a-ion-and-remains-confirmable-desktop\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-unavailable-alternative-a788a-ion-and-remains-confirmable-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\ui-unavailable-alternative-a788a-ion-and-remains-confirmable-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [mobile] › e2e\ui.spec.ts:236:5 › unavailable alternative keeps recommendation and remains confirmable
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: getByRole('alert')
+    Expected substring: [32m"offer a different precise starting point"[39m
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <div role="alert" data-slot="alert" class="relative w-full rounded-lg border px-4 py-3 text-sm grid has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] grid-cols-[0_1fr] has-[>svg]:gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current bg-card text-card-foreground mb-4">…</div> aka getByRole('alert').filter({ hasText: 'There isn’t enough verified' })
+        2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('alert')[22m
+
+
+      237 |  await page.goto('/');await page.getByRole('button',{name:'Linux troubleshooting',exact:true}).click();await page.getByRole('button',{name:'I know the basics',exact:true}).click();await page.getByRole('button',{name:'Services',exact:true}).click();await page.getByRole('button',{name:'Skip scenario',exact:true}).click();
+      238 |  await page.getByRole('button',{name:'See your recommended start',exact:true}).click();await page.getByRole('button',{name:'Adjust recommendation',exact:true}).click();await page.getByRole('button',{name:'Suggested starting point',exact:true}).click();
+    > 239 |  await expect(page.getByText('5 of 5')).toBeVisible();await expect(page.getByRole('alert')).toContainText('offer a different precise starting point');await expect(page.getByRole('heading',{name:'Troubleshooting – Broken Linux Environment',exact:true})).toBeVisible();
+          |                                                                                             ^
+      240 |  await expect(page.getByRole('button',{name:'I know the basics',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Confirm recommendation',exact:true}).click();await expect(page.getByText('Recommendation confirmed',{exact:true})).toBeVisible();
+      241 | });
+      242 | test('restart at response render boundary never restores old messages',async({page})=>{
+        at C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs\e2e\ui.spec.ts:239:93
+
+    Error Context: test-results\ui-unavailable-alternative-a788a-ion-and-remains-confirmable-mobile\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-unavailable-alternative-a788a-ion-and-remains-confirmable-mobile\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\ui-unavailable-alternative-a788a-ion-and-remains-confirmable-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop] › e2e\ui.spec.ts:236:5 › unavailable alternative keeps recommendation and remains confirmable
+    [mobile] › e2e\ui.spec.ts:236:5 › unavailable alternative keeps recommendation and remains confirmable
+  62 passed (2.6m)
+ ELIFECYCLE  Command failed with exit code 1.
+E2E_EXIT=1

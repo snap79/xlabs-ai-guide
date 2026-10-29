@@ -1,0 +1,24 @@
+
+> ai-sdk-gateway-demo@0.1.0 test:e2e C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
+> playwright test "--grep" "reading the header"
+
+[WebServer] (node:42812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:58048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:5044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [desktop] › e2e\ui.spec.ts:257:5 › reading the header while a reply completes does not force scroll away from restart (1.3s)
+(node:79592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [mobile] › e2e\ui.spec.ts:257:5 › reading the header while a reply completes does not force scroll away from restart (1.3s)
+
+  2 passed (7.0s)
+SCROLL_EXIT=0

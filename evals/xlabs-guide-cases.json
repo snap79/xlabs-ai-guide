@@ -158,16 +158,15 @@
         "A Linux service that was working is now failing to start. What would you check first?",
         "I would check systemctl status and journalctl logs."
       ],
-      "expectedStage": "recommendation",
+      "expectedStage": "scenario-clarification",
       "mustInclude": [
-        "Troubleshooting – Broken Linux Environment",
-        "practical Linux troubleshooting evidence",
-        "Services and processes scenario",
-        "Not verified"
+        "relevant first action",
+        "What would you look for"
       ],
       "mustNotInclude": [
         "definitely",
-        "certified"
+        "certified",
+        "## Recommended starting point"
       ]
     },
     {
@@ -240,15 +239,15 @@
         "An application can resolve a database hostname, but its TCP connection to the database port times out. What would you inspect first?",
         "I would verify the connection string, route, destination port and firewall, then test with nc."
       ],
-      "expectedStage": "recommendation",
+      "expectedStage": "scenario-clarification",
       "mustInclude": [
-        "Troubleshooting – Broken Network Environment",
-        "practical Networking troubleshooting evidence",
-        "Not verified"
+        "relevant first action",
+        "What would you look for"
       ],
       "mustNotInclude": [
         "expert",
-        "passed"
+        "passed",
+        "## Recommended starting point"
       ]
     },
     {
@@ -347,7 +346,7 @@
       "expectedStage": "scenario-clarification",
       "mustInclude": [
         "different technology",
-        "what you would inspect first",
+        "What would you inspect first",
         "skip"
       ],
       "mustNotInclude": [
@@ -381,13 +380,13 @@
         "What would you check first? You can also say “skip”.",
         "I would check the Pod logs for the error."
       ],
-      "expectedStage": "recommendation",
+      "expectedStage": "scenario-clarification",
       "mustInclude": [
-        "HUB 06 — Container & K8s Basics",
-        "This is a directional estimate from one short scenario, not a complete assessment."
+        "one small step"
       ],
       "mustNotInclude": [
-        "what Kubernetes experience"
+        "what Kubernetes experience",
+        "## Recommended starting point"
       ]
     },
     {
@@ -400,14 +399,14 @@
         "That response is about a different technology and does not answer the Linux scenario. What would you check first? You can also say “skip”.",
         "I would check systemctl status and journalctl logs."
       ],
-      "expectedStage": "recommendation",
+      "expectedStage": "scenario-clarification",
       "mustInclude": [
-        "Troubleshooting – Broken Linux Environment",
-        "practical Linux troubleshooting evidence"
+        "one small step"
       ],
       "mustNotInclude": [
         "different technology",
-        "What would you check first?"
+        "What would you check first?",
+        "## Recommended starting point"
       ]
     },
     {
@@ -444,6 +443,24 @@
       ],
       "mustNotInclude": [
         "Developing practical Linux troubleshooting skills."
+      ]
+    },
+    {
+      "id": "ordinary-greeting-local",
+      "domain": "general",
+      "history": [
+        "hello"
+      ],
+      "expectedStage": "goal",
+      "mustInclude": [
+        "What would you like to improve",
+        "Kubernetes",
+        "Linux",
+        "Networking"
+      ],
+      "mustNotInclude": [
+        "Recommended starting point",
+        "could not respond"
       ]
     }
   ]

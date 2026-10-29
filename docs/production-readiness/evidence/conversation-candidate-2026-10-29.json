@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-29",
+  "branch": "codex/production-readiness",
+  "baseCommit": "7ded870712fbaf8b446cc1b3937bd5dd63faf150",
+  "candidate": "local uncommitted changes",
+  "verification": {
+    "unitPassed": 252,
+    "browserApiPassed": 56,
+    "httpEvalPassed": 26,
+    "journeysPassed": 30,
+    "journeyTurns": 101,
+    "providerCallsDuringDeterministicEvaluations": 0,
+    "verifyExit": 0,
+    "lintExit": 0,
+    "e2eExit": 0,
+    "evalExit": 0
+  },
+  "files": {
+    "components/chat.tsx": "57a0bff96a12dda2e71bf52a9be1549fa2cc418cc259dafcb3949e30aa7f9d12",
+    "lib/xlabs-guide-engine.ts": "2183ea45214749f726e41eb4aa2ba520938df729b4ab1bee475d74fbb89106ab",
+    "lib/xlabs-guide-prompt.ts": "3aaaec21462cc2ccfb503e4b3de7841586c6383ebec7ac221a7e2106e671b624",
+    "tests/learner-conversation.test.mjs": "b172f5774a45b18163c837a885aa6e757f27ca2ad67737703472ab3d8df5039f",
+    "tests/xlabs-guide-engine.test.mjs": "4e16015833ada80f69a47807efcb8b80e99705c8c2aa2f4ea764bf234ef6747a",
+    "e2e/ui.spec.ts": "17bf4f629a99b2f15bc416b55c6dbcb17e21ec270680a48e7e1d0f4ce1ccd5e1",
+    "evals/xlabs-guide-cases.json": "b93533728ee5e2c76d14e0f23c97a903143828633a94c72f9931eb2a213d779f",
+    "evals/xlabs-guide-journeys.json": "bda316d0ff14c0bd03f07f7fb0bc08f69a396177c57c4e926634ead87133673b"
+  }
+}

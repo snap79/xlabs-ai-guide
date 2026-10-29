@@ -145,12 +145,12 @@ test("slow first-token waits show a clear progress state", () => {
 });
 
 test("scenario UI preserves the original prompt and separates later feedback", () => {
-  assert.match(chat, /scenarioIndex = messages\.findIndex/);
+  assert.match(chat, /scenarioIndex = messages\.findLastIndex/);
   assert.match(chat, /originalScenarioText/);
-  assert.match(chat, /scenarioAnswerText/);
-  assert.match(chat, /scenarioFeedbackText/);
+  assert.match(chat, /scenarioTurns/);
+  assert.match(chat, /turns.filter/);
   assert.match(chat, />FOLLOW-UP</);
-  assert.match(chat, /pb-32 pt-6/);
+  // Viewport reachability is covered by responsive browser tests, not CSS literals.
 });
 
 test("the second profile selection sends without a separate continue action", () => {

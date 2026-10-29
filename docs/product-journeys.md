@@ -33,3 +33,9 @@ These matches can be gamed by wording and do not assess command execution. A hig
 Malformed, oversized or unsupported API input receives a controlled 4xx. A per-process quota rejection returns 429 and Retry-After. Gateway errors use generic copy and offer Retry. The first-token/progress state stays visible during scenario review, and incomplete assessment streaming must not enable confirmation. Cancellation reaches the provider where supported. Clipboard failure must not appear as success.
 
 Existing matrices in evals/ remain the source of regression journeys. Tests must use actual preceding assistant replies, not invented ideal histories, when exercising a multi-turn journey.
+
+## Short-answer recovery journey — 2026-10-29 local candidate
+
+Within the practical-check step, a one-word related answer is a starting point, not a wrong answer or a complete assessment. The learner receives one focused question about the intended check; a repeated weak answer receives a simpler next question. After two clarifications, visible Continue with limited evidence and Skip scenario options prevent an endless loop. I’m not sure is also available and produces an explicit no-evidence explanation without treating it as demonstrated low skill. These clarification turns stay within step 3 of the existing five-step journey.
+
+Results distinguish missing evidence from evidence of ability. Topic/tool names alone produce no 0/10 or Foundation judgment. Valid reasoning across multiple messages is retained, including when reviewing the fit of a recommendation. Review choices are Level, Connection to my goal and Suggested starting point; they preserve the verified-catalog boundary and do not fabricate an alternate item. Physical mobile keyboard acceptance and hosted candidate acceptance remain separate from local browser emulation.

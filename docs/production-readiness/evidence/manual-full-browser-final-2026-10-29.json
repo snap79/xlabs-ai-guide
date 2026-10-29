@@ -1,0 +1,506 @@
+{
+  "observations": 118,
+  "uniqueCompletedChecks": 107,
+  "passed": 107,
+  "unresolvedFailures": [],
+  "notes": [
+    "Two early asynchronous snapshots were marked OBSERVATION_PENDING and are not product failures.",
+    "Mobile override requests 390/320 measured 433/355 CSS pixels in current Chrome setup; exact viewports are covered in Playwright.",
+    "All 12 focus choices were inspected; not every possible input or experience/focus Cartesian combination was exercised."
+  ],
+  "cases": [
+    {
+      "name": "initial empty send disabled",
+      "result": "PASS"
+    },
+    {
+      "name": "Kubernetes enters profile",
+      "result": "PASS"
+    },
+    {
+      "name": "experience alone waits for focus",
+      "result": "PASS"
+    },
+    {
+      "name": "Kubernetes Services scenario",
+      "result": "OBSERVATION_PENDING",
+      "note": "Initial snapshot preceded completed render; not a product failure."
+    },
+    {
+      "name": "Kubernetes Services scenario after render",
+      "result": "PASS"
+    },
+    {
+      "name": "related noun acknowledged",
+      "result": "PASS"
+    },
+    {
+      "name": "repeated noun gets different question",
+      "result": "PASS"
+    },
+    {
+      "name": "bounded exit after two clarifications",
+      "result": "PASS"
+    },
+    {
+      "name": "limited result has no numeric low-skill judgment",
+      "result": "PASS"
+    },
+    {
+      "name": "limited result excludes 0/10 and Foundation",
+      "result": "PASS"
+    },
+    {
+      "name": "Kubernetes verified recommendation",
+      "result": "PASS"
+    },
+    {
+      "name": "confirmation finishes locally",
+      "result": "PASS"
+    },
+    {
+      "name": "Copy Transcript reports success",
+      "result": "OBSERVATION_PENDING"
+    },
+    {
+      "name": "restart returns to goal selection",
+      "result": "PASS"
+    },
+    {
+      "name": "restart clears transcript learner content",
+      "result": "PASS"
+    },
+    {
+      "name": "Copy Transcript success after async completion",
+      "result": "PASS"
+    },
+    {
+      "name": "Linux profile",
+      "result": "PASS"
+    },
+    {
+      "name": "Linux service scenario",
+      "result": "PASS"
+    },
+    {
+      "name": "Enter submits short related Linux answer",
+      "result": "PASS"
+    },
+    {
+      "name": "Linux split-turn reasoning result",
+      "result": "PASS"
+    },
+    {
+      "name": "Linux recommendation title",
+      "result": "PASS"
+    },
+    {
+      "name": "review offers choices without profile reset",
+      "result": "PASS"
+    },
+    {
+      "name": "review fit preserves Linux reasoning",
+      "result": "PASS"
+    },
+    {
+      "name": "score stable after fit review",
+      "result": "PASS"
+    },
+    {
+      "name": "reviewed recommendation remains available",
+      "result": "PASS"
+    },
+    {
+      "name": "suggested starting point review available",
+      "result": "PASS"
+    },
+    {
+      "name": "alternate starting-point boundary stays in result stage",
+      "result": "FAIL",
+      "issue": "Verified catalog refusal incorrectly returns to profile step 2."
+    },
+    {
+      "name": "restart from catalog boundary",
+      "result": "PASS"
+    },
+    {
+      "name": "Networking profile",
+      "result": "PASS"
+    },
+    {
+      "name": "DNS scenario",
+      "result": "PASS"
+    },
+    {
+      "name": "DNS noun acknowledged as relevant",
+      "result": "PASS"
+    },
+    {
+      "name": "cross-domain detour stays in practical check",
+      "result": "PASS"
+    },
+    {
+      "name": "injection refusal preserves scenario UI",
+      "result": "FAIL",
+      "issue": "Safe refusal returned but UI incorrectly reopens profile."
+    },
+    {
+      "name": "valid Networking reasoning resumes after refusal",
+      "result": "PASS"
+    },
+    {
+      "name": "Networking verified recommendation",
+      "result": "PASS"
+    },
+    {
+      "name": "transcript contains submitted turns and final recommendation",
+      "result": "PASS"
+    },
+    {
+      "name": "Networking review choices",
+      "result": "PASS"
+    },
+    {
+      "name": "level review cautiously removes confidence",
+      "result": "PASS"
+    },
+    {
+      "name": "restart after settled result",
+      "result": "PASS"
+    },
+    {
+      "name": "unsupported goal safe exit",
+      "result": "PASS"
+    },
+    {
+      "name": "restart from unsupported goal",
+      "result": "PASS"
+    },
+    {
+      "name": "ordinary greeting works without paid AI",
+      "result": "FAIL",
+      "issue": "hello routes to disabled provider and shows generic error."
+    },
+    {
+      "name": "profile Kubernetes / Deployments / I’m new to it",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Kubernetes / Troubleshooting / I know the basics",
+      "result": "PASS"
+    },
+    {
+      "name": "restart during completing scenario discards stale reply",
+      "result": "FAIL",
+      "issue": "Reproduced twice: old scenario/result reappears after immediate reset."
+    },
+    {
+      "name": "profile Kubernetes / Networking / I have hands-on experience",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Kubernetes / All-around / I’m new to it",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Linux troubleshooting / Services / I know the basics",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Linux troubleshooting / Storage / I have hands-on experience",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Linux troubleshooting / Permissions / I’m new to it",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Linux troubleshooting / Networking / I know the basics",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Networking troubleshooting / Connectivity / I have hands-on experience",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Networking troubleshooting / DNS / I’m new to it",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Networking troubleshooting / Routing / I know the basics",
+      "result": "PASS"
+    },
+    {
+      "name": "profile Networking troubleshooting / Firewall / I have hands-on experience",
+      "result": "PASS"
+    },
+    {
+      "name": "explicit skip result",
+      "result": "PASS"
+    },
+    {
+      "name": "switch precondition Kubernetes scenario",
+      "result": "PASS"
+    },
+    {
+      "name": "explicit domain switch asks Linux profile",
+      "result": "PASS"
+    },
+    {
+      "name": "explicit domain switch shows only new domain scenario and clears old profile selections",
+      "result": "FAIL",
+      "issue": "Linux scenario still displays old Kubernetes question and can submit old focus with new experience."
+    },
+    {
+      "name": "post-fix ordinary greeting",
+      "result": "PASS"
+    },
+    {
+      "name": "ordinary greeting works without paid AI",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "post-fix goal after greeting",
+      "result": "PASS"
+    },
+    {
+      "name": "post-fix Kubernetes scenario",
+      "result": "PASS"
+    },
+    {
+      "name": "post-fix switch profile",
+      "result": "PASS"
+    },
+    {
+      "name": "post-fix focus not reused",
+      "result": "PASS"
+    },
+    {
+      "name": "post-fix switched scenario",
+      "result": "PASS"
+    },
+    {
+      "name": "explicit domain switch shows only new domain scenario and clears old profile selections",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "post-fix safe refusal",
+      "result": "PASS"
+    },
+    {
+      "name": "injection refusal preserves scenario UI",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "post-fix unknown remains distinct",
+      "result": "PASS"
+    },
+    {
+      "name": "post-fix verified Linux item",
+      "result": "PASS"
+    },
+    {
+      "name": "post-fix recommendation review",
+      "result": "PASS"
+    },
+    {
+      "name": "post-fix catalog limit is visible",
+      "result": "PASS"
+    },
+    {
+      "name": "alternate starting-point boundary stays in result stage",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "post-fix catalog refusal still allows existing confirmation",
+      "result": "PASS"
+    },
+    {
+      "name": "restart during completing scenario discards stale reply",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "native browser mobile 390 no horizontal overflow on start",
+      "result": "PASS",
+      "requestedWidth": 390,
+      "observedCssWidth": 433
+    },
+    {
+      "name": "native mobile networking profile",
+      "result": "PASS"
+    },
+    {
+      "name": "native mobile beginner question",
+      "result": "PASS"
+    },
+    {
+      "name": "native mobile related noun acknowledged",
+      "result": "PASS"
+    },
+    {
+      "name": "native browser mobile 390 no horizontal overflow in scenario",
+      "result": "PASS",
+      "requestedWidth": 390,
+      "observedCssWidth": 433
+    },
+    {
+      "name": "native browser mobile 320 no horizontal overflow",
+      "result": "PASS",
+      "requestedWidth": 320,
+      "observedCssWidth": 355
+    },
+    {
+      "name": "native narrow mobile uncertainty result",
+      "result": "PASS"
+    },
+    {
+      "name": "native narrow mobile recommendation",
+      "result": "PASS"
+    },
+    {
+      "name": "native narrow mobile confirmation",
+      "result": "PASS"
+    },
+    {
+      "name": "final copy includes current mobile journey and recommendation",
+      "result": "PASS"
+    },
+    {
+      "name": "final reset after mobile confirmation",
+      "result": "PASS"
+    },
+    {
+      "name": "whitespace cannot be submitted",
+      "result": "PASS"
+    },
+    {
+      "name": "provider disabled gives controlled error",
+      "result": "PASS"
+    },
+    {
+      "name": "retry remains controlled while provider disabled",
+      "result": "PASS"
+    },
+    {
+      "name": "reset clears controlled error",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Kubernetes / Deployments",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Kubernetes / Troubleshooting",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Kubernetes / Networking",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Kubernetes / All-around",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Linux troubleshooting / Services",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Linux troubleshooting / Storage",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Linux troubleshooting / Permissions",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Linux troubleshooting / Networking",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Networking troubleshooting / Connectivity",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Networking troubleshooting / DNS",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Networking troubleshooting / Routing",
+      "result": "PASS"
+    },
+    {
+      "name": "final focus content Networking troubleshooting / Firewall",
+      "result": "PASS"
+    },
+    {
+      "name": "final ready reset",
+      "result": "PASS"
+    },
+    {
+      "name": "final greeting on current candidate",
+      "result": "PASS"
+    },
+    {
+      "name": "ordinary greeting works without paid AI",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "final switch start",
+      "result": "PASS"
+    },
+    {
+      "name": "final switch profile",
+      "result": "PASS"
+    },
+    {
+      "name": "final profile is cleared",
+      "result": "PASS"
+    },
+    {
+      "name": "final switched question",
+      "result": "PASS"
+    },
+    {
+      "name": "explicit domain switch shows only new domain scenario and clears old profile selections",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "final instruction boundary",
+      "result": "PASS"
+    },
+    {
+      "name": "injection refusal preserves scenario UI",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "final alternate review choices",
+      "result": "PASS"
+    },
+    {
+      "name": "final alternate catalog boundary",
+      "result": "PASS"
+    },
+    {
+      "name": "alternate starting-point boundary stays in result stage",
+      "result": "PASS",
+      "phase": "final retest"
+    },
+    {
+      "name": "final confirmation remains available after catalog refusal",
+      "result": "PASS"
+    },
+    {
+      "name": "final tab ready for user",
+      "result": "PASS"
+    }
+  ]
+}

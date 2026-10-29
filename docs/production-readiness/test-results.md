@@ -100,3 +100,11 @@ The logs retain corrected initial TypeScript test-header error, sandbox build EP
 Final `pnpm verify`:227 passed,0 failed/skipped/cancelled; type-check/build pass,exit0. `pnpm lint`:exit0. `XLABS_TEST_CHROME=1 pnpm test:e2e`:32 passed in29.1s,exit0. Node24.22.1/pnpm10.6.2, parentAIoff and loopback fake Gateway.8 new report/privacy/attribution tests included in227;1 new protected feedback API test included in32. Evidence: evidence/async-report-verify-2026-10-27.log, async-report-lint-2026-10-27.log, async-report-e2e-2026-10-27.log. No lock/dependency change since prior audit0.
 
 Acceptance mapping and explicit limits: async-pilot-reporting.md. Reports separate fixed replies, provider admissions/observed outcomes, known token usage/unknown gaps, estimates/reservations/unreconciled billedUSD, numeric timing and optional self-ratings. No appointment needed once activated; no raw content recorded. Real authenticated feedback UI/storage, Redis/Vercel integration, provider billing reconciliation and actual participant evaluation NOT TESTED because store/candidate not bound/deployed. No live/paid calls, push/commit/deploy or service created. Prior PDF/Preview not updated by this local patch.
+
+## Local conversation repair — 2026-10-29
+
+Candidate: local uncommitted changes over 7ded870, codex/production-readiness. 252/252 unit tests, type-check/build/lint pass; 56/56 API/browser checks pass; 26/26 HTTP eval cases and 30/30 actual-response journeys pass with zero mock-provider calls. Commands, candidate hashes, browser review evidence and limitations are in [conversation repair acceptance](conversation-repair-2026-10-29.md). This supersedes earlier local test totals only for this candidate. It does not establish hosted acceptance or permission to publish.
+
+## Expanded direct-tab acceptance — 2026-10-29
+
+Later local candidate: 255/255 unit tests/types/build/lint pass; 68/68 API/browser checks pass plus 2/2 strengthened scroll rechecks; 27/27 HTTP eval cases and 31/31 journeys over 105 learner turns pass, zero deterministic-eval provider calls. Direct Chrome testing found and repaired five defect groups, all retested; all twelve focus choices checked. See [full browser acceptance](full-browser-acceptance-2026-10-29.md) for exact evidence and unresolved external gates. This supersedes earlier local candidate totals, not hosted acceptance.
