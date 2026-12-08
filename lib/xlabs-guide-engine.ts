@@ -30,6 +30,7 @@ export type AssessmentScore = {
 };
 
 const CAUTION = "This is a directional estimate from one short scenario, not a complete assessment.";
+export const PUBLIC_FALLBACK = "I can help you find a starting point for Kubernetes, Linux or Networking troubleshooting. Which one would you like to work on?";
 export const FEEDBACK = "What feels off—the level, the connection to your goal, or the suggested starting point?";
 
 const CONFIG = {

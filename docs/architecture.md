@@ -1,6 +1,6 @@
 # XLabs AI Guide architecture
 
-Audit date: 2026-10-25 (Asia/Riyadh). Baseline: snap79/vercel-ai-gateway-demo, main at 3d6627ee9554d051b9658259a4a34adc932f42eb. Working branch: codex/production-readiness.
+Audit date: 2026-10-25 (Asia/Riyadh). Baseline: snap79/xlabs-ai-guide, main at 3d6627ee9554d051b9658259a4a34adc932f42eb. Working branch: codex/production-readiness.
 
 ## Existing system
 

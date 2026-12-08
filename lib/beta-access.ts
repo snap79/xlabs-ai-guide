@@ -15,7 +15,7 @@ export function betaConfig(env: NodeJS.ProcessEnv = process.env): BetaConfig {
     const secret = env.XLABS_BETA_SESSION_SECRET ?? "";
     const participants: Participant[] = JSON.parse(env.XLABS_BETA_PARTICIPANTS ?? "null");
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(campaign) || secret.length < 43 || !Array.isArray(participants) ||
-      participants.length < 1 || participants.length > 6 || !participants.every(p => p && /^P[1-6]$/.test(p.id) && /^[a-f0-9]{64}$/.test(p.codeHash)) ||
+      participants.length < 1 || participants.length > 10 || !participants.every(p => p && /^P(?:[1-9]|10)$/.test(p.id) && /^[a-f0-9]{64}$/.test(p.codeHash)) ||
       new Set(participants.map(p => p.id)).size !== participants.length || new Set(participants.map(p => p.codeHash)).size !== participants.length ||
       !env.XLABS_BETA_REDIS_URL || !env.XLABS_BETA_REDIS_TOKEN) throw new Error();
     return { campaign, secret, participants, url: env.XLABS_BETA_REDIS_URL, token: env.XLABS_BETA_REDIS_TOKEN };

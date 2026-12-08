@@ -5,7 +5,7 @@ let encoder: Tiktoken | undefined;
 export const BETA_POLICY = Object.freeze({
   model: "openai/gpt-5-nano", days: 7, testsPerDay: 3, startsPerMinute: 2,
   inputPerTest: 20000, outputPerTest: 4000, outputPerCall: 1200,
-  budgetNano: 1000000000, testBudgetNano: 10000000,
+  budgetNano: 3000000000, testBudgetNano: 10000000,
   inputPriceNano: 50, outputPriceNano: 400, priceVersion: "nano-2026-10-27",
 });
 
@@ -62,7 +62,7 @@ export function checkLedger(value: unknown, campaign: string): BetaLedger {
     !state.revoked.every(id => typeof id === "string") ||
     !record(state.active) || !record(state.daily) || !record(state.minute) || !record(state.assessments) ||
     !Object.values(state.daily).every(integer) || !Object.values(state.minute).every(integer) ||
-    !Object.values(state.assessments).every(a => a && /^P[1-6]$/.test(a.participant) && integer(a.input) &&
+    !Object.values(state.assessments).every(a => a && /^P(?:[1-9]|10)$/.test(a.participant) && integer(a.input) &&
       a.input <= BETA_POLICY.inputPerTest && integer(a.output) && a.output <= BETA_POLICY.outputPerTest &&
       integer(a.reserved) && a.reserved <= BETA_POLICY.testBudgetNano && validTrace(a.trace)) ||
     !Object.values(state.active).every(a => a && typeof a.id === "string" && integer(a.until))) {
@@ -72,7 +72,7 @@ export function checkLedger(value: unknown, campaign: string): BetaLedger {
 }
 
 export function requirePilotOpen(state: BetaLedger, participant: string, now: number) {
-  if (!/^P[1-6]$/.test(participant) || state.revoked.includes(participant)) throw new BetaError(401, "Pilot access is unavailable.");
+  if (!/^P(?:[1-9]|10)$/.test(participant) || state.revoked.includes(participant)) throw new BetaError(401, "Pilot access is unavailable.");
   if (!state.enabled || now < state.starts || now >= state.ends) throw new BetaError(403, "This pilot is closed.");
 }
 

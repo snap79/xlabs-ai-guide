@@ -22,7 +22,7 @@ const assessment = (state, id='P1') => { const key=randomUUID(); beginAssessment
 
 test('pilot pricing uses integer nanodollars; proposed token envelope costs $0.0026, not one cent', () => {
   assert.equal(20000*BETA_POLICY.inputPriceNano+4000*BETA_POLICY.outputPriceNano,2600000);
-  assert.equal(BETA_POLICY.budgetNano,1e9); assert.equal(BETA_POLICY.testBudgetNano,1e7);
+  assert.equal(BETA_POLICY.budgetNano,3e9); assert.equal(BETA_POLICY.testBudgetNano,1e7);
   assert.ok(conservativeInputAllowance('ع')>4096);
   assert.ok(conservativeInputAllowance('<|endoftext|>')>4096);
   const input=conservativeInputAllowance({system:XLABS_GUIDE_SYSTEM_PROMPT,messages:[{role:'user',content:[{type:'text',text:'Hello'}]}]});

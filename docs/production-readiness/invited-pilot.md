@@ -1,6 +1,6 @@
 # XLabs Invited Pilot Plan
 
-Status: The product decision to run a limited, invitation-only pilot is recorded. This document is local preparation and a decision record; authentication, invitations, distributed quotas and spend enforcement are not implemented. The sole official repository remains `snap79/vercel-ai-gateway-demo` in the existing `xlabs` checkout. Do not create a duplicate repository.
+Status: The product decision to run a limited, invitation-only pilot is recorded. This document is local preparation and a decision record; authentication, invitations, distributed quotas and spend enforcement are not implemented. The sole official repository remains `snap79/xlabs-ai-guide` in the existing `xlabs` checkout. Do not create a duplicate repository.
 
 ## Acceptance checklist
 

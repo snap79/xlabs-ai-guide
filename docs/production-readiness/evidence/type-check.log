@@ -1,7 +1,0 @@
-
-> ai-sdk-gateway-demo@0.1.0 type-check C:\Users\faizo\Documents\Codex\2026-10-25\you-are-the-original-developer-of\work\xlabs
-> tsc --noEmit
-
-'tsc' is not recognized as an internal or external command,
-operable program or batch file.
- ELIFECYCLE  Command failed with exit code 1.

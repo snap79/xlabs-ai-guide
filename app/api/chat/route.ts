@@ -1,7 +1,7 @@
 import { convertToModelMessages, streamText } from "ai";
 import { DEFAULT_MODEL, SUPPORTED_MODELS } from "@/lib/constants";
 import { gateway } from "@/lib/gateway";
-import { deterministicGuideReply } from "@/lib/xlabs-guide-engine";
+import { deterministicGuideReply, PUBLIC_FALLBACK } from "@/lib/xlabs-guide-engine";
 import { XLABS_GUIDE_SYSTEM_PROMPT } from "@/lib/xlabs-guide-prompt";
 import { acceptsOrigin, readChatBody, RequestError, validateChatBody } from "@/lib/chat-request";
 import { aiBudget, clientKey, requestBudget } from "@/lib/request-budget";
@@ -66,11 +66,12 @@ export async function POST(req: Request) {
         recordDeterministic(state, context!.participant, traceContext!.assessmentId, Date.now(), Date.now() - started));
       log("deterministic"); return textStreamResponse(reply);
     }
+    // Public visitors never reach a paid model: unmatched turns get a friendly, local reply.
+    if (!context && !localMockOnly()) { log("public_fallback"); return textStreamResponse(PUBLIC_FALLBACK); }
     const paidBudget = aiBudget(clientKey(req));
     if (!paidBudget.allowed) { log("ai_rate_limited"); return limited(paidBudget.retryAfter); }
     // Offline verification must never reach a provider, even for unexpected inputs.
     if (process.env.XLABS_DISABLE_AI === "1") throw new RequestError(503, "AI assistance is temporarily unavailable.");
-    if (!context && !localMockOnly()) throw new BetaError(503, "Closed pilot configuration is required for AI assistance.");
     let outputLimit = 1200;
     if (context) {
       // Local text tokenization is not a provider billing guarantee. No paid rollout until reviewed.

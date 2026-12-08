@@ -21,10 +21,10 @@ try{
   }else if(action==='stop'){
     await updateBeta(store,config.campaign,state=>{state.enabled=false;});
     console.log('Pilot stopped. New requests are denied; already-admitted work may finish.');
-  }else if(action==='revoke' && /^P[1-6]$/.test(argument??'')){
+  }else if(action==='revoke' && /^P(?:[1-9]|10)$/.test(argument??'')){
     await updateBeta(store,config.campaign,state=>{if(!state.revoked.includes(argument))state.revoked.push(argument);});
     console.log('Participant revoked. New requests are denied.');
-  }else if(action==='report' && /^P[1-6]$/.test(argument??'')){
+  }else if(action==='report' && /^P(?:[1-9]|10)$/.test(argument??'')){
     const report=await updateBeta(store,config.campaign,state=>betaParticipantReport(state,argument));
     console.log(JSON.stringify(report,null,2));
   }else if(action==='summary'){

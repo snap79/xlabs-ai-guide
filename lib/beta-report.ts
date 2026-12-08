@@ -64,7 +64,7 @@ function quantile(values: number[], proportion: number) {
   return sorted[Math.max(0, Math.ceil(sorted.length * proportion) - 1)];
 }
 export function betaParticipantReport(state: BetaLedger, participant: string, now = Date.now()) {
-  if (!/^P[1-6]$/.test(participant)) throw new BetaError(400, "Invalid participant.");
+  if (!/^P(?:[1-9]|10)$/.test(participant)) throw new BetaError(400, "Invalid participant.");
   const entries = Object.entries(state.assessments).filter(([, a]) => a.participant === participant);
   const calls = entries.flatMap(([, a]) => Object.values(a.trace?.calls ?? {}));
   const valid = (values: unknown[]) => values.map(n => safeInteger(n)).filter((n): n is number => n !== null);
