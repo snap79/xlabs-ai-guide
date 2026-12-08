@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.56 does not support ubuntu 26.04 yet
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
