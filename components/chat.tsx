@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { buildGuideState, FEEDBACK } from "@/lib/xlabs-guide-engine";
 import { DEFAULT_MODEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { AlertCircle, Check, CheckCircle2, ChevronRight, Copy, RotateCcw, SendIcon } from "lucide-react";
+import { AlertCircle, Boxes, Check, CheckCircle2, ChevronRight, Copy, Network, RotateCcw, SendIcon, Terminal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BetaFeedback } from "@/components/beta-feedback";
 
@@ -26,6 +26,12 @@ function normalizeAssistantText(text: string) {
     .trim();
 }
 const DOMAINS = ["Kubernetes", "Linux troubleshooting", "Networking troubleshooting"];
+const DOMAIN_CARDS: Record<string, { icon: typeof Boxes; hint: string }> = {
+  Kubernetes: { icon: Boxes, hint: "Pods, deployments, services" },
+  "Linux troubleshooting": { icon: Terminal, hint: "Services, storage, permissions" },
+  "Networking troubleshooting": { icon: Network, hint: "DNS, routing, connectivity" },
+};
+const STEPS = ["Choose a goal", "About you", "Practical check", "AI insight", "Recommendation"] as const;
 const EXPERIENCES = [
   ["I’m new to it", "have no hands-on experience"],
   ["I know the basics", "know the basics"],
@@ -205,12 +211,12 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
   };
 
   return (
-    <main className="min-h-dvh bg-[#f5f7f9]">
-      <section className="mx-auto flex min-h-dvh w-full max-w-[840px] flex-col bg-[#f8fafb]">
+    <main className="min-h-dvh bg-slate-100">
+      <section className="mx-auto flex min-h-dvh w-full max-w-[840px] flex-col bg-[#f8fafb] md:border-x md:border-slate-200 md:shadow-sm">
         <Header screen={screen} copyState={copyState} restart={restart} copy={copyTranscript} />
         {pilot && <p className="px-5 pt-2 text-xs text-slate-600">Private Beta: the pilot report records pseudonymous usage numbers and optional ratings, not conversation text.</p>}
         {trackingFailed && <p role="alert" className="px-5 pt-2 text-xs text-amber-900">Some progress tracking could not be saved. Your assessment can continue.</p>}
-        <div className="mx-auto w-full min-w-0 px-5 py-6 sm:px-8">
+        <div className="mx-auto w-full min-w-0 flex-1 px-5 py-6 sm:px-8 sm:py-8">
           {screen === 1 && <Start busy={busy} choose={send} prompt={assistantText} />}
           {screen === 2 && domain && <Profile prompt={assistantText} domain={domain} busy={busy} submitted={profileSubmitted} experience={experience} focus={focus}
             focusOptions={FOCUS[domain]} setExperience={setExperience} setFocus={setFocus}
@@ -234,27 +240,41 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
 }
 
 function Header({ screen, copyState, restart, copy }: { screen: Screen; copyState: string; restart: () => void; copy: () => void }) {
-  return <header className="shrink-0 border-b bg-white px-5 py-3 sm:px-8">
-    <div className="mb-3 flex items-center justify-between gap-2">
-      <a href="https://xlabs.sh/" referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-sky-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Back to XLabs</a>
-      <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">Beta</span>
+  return <header className="sticky top-0 z-20 shrink-0 border-b border-slate-200 bg-white/95 px-5 pb-3 pt-2 backdrop-blur sm:px-8">
+    <div className="flex items-center justify-between gap-2">
+      <a href="https://xlabs.sh/" referrerPolicy="no-referrer" className="-ml-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-sky-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Back to XLabs</a>
+      <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-900">Beta</span>
     </div>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-    <div className="flex min-w-0 items-center gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-600 font-mono text-lg font-bold text-white">&gt;_</div>
-      <div className="min-w-0"><h1 className="truncate text-sm font-bold">XLabs AI Guide</h1><p className="truncate text-xs text-muted-foreground">Find your best starting point</p></div>
+    <div className="mt-1 flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-sky-700 font-mono text-lg font-bold text-white shadow-sm">&gt;_</div>
+        <div className="min-w-0"><h1 className="truncate text-base font-bold tracking-tight">XLabs AI Guide</h1><p className="truncate text-xs text-muted-foreground">Find your best starting point</p></div>
+      </div>
+      <div className="flex shrink-0 items-center gap-1"><span role="status" aria-live="polite" className="sr-only">{copyState === "copied" ? "Transcript copied" : copyState === "failed" ? "Could not copy transcript. Check clipboard access." : ""}</span><span className="mr-1 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold tabular-nums text-sky-700">{screen} of 5</span>
+        <Button variant="ghost" size="icon" onClick={restart} aria-label="Restart Test" title="Restart"><RotateCcw /></Button>
+        <Button variant="ghost" size="icon" onClick={copy} aria-label="Copy Transcript" title="Copy transcript">{copyState === "copied" ? <Check /> : <Copy />}</Button>
+      </div>
     </div>
-    <div className="flex items-center gap-1"><span role="status" aria-live="polite" className="sr-only">{copyState === "copied" ? "Transcript copied" : copyState === "failed" ? "Could not copy transcript. Check clipboard access." : ""}</span><span className="mr-1 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">{screen} of 5</span>
-      <Button variant="ghost" size="icon" onClick={restart} aria-label="Restart Test"><RotateCcw /></Button>
-      <Button variant="ghost" size="icon" onClick={copy} aria-label="Copy Transcript">{copyState === "copied" ? <Check /> : <Copy />}</Button>
+    <div className="mt-3" aria-hidden="true">
+      <div className="flex gap-1.5">{STEPS.map((_, index) => <span key={index} className={cn("h-1.5 flex-1 rounded-full transition-colors", index < screen ? "bg-sky-600" : "bg-slate-200")} />)}</div>
     </div>
+    <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <p className="text-xs font-medium text-slate-700">Step {screen}: {STEPS[screen - 1]}</p>
+      <p className="text-xs text-slate-500">Beta: results provide directional guidance, not certification.</p>
     </div>
-    <p className="mt-3 text-xs leading-5 text-slate-600">Beta: results provide directional guidance, not certification.</p>
   </header>;
 }
 function Start({ busy, choose, prompt }: { busy: boolean; choose: (value: string) => void; prompt: string }) {
-  return <div><Label>START CHAT</Label><Card><p className="font-bold">Hi — I’m your XLabs AI Guide.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || INTRO}</p><p className="mt-3 font-bold">What would you like to improve?</p></Card>
-    <p className="mb-3 mt-6 text-xs font-bold text-muted-foreground">POPULAR GOALS</p><div className="grid gap-3 md:grid-cols-3">{DOMAINS.map((domain) =>
-      <button key={domain} disabled={busy} onClick={() => choose(domain)} className="flex w-full items-center justify-between rounded-2xl border bg-white px-5 py-5 text-left text-sm font-semibold hover:border-sky-400 hover:bg-sky-50 disabled:opacity-50"><span>{domain}</span><ChevronRight className="size-5 shrink-0 text-muted-foreground" /></button>)}</div>
+  return <div><Label>START CHAT</Label>
+    <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Find where to start learning.</h2>
+    <Card><p className="font-bold">Hi — I’m your XLabs AI Guide.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{prompt || INTRO}</p><p className="mt-3 font-bold">What would you like to improve?</p></Card>
+    <p className="mb-3 mt-7 text-xs font-bold tracking-wide text-muted-foreground">POPULAR GOALS</p><div className="grid gap-3 md:grid-cols-3">{DOMAINS.map((domain) => {
+      const { icon: Icon, hint } = DOMAIN_CARDS[domain];
+      return <button key={domain} aria-label={domain} disabled={busy} onClick={() => choose(domain)} className="group flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:translate-y-0 disabled:opacity-50 md:flex-col md:items-start md:gap-3 md:p-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700 transition group-hover:bg-sky-100"><Icon className="size-5" /></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{domain}</span><span className="mt-1 block text-xs text-muted-foreground">{hint}</span></span>
+        <ChevronRight className="size-5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-sky-600 md:hidden" />
+      </button>;
+    })}</div>
     <p className="mt-6 text-xs text-muted-foreground">Choose a goal or describe your own below.</p>
   </div>;
 }
@@ -272,14 +292,14 @@ function Profile({ prompt, domain, busy, submitted, experience, focus, focusOpti
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">EXPERIENCE</p><div className="grid gap-3 md:grid-cols-3">{EXPERIENCES.map(([label, value]) =>
       <Choice key={value} disabled={busy || submitted} selected={experience === value} click={() => { setExperience(value); submitOnce(value, focus); }}>{label}</Choice>)}</div>
     <p className="mb-3 mt-7 text-xs font-bold text-muted-foreground">FOCUS AREA</p><div className="flex flex-wrap gap-2">{focusOptions.map((option) =>
-      <button type="button" key={option} disabled={busy || submitted} onClick={() => { setFocus(option); submitOnce(experience, option); }} className={cn("min-h-11 rounded-full border bg-white px-4 py-2 text-sm font-semibold", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
-    <div role="status" aria-live="polite" className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white">{submitted || busy ? "Preparing your scenario…" : "Choose both options to continue"}{!submitted && !busy && <ChevronRight className="size-4" />}</div>
+      <button type="button" key={option} disabled={busy || submitted} onClick={() => { setFocus(option); submitOnce(experience, option); }} className={cn("min-h-11 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold transition hover:border-sky-400 disabled:opacity-60", focus === option && "border-sky-600 bg-sky-50 text-sky-700")}>{option}</button>)}</div>
+    <div role="status" aria-live="polite" className={cn("mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors", submitted || busy ? "bg-sky-600 text-white" : "border border-dashed border-slate-300 bg-white text-slate-600")}>{submitted || busy ? "Preparing your scenario…" : "Choose both options to continue"}{(submitted || busy) && <span className="size-2 animate-pulse rounded-full bg-white/80" />}</div>
   </div>;
 }
 function Scenario({ prompt, turns, busy, send, limited }: { prompt: string; turns: Array<{ id: string; role: string; text: string }>; busy: boolean; send: (text: string) => void; limited: boolean }) {
   const scenario = prompt.replace(/^To make this recommendation less dependent on self-report, here’s one short scenario\. You can skip it if you prefer:\s*/i, "").trim();
-  return <div><Label>PRACTICAL CHECK</Label><h2 className="mt-3 text-xl font-semibold tracking-tight">Let’s try one practical scenario.</h2><p className="mt-2 text-sm text-muted-foreground">You can skip it if you prefer.</p>
-    <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><p className="text-xs font-bold text-sky-700">SCENARIO</p><p className="mt-3 whitespace-pre-wrap break-words text-base font-medium leading-7">{scenario}</p></div>
+  return <div><Label>PRACTICAL CHECK</Label><h2 className="mt-3 text-2xl font-semibold tracking-tight">Let’s try one practical scenario.</h2><p className="mt-2 text-sm text-muted-foreground">You can skip it if you prefer.</p>
+    <div className="mt-5 rounded-2xl border border-slate-200 border-l-4 border-l-sky-600 bg-white p-5 shadow-sm sm:p-6"><p className="text-xs font-bold text-sky-700">SCENARIO</p><p className="mt-3 whitespace-pre-wrap break-words text-base font-medium leading-7">{scenario}</p></div>
     <p className="mt-5 text-xs leading-5 text-muted-foreground">Answer in your own words. There can be more than one approach.</p>
     <div role="log" aria-label="Scenario conversation" aria-live="polite" aria-relevant="additions text" className={cn("space-y-4", turns.length > 0 && "mt-5")}>
       {turns.filter(turn => turn.text).map(turn => turn.role === "user"
@@ -292,7 +312,7 @@ function Scenario({ prompt, turns, busy, send, limited }: { prompt: string; turn
 }
 function Insight({ result, next }: { result: Result; next: () => void }) {
   return <div><Label>AI INSIGHT</Label><Card><p className="font-bold">Here’s what your response suggests.</p><p className="mt-2 text-xs text-muted-foreground">A directional estimate, not a full assessment.</p></Card>
-    <div className="mt-5 rounded-2xl border bg-white px-5 py-2"><Row title="WHAT YOU SHOWED" text={result.strengths} /><Row title="WHAT TO PRACTICE NEXT" text={result.growth} /><Row title="OVERALL PRACTICAL LEVEL" text={result.level} strong /></div>
+    <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white px-5 pt-2 shadow-sm"><Row title="WHAT YOU SHOWED" text={result.strengths} /><Row title="WHAT TO PRACTICE NEXT" text={result.growth} /><Row title="OVERALL PRACTICAL LEVEL" text={result.level} strong highlight /></div>
     <Button className="mt-6 h-12 w-full rounded-xl bg-sky-600 hover:bg-sky-700" onClick={next}>See your recommended start <ChevronRight /></Button>
   </div>;
 }
@@ -301,20 +321,20 @@ function Recommendation({ result, confirmed, outOfCoverage, confirm, adjust, res
 }) {
   if (feedback) return <div><Label>REVIEW YOUR RECOMMENDATION</Label><Card><h2 className="text-lg font-semibold">{FEEDBACK}</h2><div className="mt-4 flex flex-wrap gap-2"><Button className="min-h-11" variant="outline" disabled={busy} onClick={() => send("The level")}>Level</Button><Button className="min-h-11" variant="outline" disabled={busy} onClick={() => send("The connection to my goal")}>Connection to my goal</Button><Button className="min-h-11" variant="outline" disabled={busy} onClick={() => send("The suggested starting point")}>Suggested starting point</Button></div></Card></div>;
   if (outOfCoverage) return <div><Label>JOURNEY COMPLETE</Label><Card><p className="font-bold">No starting point is available for this goal yet.</p><p className="mt-2 text-sm text-muted-foreground">Restart to explore another supported goal.</p><Button variant="outline" className="mt-6 w-full" onClick={restart}><RotateCcw /> Restart Test</Button></Card></div>;
-  return <div><Label>YOUR RECOMMENDED START</Label><div className="mt-4 rounded-2xl border-2 border-sky-600 bg-white p-5"><p className="text-xs font-bold text-muted-foreground">RECOMMENDATION</p><h2 className="mt-2 text-xl font-bold leading-6">{result.recommendation || "Your starting point"}</h2><p className="mt-6 inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold">Level: {result.recommendationLevel || "Not specified"}</p></div>
-    <p className="mb-3 mt-6 text-xs font-bold">WHY THIS FITS YOU</p><div className="rounded-2xl border bg-white px-4"><Row title="Your practical evidence" text={result.strengths} /><Row title="What to develop" text={result.growth} /><Row title="Why this starting point" text={result.why} /></div>
+  return <div><Label>YOUR RECOMMENDED START</Label><div className="mt-4 rounded-2xl border-2 border-sky-600 bg-gradient-to-br from-white to-sky-50 p-5 shadow-sm sm:p-6"><p className="text-xs font-bold text-muted-foreground">RECOMMENDATION</p><h2 className="mt-2 text-xl font-bold leading-7 sm:text-2xl">{result.recommendation || "Your starting point"}</h2><p className="mt-6 inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold">Level: {result.recommendationLevel || "Not specified"}</p></div>
+    <p className="mb-3 mt-6 text-xs font-bold">WHY THIS FITS YOU</p><div className="rounded-2xl border border-slate-200 bg-white px-5 shadow-sm"><Row title="Your practical evidence" text={result.strengths} /><Row title="What to develop" text={result.growth} /><Row title="Why this starting point" text={result.why} /></div>
     {confirmed ? <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950"><div className="flex gap-3"><CheckCircle2 className="size-5 text-emerald-700" /><div><p className="text-sm font-bold">Recommendation confirmed</p><p className="mt-1 text-sm">Your assessment journey is complete.</p></div></div></div>
       : <><Button className="mt-5 h-12 w-full rounded-xl bg-sky-600 hover:bg-sky-700" onClick={confirm}>Confirm recommendation</Button><Button variant="outline" className="mt-3 h-12 w-full rounded-xl bg-white" onClick={adjust}>Adjust recommendation</Button></>}
   </div>;
 }
-function Row({ title, text, strong = false }: { title: string; text: string; strong?: boolean }) {
-  return <div className="border-b py-5 last:border-0"><p className="text-xs font-bold text-sky-700">{title}</p><p className={cn("mt-2 whitespace-pre-wrap text-sm leading-5", strong && "font-bold")}>{text || "—"}</p></div>;
+function Row({ title, text, strong = false, highlight = false }: { title: string; text: string; strong?: boolean; highlight?: boolean }) {
+  return <div className={cn("border-b py-5 last:border-0", highlight && "-mx-5 rounded-b-2xl border-0 bg-sky-50 px-5")}><p className="text-xs font-bold tracking-wide text-sky-700">{title}</p><p className={cn("mt-2 whitespace-pre-wrap text-sm leading-6", strong && "font-bold", highlight && "text-base text-slate-900")}>{text || "—"}</p></div>;
 }
 function Choice({ selected, click, children, disabled }: { selected: boolean; click: () => void; children: React.ReactNode; disabled?: boolean }) {
-  return <button type="button" disabled={disabled} onClick={click} className={cn("flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-4 text-left text-sm", selected && "border-sky-600 bg-sky-50 font-semibold text-sky-700")}><span className={cn("grid size-5 place-items-center rounded-full border-2", selected && "border-sky-600 bg-sky-600 text-white")}>{selected && <Check className="size-3" />}</span>{children}</button>;
+  return <button type="button" disabled={disabled} onClick={click} className={cn("flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 text-left text-sm transition hover:border-sky-400 disabled:opacity-60", selected && "border-sky-600 bg-sky-50 font-semibold text-sky-700")}><span className={cn("grid size-5 place-items-center rounded-full border-2", selected && "border-sky-600 bg-sky-600 text-white")}>{selected && <Check className="size-3" />}</span>{children}</button>;
 }
 function Label({ children }: { children: React.ReactNode }) { return <p className="text-xs font-bold text-sky-700">{children}</p>; }
-function Card({ children }: { children: React.ReactNode }) { return <div className="mt-4 rounded-2xl border bg-white p-5">{children}</div>; }
+function Card({ children }: { children: React.ReactNode }) { return <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">{children}</div>; }
 function Composer({ value, disabled, placeholder, change, submit }: { value: string; disabled: boolean; placeholder: string; change: (value: string) => void; submit: () => void }) {
-  return <form className="shrink-0 border-t bg-white p-3 sm:px-8 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); submit(); }}><div className="flex items-center gap-2 rounded-xl border bg-white p-2 focus-within:ring-2 focus-within:ring-sky-200"><Input aria-label="Message XLabs AI Guide" placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} disabled={disabled} className="h-10 min-w-0 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button type="submit" size="icon" disabled={!value.trim() || disabled} aria-label="Send message" className="bg-sky-600 hover:bg-sky-700"><SendIcon /></Button></div></form>;
+  return <form className="shrink-0 border-t bg-white p-3 sm:px-8 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); submit(); }}><div className="mx-auto flex max-w-[776px] items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100"><Input aria-label="Message XLabs AI Guide" placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} disabled={disabled} className="h-10 min-w-0 flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button type="submit" size="icon" disabled={!value.trim() || disabled} aria-label="Send message" className="bg-sky-600 hover:bg-sky-700"><SendIcon /></Button></div></form>;
 }

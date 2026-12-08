@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 async function expectBetaNavigation(page: Page) {
   await expect(page.getByText("Beta", { exact: true })).toBeVisible();
-  await expect(page.getByText("Beta: results provide directional guidance, not certification.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Beta: results provide directional guidance, not certification.", { exact: true }).first()).toBeVisible();
   const back = page.getByRole("link", { name: "Back to XLabs", exact: true });
   await expect(back).toBeVisible();
   await expect(back).toHaveAttribute("href", "https://xlabs.sh/");
