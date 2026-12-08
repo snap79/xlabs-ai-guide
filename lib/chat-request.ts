@@ -21,7 +21,8 @@ export function validateChatBody(value: unknown, defaultModel: string, supported
     const parts: { type: "text"; text: string }[] = [];
     for (const part of message.parts) {
       if (!object(part)) throw new RequestError(400, "Invalid message part.");
-      if (part.type === "step-start" && message.role === "assistant") continue;
+      // Assistant history may carry stream metadata parts (step boundaries, reasoning); only text is kept.
+      if (message.role === "assistant" && (part.type === "step-start" || part.type === "reasoning")) continue;
       if (part.type !== "text" || typeof part.text !== "string" || part.text.length > REQUEST_LIMITS.text) throw new RequestError(400, "Only bounded text messages are supported.");
       total += part.text.length;
       parts.push({ type: "text", text: part.text });

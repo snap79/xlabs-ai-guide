@@ -106,6 +106,7 @@ export async function POST(req: Request) {
       onError: async () => { log("ai_error", { modelId }); await releasePilot?.("error"); },
     });
     return result.toUIMessageStreamResponse({
+      sendReasoning: false,
       headers: { "Cache-Control": "no-cache, no-store", "X-Request-Id": requestId },
       onError: () => "The guide could not respond. Please try again.",
     });

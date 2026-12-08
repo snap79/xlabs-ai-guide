@@ -55,3 +55,9 @@ test("origin checks preserve browser Host despite Next localhost normalization",
   assert.equal(acceptsOrigin(new Request("https://product.example/api/chat",{headers:{Host:"product.example",Origin:"https://evil.example"}})),false);
   assert.equal(acceptsOrigin(new Request("https://product.example/api/chat",{headers:{Origin:"null"}})),false);
 });
+test('assistant reasoning and step parts in history are dropped, not rejected',()=>{
+  const body={messages:[{id:'u1',role:'user',parts:[{type:'text',text:'help me start'}]},{id:'a1',role:'assistant',parts:[{type:'step-start'},{type:'reasoning',text:''},{type:'text',text:'Which area: Kubernetes, Linux or Networking?'}]},{id:'u2',role:'user',parts:[{type:'text',text:'Kubernetes'}]}]};
+  const {messages}=validateChatBody(body,'openai/gpt-5-nano',['openai/gpt-5-nano']);
+  assert.deepEqual(messages[1].parts,[{type:'text',text:'Which area: Kubernetes, Linux or Networking?'}]);
+  assert.throws(()=>validateChatBody({messages:[{id:'u1',role:'user',parts:[{type:'reasoning',text:'x'}]}]},'openai/gpt-5-nano',['openai/gpt-5-nano']),{status:400});
+});
