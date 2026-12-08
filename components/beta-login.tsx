@@ -31,7 +31,7 @@ export function BetaLogin() {
     <h1 className="text-xl font-bold">XLabs AI Guide — private Beta</h1>
     <p>Use your individual pilot access code. Do not share it.</p>
     <p className="text-sm">Join whenever suits you during the pilot. The pilot report records usage numbers and optional ratings under your participant ID, not conversation text. No appointment is required.</p>
-    <p className="text-sm">Seven-day pilot · 3 assessments per day (UTC) · up to $0.01 AI allowance per assessment · $1 shared pilot allowance. Results are directional guidance, not certification.</p>
+    <p className="text-sm">Seven-day pilot · 3 assessments per day (UTC) · up to $0.01 AI allowance per assessment · $3 shared pilot allowance. Results are directional guidance, not certification.</p>
     <form className="space-y-4" onSubmit={async event => {
       event.preventDefault(); if (busy) return;
       await signIn(code);
