@@ -97,7 +97,9 @@ export async function POST(req: Request) {
       maxOutputTokens: outputLimit,
       maxRetries: 0,
       abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(45000)]),
-      providerOptions: pilot ? { gateway: { models: [BETA_POLICY.model], only: ["openai"] } } : { gateway: { models: ["google/gemini-3-flash", "anthropic/claude-haiku-4.5"] } },
+      // gpt-5-nano spends hidden reasoning tokens from the same output cap; keep reasoning minimal so the
+      // capped allowance produces visible text instead of finishing empty.
+      providerOptions: pilot ? { gateway: { models: [BETA_POLICY.model], only: ["openai"] }, openai: { reasoningEffort: "minimal" } } : { gateway: { models: ["google/gemini-3-flash", "anthropic/claude-haiku-4.5"] } },
       onChunk: ({ chunk }) => { if (admittedAt && firstTextMs === null && chunk.type === "text-delta") firstTextMs = Date.now() - admittedAt; },
       onFinish: async ({ usage, finishReason, response }) => { log("ai_finished", { modelId, finishReason, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens }); await releasePilot?.("finished", { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, providerResponseId: response.id, reportedModel: response.modelId }); },
       onAbort: async () => { log("ai_aborted", { modelId }); await releasePilot?.("aborted"); },
