@@ -275,7 +275,7 @@ function isRelatedAnswer(text: string, domain: Domain, competencyId?: string | n
 function enoughScenarioEvidence(text: string, domain: Domain, competencyId?: string | null) {
   const score = scoreScenarioAnswer(text, domain, competencyId);
   // A tool/topic alone cannot establish reasoning, however many times repeated.
-  return score.evidenceCount > 0 && score.total >= 4 && /\b(?:because|if|whether|distinguish|indicat\w*|suggest\w*|could be|to determine|to identify|rule out|narrow\w*|so)\b/i.test(text);
+  return score.evidenceCount > 0 && score.total >= 4 && /\b(?:because|if|whether|distinguish|indicat\w*|suggest\w*|could be|to determine|to identify|rule out|narrow\w*|so|to see|to find|to confirm|to check whether|isolat\w*)\b/i.test(text);
 }
 
 function scenarioFollowUp(state: GuideState, competencyId: string | null) {
