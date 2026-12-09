@@ -48,6 +48,7 @@ for(const [goal,focus,title] of [
   await expect(page.getByRole("textbox",{name:"Message XLabs AI Guide"})).toHaveCount(0);
   await page.getByRole("button",{name:"Copy Transcript"}).click();
   await expect(page.getByRole("status")).toHaveText("Transcript copied");
+  await expect(page.getByRole("status")).toBeVisible();
   const transcript=await page.evaluate(()=>navigator.clipboard.readText());
   expect(transcript).toContain("Learner: skip");expect(transcript).toContain(title);
   await page.getByRole("button",{name:"Restart Test",exact:true}).click();
@@ -143,6 +144,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 600
     expect(box!.width).toBeGreaterThanOrEqual(Math.min(viewport.width, 840) - 1);
     expect(box!.width).toBeLessThanOrEqual(840);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // The app name is never cut off (no ellipsis) at any width.
+    expect(await page.getByRole('heading', { name: 'XLabs AI Guide', level: 1 }).evaluate(h => h.scrollWidth <= h.clientWidth + 1)).toBe(true);
     const first = await page.getByRole('button', { name: 'Kubernetes', exact: true }).boundingBox();
     const last = await page.getByRole('button', { name: 'Networking troubleshooting', exact: true }).boundingBox();
     if (viewport.width >= 768) expect(first!.y).toBe(last!.y);
