@@ -439,7 +439,7 @@
       "mustInclude": [
         "Insufficient practical evidence to estimate a level confidently.",
         "relevant evidence collection",
-        "Services and processes scenario"
+        "scenario on Services and processes"
       ],
       "mustNotInclude": [
         "Developing practical Linux troubleshooting skills."
