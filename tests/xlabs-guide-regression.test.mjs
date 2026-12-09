@@ -145,12 +145,12 @@ test("slow first-token waits show a clear progress state", () => {
 });
 
 test("scenario UI preserves the original prompt and separates later feedback", () => {
-  assert.match(chat, /scenarioIndex = messages\.findIndex/);
+  assert.match(chat, /scenarioIndex = messages\.findLastIndex/);
   assert.match(chat, /originalScenarioText/);
-  assert.match(chat, /scenarioAnswerText/);
-  assert.match(chat, /scenarioFeedbackText/);
+  assert.match(chat, /scenarioTurns/);
+  assert.match(chat, /turns.filter/);
   assert.match(chat, />FOLLOW-UP</);
-  assert.match(chat, /pb-32 pt-6/);
+  // Viewport reachability is covered by responsive browser tests, not CSS literals.
 });
 
 test("the second profile selection sends without a separate continue action", () => {
@@ -177,4 +177,10 @@ test("AI Gateway keeps the stable default with two fallback models", () => {
   assert.match(route, /providerOptions:[\s\S]*gateway:[\s\S]*models:/);
   assert.match(route, /google\/gemini-3-flash/);
   assert.match(route, /anthropic\/claude-haiku-4\.5/);
+});
+
+test("AI replies stay short, list-free and ask the goal first when it is unclear", () => {
+  assert.match(prompt, /REPLY LENGTH: Keep every reply short: at most three plain sentences/);
+  assert.match(prompt, /Never use bullet points, numbered items, or dash lists inside a sentence/);
+  assert.match(prompt, /ask whether they want to start with Kubernetes, Linux troubleshooting, or Networking troubleshooting/);
 });

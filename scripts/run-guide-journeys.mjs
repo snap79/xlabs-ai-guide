@@ -1,10 +1,11 @@
+import { fetchForEval } from "./eval-http.mjs";
 import { readFileSync } from "node:fs";
 
 const matrix = JSON.parse(readFileSync("evals/xlabs-guide-journeys.json", "utf8"));
 const baseUrl = process.env.XLABS_GUIDE_URL ?? "http://localhost:3000";
 
 async function assistantReply(messages) {
-  const response = await fetch(`${baseUrl}/api/chat`, {
+  const response = await fetchForEval(`${baseUrl}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ messages, modelId: "openai/gpt-5-nano" }),

@@ -55,7 +55,7 @@ flowchart LR
         G --> SM[Deterministic guide engine<br/>conversation state machine]
         SM --> RB[Competency rubric<br/>scoring 0–10]
         RB --> CAT[(Verified catalog<br/>title-only facts)]
-        SM -->|no deterministic answer| LLM[LLM fallback<br/>system prompt with<br/>verified-knowledge boundary]
+        SM -->|no deterministic answer| LLM[LLM fallback, invited beta only<br/>system prompt with<br/>verified-knowledge boundary]
     end
 
     LLM --> GW[Vercel AI Gateway<br/>model allow-list +<br/>provider failover]
@@ -71,7 +71,7 @@ flowchart LR
 | Guide engine | Rebuilds conversation state from history and decides the next turn | `lib/xlabs-guide-engine.ts` |
 | Rubric | 22 competencies with scenarios and evidence patterns, mapped to public sources (CKA, LFCS, CCNA, Kubernetes docs, RFCs) | `lib/xlabs-assessment-framework.mjs` |
 | Catalog | The only XLabs facts the guide may state | `lib/xlabs-verified-catalog.mjs` |
-| LLM fallback | Handles turns the engine cannot answer, bounded by a strict system prompt | `lib/xlabs-guide-prompt.ts` |
+| LLM fallback | Invited beta only: handles turns the engine cannot answer, bounded by a strict system prompt | `lib/xlabs-guide-prompt.ts` |
 | Model access | Single gateway, no provider keys in code (OIDC auth on Vercel) | `lib/gateway.ts`, `lib/constants.ts` |
 
 ## Design decisions
@@ -88,25 +88,40 @@ A scenario answer is scored on five dimensions — evidence, diagnostic action, 
 **4. Verified-knowledge boundary.**
 The catalog stores only what has been verified (currently titles). Levels, syllabi and learning outcomes are shown as *Not verified* rather than guessed, in both the engine and the system prompt.
 
-**5. Gateway with allow-list and failover.**
-All model calls go through Vercel AI Gateway. The API accepts only models on an allow-list, and the gateway is configured with fallback providers so a single provider outage does not break the guide.
+**5. Gateway with allow-list and a hard spend bound.**
+All model calls go through Vercel AI Gateway. The API accepts only allow-listed models, the beta pins a single low-cost model, and every call is reserved against per-assessment and cohort budgets before it starts. The public site makes no model calls at all.
 
 ## Quality and safety
 
 | Check | What it covers | Command |
 |---|---|---|
-| Unit and regression tests | 145 tests over the engine, scoring and real user-reported conversations replayed turn by turn | `pnpm test` |
-| Conversation evals | 26 cases checking the expected stage and required / forbidden phrases | `pnpm eval:all` |
-| Journey evals | 27 multi-turn journeys run against the **deployed** URL | `pnpm eval:journeys` |
-| Full gate | Tests, type-check and production build | `pnpm verify` |
+| Unit and regression tests | 256 tests over the engine, scoring, beta access and budgets, and real user-reported conversations replayed turn by turn | `pnpm test` |
+| Browser tests | 32 Playwright tests on mobile and desktop layouts, the API and the beta sign-in | `pnpm test:e2e` |
+| Conversation evals | 27 cases checking the expected stage and required / forbidden phrases | `pnpm eval:local` |
+| Journey evals | 31 multi-turn journeys | `pnpm eval:journeys` |
+| Full gate | Tests, type-check and production build; runs in GitHub Actions on every push | `pnpm verify` |
 
 Safeguards covered by tests include prompt-injection refusal, out-of-scope exit, answers about the wrong technology, generic "yes" answers to a scenario, skipped scenarios, and never using words such as *passed*, *failed* or *certified*.
 
 Development follows a written delivery protocol for AI coding agents ([`AGENTS.md`](AGENTS.md)): every change starts from an acceptance checklist and is not reported complete until tests and live evals pass.
 
+## Public site and invited beta
+
+The same code runs in two modes:
+
+| | Public site | Invited beta |
+|---|---|---|
+| Access | Anyone | Private invite link per tester, signed HttpOnly session |
+| AI model calls | **None** — the deterministic engine answers every turn; unmatched turns get a friendly local reply | Allowed for unmatched turns, `openai/gpt-5-nano` only |
+| Limits | Per-client rate limit | Per-tester daily assessment quota, per-assessment token and cost budget, shared cohort reserve |
+| State | Stateless | Durable ledger (Upstash Redis) with atomic compare-and-set |
+| Feedback | — | Optional 1–5 ratings at the end, pseudonymous operator report without conversation text |
+
+AI spend is bounded twice: by the application's own reservations before every call, and by a prepaid provider credit with auto-reload off.
+
 ## Tech stack
 
-Next.js 15 · React 19 · TypeScript · Vercel AI SDK 5 · Vercel AI Gateway · Tailwind CSS 4 · shadcn/ui · Node test runner · Vercel
+Next.js 15 · React 19 · Upstash Redis · Playwright · TypeScript · Vercel AI SDK 5 · Vercel AI Gateway · Tailwind CSS 4 · shadcn/ui · Node test runner · Vercel
 
 ## Run locally
 
@@ -121,7 +136,7 @@ If you run `pnpm dev` instead of `vc dev`, pull the gateway token first with `vc
 Run the checks:
 
 ```bash
-pnpm test                                                          # requires Node.js 22.18+
+pnpm test                                                          # requires Node.js 24
 XLABS_GUIDE_URL=https://xlabs-ai-guide.vercel.app pnpm eval:all
 XLABS_GUIDE_URL=https://xlabs-ai-guide.vercel.app pnpm eval:journeys
 ```
@@ -129,7 +144,7 @@ XLABS_GUIDE_URL=https://xlabs-ai-guide.vercel.app pnpm eval:journeys
 ## Project structure
 
 ```
-app/api/chat/route.ts         chat endpoint: guardrails → engine → LLM fallback
+app/api/chat/route.ts         chat endpoint: rate limit → beta session → guardrails → engine → LLM (beta only)
 app/api/models/route.ts       allowed models available through the gateway
 components/chat.tsx           chat UI and 5-step journey
 lib/xlabs-guide-engine.ts     state machine, scoring, recommendation

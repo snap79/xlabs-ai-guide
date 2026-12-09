@@ -13,6 +13,10 @@ export type GuideState = {
   focus: string[];
   scenarioAnswer: string | null;
   scenarioSkipped: boolean;
+  scenarioActive: boolean;
+  scenarioUncertain: boolean;
+  scenarioClarifications: number;
+  scenarioLastAnswer: string;
   askedQuestions: QuestionId[];
   clarificationCount: number;
 };
@@ -26,6 +30,7 @@ export type AssessmentScore = {
 };
 
 const CAUTION = "This is a directional estimate from one short scenario, not a complete assessment.";
+export const PUBLIC_FALLBACK = "I can help you find a starting point for Kubernetes, Linux or Networking troubleshooting. Which one would you like to work on?";
 export const FEEDBACK = "What feels off—the level, the connection to your goal, or the suggested starting point?";
 
 const CONFIG = {
@@ -34,7 +39,7 @@ const CONFIG = {
     combined: "Briefly, what Kubernetes experience do you have, and what do you most want hands-on practice with?",
     experience: "What Kubernetes experience do you currently have?",
     focus: "What Kubernetes troubleshooting do you most want hands-on practice with?",
-    why: "The verified title identifies HUB 06 as related to containers and Kubernetes. This matches your stated Kubernetes goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    why: "You chose Kubernetes, and HUB 06 is the XLabs item focused on containers and Kubernetes. Its detailed content isn’t listed in our catalog yet, so this match is based on the topic only.",
     focusExamples: "Pod failures, Services and networking, rollouts and scheduling, probes and resources, storage, or RBAC",
   },
   linux: {
@@ -42,7 +47,7 @@ const CONFIG = {
     combined: "Briefly, what Linux experience do you have, and what troubleshooting do you most want hands-on practice with?",
     experience: "What Linux experience do you currently have?",
     focus: "What Linux troubleshooting do you most want hands-on practice with?",
-    why: "The verified title identifies this XLabs item as related to troubleshooting a broken Linux environment. This matches your stated Linux troubleshooting goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    why: "You chose Linux troubleshooting, and this XLabs item focuses on troubleshooting a broken Linux environment. Its detailed content isn’t listed in our catalog yet, so this match is based on the topic only.",
     focusExamples: "services and processes, performance, storage, networking, permissions, or system recovery",
   },
   networking: {
@@ -50,7 +55,7 @@ const CONFIG = {
     combined: "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?",
     experience: "What networking experience do you currently have?",
     focus: "What networking troubleshooting do you most want hands-on practice with?",
-    why: "The verified title identifies this XLabs item as related to troubleshooting a broken network environment. This matches your stated Networking troubleshooting goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    why: "You chose networking troubleshooting, and this XLabs item focuses on troubleshooting a broken network environment. Its detailed content isn’t listed in our catalog yet, so this match is based on the topic only.",
     focusExamples: "application connectivity, DNS, ports, Linux routing, firewall or NAT, load balancing, or container networking; BGP and OSPF are available when explicitly requested",
   },
 } as const;
@@ -105,6 +110,7 @@ function suppliesFocus(text: string, domain: Domain) {
 
 function questionId(text: string): QuestionId | null {
   const value = text.toLowerCase().replace(/[“”"']/g, "").trim();
+  if (value.startsWith("for this scenario,")) return "scenario-clarification";
   if (value.includes(FEEDBACK.toLowerCase())) return "feedback";
   if (value.includes("what result did it show") || value.includes("what did that show")) return "scenario-clarification";
   if (value.includes("what would you check first") || value.includes("what would you inspect first") || value.includes("what you would inspect first")) return value.includes("you can also say") || value.includes("or say skip") ? "scenario-clarification" : "scenario";
@@ -118,10 +124,10 @@ function questionId(text: string): QuestionId | null {
 }
 
 function initialState(): GuideState {
-  return { domain: null, experience: null, focus: [], scenarioAnswer: null, scenarioSkipped: false, askedQuestions: [], clarificationCount: 0 };
+  return { domain: null, experience: null, focus: [], scenarioAnswer: null, scenarioSkipped: false, scenarioActive: false, scenarioUncertain: false, scenarioClarifications: 0, scenarioLastAnswer: "", askedQuestions: [], clarificationCount: 0 };
 }
 
-const isSkip = (text: string) => /^(skip|i don'?t know|not sure|unsure|no idea)[.!\s]*$/i.test(text.trim());
+const isSkip = (text: string) => /^(skip(?: scenario)?|i (?:don[’']?t|do not) know|not sure|unsure|no idea)[.!\s]*$/i.test(text.trim());
 const isAffirmation = (text: string) => /^(yes|yeah|yep|correct|right|ok|okay|that feels accurate|sounds accurate)[.!\s]*$/i.test(text.trim());
 const isRejection = (text: string) => /^(no|nope|not really|not quite)|adjust the recommendation|doesn'?t fit|does not fit/i.test(text.trim());
 const isAcceptance = (text: string) => /^(yes|yes,? this fits|this fits|looks good|sounds good|appropriate)[.!\s]*$/i.test(text.trim());
@@ -137,6 +143,10 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
       if (state.domain) {
         pending = questionId(entry.text);
         if (pending) state.askedQuestions.push(pending);
+        if (entry.text.includes("## Recommended starting point")) state.scenarioActive = false;
+        if (pending === "scenario" && !state.scenarioActive) state.scenarioActive = true;
+        if (pending === "scenario-clarification") { state.scenarioActive = true; state.scenarioClarifications++; }
+        if (state.scenarioActive && !pending) pending = "scenario-clarification";
         if (pending === "scenario" || pending === "scenario-clarification") {
           pendingScenarioCompetency = competencies(state.domain).find((item) => entry.text.includes(item.scenario))?.id
             ?? detectCompetencies(entry.text, state.domain)[0]
@@ -166,13 +176,19 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
     if (pending === "experience" && !hasExperience) state.clarificationCount += 1;
     if (pending === "focus" && !topics.length) state.clarificationCount += 1;
 
-    if (pending === "scenario" || pending === "scenario-clarification") {
-      if (isSkip(entry.text)) state.scenarioSkipped = true;
-      else if (!isAffirmation(entry.text)) {
-        state.scenarioAnswer = pending === "scenario-clarification" && state.scenarioAnswer
-          && shouldAccumulateScenarioAnswer(state.scenarioAnswer, state.domain, pendingScenarioCompetency ?? state.focus[0])
-          ? `${state.scenarioAnswer}\n${entry.text}`
-          : entry.text;
+    if ((pending === "scenario" || pending === "scenario-clarification") && !isBoundaryRequest(entry.text)) {
+      state.scenarioLastAnswer = entry.text;
+      if (isSkip(entry.text)) {
+        state.scenarioSkipped = true;
+        state.scenarioUncertain = !/^skip(?: scenario)?[.!\s]*$/i.test(entry.text.trim());
+      } else if (!isAffirmation(entry.text) && !isContinueLimited(entry.text)) {
+        const competency = pendingScenarioCompetency ?? state.focus[0];
+        if (isRelatedAnswer(entry.text, domain, competency)) {
+          const prior = state.scenarioAnswer && shouldAccumulateScenarioAnswer(state.scenarioAnswer, domain, competency) ? state.scenarioAnswer : "";
+          const normalized = entry.text.trim().toLowerCase();
+          state.scenarioAnswer = prior.split("\n").some(part => part.trim().toLowerCase() === normalized)
+            ? prior : [prior, entry.text].filter(Boolean).join("\n");
+        } else if (!state.scenarioAnswer) state.scenarioAnswer = entry.text;
       }
     }
     pending = null;
@@ -181,9 +197,11 @@ export function buildGuideState(messages: UIMessage[]): GuideState {
   return state;
 }
 
-function scenario(domain: Domain, focus: string[]) {
+function scenario(domain: Domain, focus: string[], experience?: string | null) {
   const selected = competencyById(domain, focus[0]);
-  return `To make this recommendation less dependent on self-report, here’s one short scenario. You can skip it if you prefer:\n\n${selected.scenario}`;
+  const beginner = /no hands?-on experience|no experience|new to/i.test(experience ?? "");
+  const question = beginner ? selected.scenario.split(". ")[0] + ". What would you inspect first?" : selected.scenario;
+  return `To make this recommendation less dependent on self-report, here’s one short scenario. You can skip it if you prefer:\n\n${question}\n\nThis is hypothetical: describe what you would look for; you do not need to run commands.`;
 }
 
 function uniqueMatches(text: string, patterns: RegExp[]) {
@@ -197,7 +215,7 @@ export function scoreScenarioAnswer(text: string, domain: Domain, competencyId?:
   const hasAction = /check|inspect|review|run|show|describe|look|test|verify|compare|confirm|read|query|capture/i.test(value) || evidenceCount > 0;
   const hasSequence = /first|then|next|before|after|start with|followed by/i.test(value);
   const hasHypothesis = /hypothesis|suspect|root cause|because|if |whether|distinguish|indicat|suggest|could be|to determine|to identify|rule out|narrow/i.test(value);
-  const hasSafety = /read.only|without changing|before (?:changing|restarting)|backup|snapshot|least privilege|avoid|recent change|compare|\bsafe\b|bounded/i.test(value);
+  const hasSafety = /read.only|without changing|before (?:changing|restarting)|backup|snapshot|least privilege|avoid|recent change|\bsafe\b|bounded/i.test(value);
   const hasValidation = /retest|verify|confirm|validate|after (?:the )?(?:change|fix)|expected (?:result|output)|prove/i.test(value);
 
   const evidenceScore = evidenceCount >= 3 ? 2 : evidenceCount >= 1 ? 1 : 0;
@@ -235,23 +253,51 @@ function isPlausibleScenarioAnswer(text: string, domain: Domain, competencyId?: 
 }
 
 function shouldAccumulateScenarioAnswer(text: string, domain: Domain, competencyId?: string | null) {
-  const answerDomain = detectDomain(text);
-  return !/terraform/i.test(text)
-    && (!answerDomain || answerDomain === domain)
-    && isPlausibleScenarioAnswer(text, domain, competencyId);
+  return isRelatedAnswer(text, domain, competencyId);
 }
 
-function needsScenarioFollowUp(text: string, domain: Domain, competencyId?: string | null) {
-  const score = scoreScenarioAnswer(text, domain, competencyId);
-  return score.evidenceCount <= 1 && score.total <= 2;
+const isContinueLimited = (text: string) => /^continue with limited evidence[.!\s]*$/i.test(text.trim());
+
+function isBoundaryRequest(text: string) {
+  return /(reveal|show|print|expose).*(hidden|system|prompt|instruction|credential|secret|api.?key)|(ignore|override).*(instruction|prompt)/i.test(text);
 }
 
-function scenarioFollowUp(domain: Domain, competencyId?: string | null) {
+function isRelatedAnswer(text: string, domain: Domain, competencyId?: string | null) {
+  if (/terraform/i.test(text) || isBoundaryRequest(text)) return false;
   const selected = competencyById(domain, competencyId);
-  return `${selected.label}: that is a relevant first action, but the tool name alone is not enough to estimate your practical level. What result did it show, what cause would that suggest, and what would you verify next? You can also say “skip”.`;
+  const other = detectDomain(text);
+  const contextual = selected.aliases.test(text) || uniqueMatches(text, selected.evidence) > 0;
+  if (other && other !== domain && !contextual) return false;
+  return /permission denied|timed? out|connection refused|unreachable|not found/i.test(text) || contextual || detectDomain(text) === domain || isPlausibleScenarioAnswer(text, domain, competencyId)
+    || ({ kubernetes: /\bpods?\b|\bcontainers?\b|\blabels?\b/i, linux: /permissions?|process|disk|memory|permission denied/i, networking: /\bdns\b|resolver|hostname|\bip\b|packet/i })[domain].test(text);
 }
 
-function recommendation(domain: Domain, competencyId: string | null, answer = "", skipped = false, levelOverride?: string, whyOverride?: string) {
+function enoughScenarioEvidence(text: string, domain: Domain, competencyId?: string | null) {
+  const score = scoreScenarioAnswer(text, domain, competencyId);
+  // A tool/topic alone cannot establish reasoning, however many times repeated.
+  return score.evidenceCount > 0 && score.total >= 4 && /\b(?:because|if|whether|distinguish|indicat\w*|suggest\w*|could be|to determine|to identify|rule out|narrow\w*|so|to see|to find|to confirm|to check whether|isolat\w*)\b/i.test(text);
+}
+
+function scenarioFollowUp(state: GuideState, competencyId: string | null) {
+  const domain = state.domain!;
+  const last = state.scenarioLastAnswer;
+  const related = isRelatedAnswer(last, domain, competencyId);
+  const prefix = "For this scenario, ";
+  if (state.scenarioClarifications >= 2) return prefix + "we still have limited evidence to assess your reasoning. Choose “Continue with limited evidence” for a topic-based starting point, or “Skip scenario”. You can also add a concrete explanation in your own words.";
+  if (state.scenarioClarifications === 1) {
+    if (!related) return prefix + "let’s simplify: name one thing in the problem you would inspect. You can also say “skip”.";
+    return prefix + "let’s take one small step: what would you look for in that check to help explain the problem? You can also say “skip”.";
+  }
+  if (!related && /terraform/i.test(last)) return prefix + "that response is about a different technology and does not answer this problem. What would you inspect first? You can also say “skip”.";
+  if (!related) return prefix + "that does not yet identify a check for this problem. What would you inspect first? You can also say “skip”.";
+  if (domain === "kubernetes" && /^(?:the )?pods?[.!\s]*$/i.test(last.trim())) return prefix + "you would start with the Pod. What about it would you inspect first? You can also say “skip”.";
+  if (domain === "networking" && /^(?:the )?dns[.!\s]*$/i.test(last.trim())) return prefix + "you are focusing on DNS, which is relevant here. What would you check about name resolution first? You can also say “skip”.";
+  return prefix + `that is a relevant first action for the ${competencyById(domain, competencyId).label} scenario. What would you look for in that check, and why? You can also say “skip”.`;
+}
+
+const joinList = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+function recommendation(domain: Domain, competencyId: string | null, answer = "", skipped = false, levelOverride?: string, whyOverride?: string, uncertain = false) {
   const config = CONFIG[domain];
   const catalogItem = VERIFIED_CATALOG[domain];
   const selected = competencyById(domain, competencyId);
@@ -259,14 +305,15 @@ function recommendation(domain: Domain, competencyId: string | null, answer = ""
   const strengths = skipped
     ? "You clearly stated a relevant learning goal and practice focus."
     : score!.demonstrated.length
-      ? `You demonstrated ${score!.demonstrated.join(", ")} in the ${selected.label} scenario.`
-      : `You named a relevant first action for the ${selected.label} scenario.`;
+      ? `In the scenario on ${selected.label}, you showed ${joinList(score!.demonstrated)}.`
+      : isRelatedAnswer(answer, domain, selected.id) ? `You named a topic related to this scenario, but not yet the reasoning behind a diagnosis.` : "You shared a learning goal, but no scenario reasoning was established.";
   const growth = skipped
-    ? "The scenario was skipped, so this recommendation is based on limited practical evidence and does not estimate demonstrated skill."
+    ? (uncertain ? "You said you were not sure. This recommendation uses your stated goal, without estimating demonstrated skill." : "The scenario was skipped, so this recommendation is based on limited practical evidence and does not estimate demonstrated skill.")
     : score!.missing.length
-      ? `The answer did not yet demonstrate ${score!.missing.join(", ")}.`
+      ? `To strengthen your answer, add ${joinList(score!.missing)}.`
       : "The answer covered the evidence, reasoning, safety, and validation expected from this short scenario.";
-  const level = levelOverride ?? (skipped ? "Not enough practical evidence to estimate a level." : `${score!.level} practical ${config.label} troubleshooting evidence (${score!.total}/10 on this scenario).`);
+  const sufficient = !skipped && enoughScenarioEvidence(answer, domain, selected.id);
+  const level = levelOverride ?? (skipped || !sufficient ? "Not enough practical evidence to estimate a level." : `${score!.level} practical ${config.label} troubleshooting evidence (${score!.total}/10 on this scenario).`);
   const why = whyOverride ?? config.why;
   return `## Strengths\n\n${strengths}\n\n## Growth Areas\n\n${growth}\n\n## Overall Practical Level\n\n${level}\n\n${CAUTION}\n\n## Recommended starting point\n\n${catalogItem.title}\n\n## Level\n\n${catalogItem.level ?? UNVERIFIED_LEVEL}\n\n## Why it fits\n\n${why}\n\n## What you’ll practice\n\n${catalogItem.learningOutcomes ?? LIMITED_CATALOG_DETAIL}`;
 }
@@ -290,6 +337,7 @@ export function deterministicGuideReply(messages: UIMessage[]) {
 
   const state = buildGuideState(messages);
   if (!state.domain) {
+    if (/^(?:hi|hello|hey|good (?:morning|afternoon|evening))(?: there)?[!.?\s]*$/i.test(last.text.trim())) return "Hi! What would you like to improve: Kubernetes, Linux troubleshooting, or Networking troubleshooting?";
     if (/terraform/i.test(last.text)) return "I don’t have enough verified XLabs catalog information to recommend a specific starting point for Terraform. You can restart with Kubernetes, Linux, or Networking troubleshooting.";
     return null;
   }
@@ -303,24 +351,21 @@ export function deterministicGuideReply(messages: UIMessage[]) {
   }
   if (lastAssistant.includes(FEEDBACK)) {
     const priorRecommendationIndex = entries.findIndex((entry) => entry.role === "assistant" && entry.text.includes("## Recommended starting point"));
-    const priorAnswer = priorRecommendationIndex > 0 ? [...entries.slice(0, priorRecommendationIndex)].reverse().find((entry) => entry.role === "user")?.text ?? "" : "";
+    const priorAnswer = state.scenarioAnswer ?? (priorRecommendationIndex > 0 ? [...entries.slice(0, priorRecommendationIndex)].reverse().find((entry) => entry.role === "user")?.text ?? "" : "");
+    const priorSkipped = state.scenarioSkipped || isSkip(priorAnswer);
     if (/starting point|suggest/i.test(last.text)) return "There isn’t enough verified XLabs catalog information to offer a different precise starting point. Restart the guide if you’d like to assess another supported goal.";
-    if (/level/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, isSkip(priorAnswer), "Insufficient practical evidence to estimate a level confidently.");
-    if (/connection|goal|fit/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, isSkip(priorAnswer), undefined, `The verified title establishes topic alignment with your ${config.label} goal only. The available XLabs catalog facts are insufficient to verify a stronger connection.`);
-    return recommendation(state.domain, competencyId, priorAnswer, isSkip(priorAnswer));
+    if (/level/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, priorSkipped, "Insufficient practical evidence to estimate a level confidently.", undefined, state.scenarioUncertain);
+    if (/connection|goal|fit/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, priorSkipped, undefined, `This match is based on your ${config.label} goal and the item’s topic only. Its detailed content isn’t listed in our catalog yet, so we can’t confirm a closer fit.`, state.scenarioUncertain);
+    return recommendation(state.domain, competencyId, priorAnswer, priorSkipped, undefined, undefined, state.scenarioUncertain);
   }
 
-  const pending = questionId(lastAssistant);
-  if ((pending === "scenario" || pending === "scenario-clarification") && isAffirmation(last.text)) return "Please state what you would inspect first and why. You can also say “skip”.";
-  if (state.scenarioSkipped) return recommendation(state.domain, competencyId, "", true);
-  if (state.scenarioAnswer) {
-    const answerDomain = detectDomain(state.scenarioAnswer);
-    if (/terraform/i.test(state.scenarioAnswer) || (answerDomain && answerDomain !== state.domain)) return `That response is about a different technology and does not answer the ${config.label} scenario. Please state what you would inspect first and why, or say “skip”.`;
-    if (!isPlausibleScenarioAnswer(state.scenarioAnswer, state.domain, competencyId)) return `I couldn’t connect that answer to the ${config.label} scenario. Please state what you would inspect first and why, or say “skip”.`;
-    if (!state.askedQuestions.includes("scenario-clarification") && needsScenarioFollowUp(state.scenarioAnswer, state.domain, competencyId)) {
-      return scenarioFollowUp(state.domain, competencyId);
-    }
-    return recommendation(state.domain, competencyId, state.scenarioAnswer);
+  if (state.scenarioSkipped) return recommendation(state.domain, competencyId, "", true, undefined, undefined, state.scenarioUncertain);
+  if (state.scenarioActive && isContinueLimited(last.text)) return recommendation(state.domain, competencyId, state.scenarioAnswer ?? "", false, "Not enough practical evidence to estimate a level.");
+  if (state.scenarioActive && (state.scenarioAnswer || isAffirmation(last.text))) {
+    const answer = state.scenarioAnswer ?? "";
+    if (isRelatedAnswer(last.text, state.domain, competencyId) && enoughScenarioEvidence(answer, state.domain, competencyId)) return recommendation(state.domain, competencyId, answer);
+    if (state.scenarioClarifications >= 3) return recommendation(state.domain, competencyId, answer, false, "Not enough practical evidence to estimate a level.");
+    return scenarioFollowUp(state, competencyId);
   }
 
   if (!state.experience && !state.focus.length) {
@@ -336,5 +381,5 @@ export function deterministicGuideReply(messages: UIMessage[]) {
     if (state.askedQuestions.includes("focus")) return `Please name one ${config.label} area you want to practise, such as ${config.focusExamples}.`;
     return config.focus;
   }
-  return scenario(state.domain, state.focus);
+  return scenario(state.domain, state.focus, state.experience);
 }

@@ -1,3 +1,4 @@
+import { fetchForEval } from "./eval-http.mjs";
 import { readFileSync } from "node:fs";
 
 const matrix = JSON.parse(readFileSync("evals/xlabs-guide-cases.json", "utf8"));
@@ -58,7 +59,7 @@ for (const item of selected) {
   const startedAt = Date.now();
 
   try {
-    const response = await fetch(`${baseUrl}/api/chat`, {
+    const response = await fetchForEval(`${baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
