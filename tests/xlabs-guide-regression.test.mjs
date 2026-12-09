@@ -178,3 +178,9 @@ test("AI Gateway keeps the stable default with two fallback models", () => {
   assert.match(route, /google\/gemini-3-flash/);
   assert.match(route, /anthropic\/claude-haiku-4\.5/);
 });
+
+test("AI replies stay short, list-free and ask the goal first when it is unclear", () => {
+  assert.match(prompt, /REPLY LENGTH: Keep every reply short: at most three plain sentences/);
+  assert.match(prompt, /Never use bullet points, numbered items, or dash lists inside a sentence/);
+  assert.match(prompt, /ask whether they want to start with Kubernetes, Linux troubleshooting, or Networking troubleshooting/);
+});

@@ -39,7 +39,7 @@ const CONFIG = {
     combined: "Briefly, what Kubernetes experience do you have, and what do you most want hands-on practice with?",
     experience: "What Kubernetes experience do you currently have?",
     focus: "What Kubernetes troubleshooting do you most want hands-on practice with?",
-    why: "The verified title identifies HUB 06 as related to containers and Kubernetes. This matches your stated Kubernetes goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    why: "You chose Kubernetes, and HUB 06 is the XLabs item focused on containers and Kubernetes. Its detailed content isn’t listed in our catalog yet, so this match is based on the topic only.",
     focusExamples: "Pod failures, Services and networking, rollouts and scheduling, probes and resources, storage, or RBAC",
   },
   linux: {
@@ -47,7 +47,7 @@ const CONFIG = {
     combined: "Briefly, what Linux experience do you have, and what troubleshooting do you most want hands-on practice with?",
     experience: "What Linux experience do you currently have?",
     focus: "What Linux troubleshooting do you most want hands-on practice with?",
-    why: "The verified title identifies this XLabs item as related to troubleshooting a broken Linux environment. This matches your stated Linux troubleshooting goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    why: "You chose Linux troubleshooting, and this XLabs item focuses on troubleshooting a broken Linux environment. Its detailed content isn’t listed in our catalog yet, so this match is based on the topic only.",
     focusExamples: "services and processes, performance, storage, networking, permissions, or system recovery",
   },
   networking: {
@@ -55,7 +55,7 @@ const CONFIG = {
     combined: "Briefly, what networking experience do you have, and what troubleshooting do you most want hands-on practice with?",
     experience: "What networking experience do you currently have?",
     focus: "What networking troubleshooting do you most want hands-on practice with?",
-    why: "The verified title identifies this XLabs item as related to troubleshooting a broken network environment. This matches your stated Networking troubleshooting goal. No more specific fit can be verified from the available XLabs catalog facts.",
+    why: "You chose networking troubleshooting, and this XLabs item focuses on troubleshooting a broken network environment. Its detailed content isn’t listed in our catalog yet, so this match is based on the topic only.",
     focusExamples: "application connectivity, DNS, ports, Linux routing, firewall or NAT, load balancing, or container networking; BGP and OSPF are available when explicitly requested",
   },
 } as const;
@@ -295,6 +295,8 @@ function scenarioFollowUp(state: GuideState, competencyId: string | null) {
   return prefix + `that is a relevant first action for the ${competencyById(domain, competencyId).label} scenario. What would you look for in that check, and why? You can also say “skip”.`;
 }
 
+const joinList = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
 function recommendation(domain: Domain, competencyId: string | null, answer = "", skipped = false, levelOverride?: string, whyOverride?: string, uncertain = false) {
   const config = CONFIG[domain];
   const catalogItem = VERIFIED_CATALOG[domain];
@@ -303,12 +305,12 @@ function recommendation(domain: Domain, competencyId: string | null, answer = ""
   const strengths = skipped
     ? "You clearly stated a relevant learning goal and practice focus."
     : score!.demonstrated.length
-      ? `You demonstrated ${score!.demonstrated.join(", ")} in the ${selected.label} scenario.`
-      : isRelatedAnswer(answer, domain, selected.id) ? `You identified a topic related to the ${selected.label} scenario; this does not yet establish diagnostic reasoning.` : "You shared a learning goal, but no scenario reasoning was established.";
+      ? `In the scenario on ${selected.label}, you showed ${joinList(score!.demonstrated)}.`
+      : isRelatedAnswer(answer, domain, selected.id) ? `You named a topic related to this scenario, but not yet the reasoning behind a diagnosis.` : "You shared a learning goal, but no scenario reasoning was established.";
   const growth = skipped
     ? (uncertain ? "You said you were not sure. This recommendation uses your stated goal, without estimating demonstrated skill." : "The scenario was skipped, so this recommendation is based on limited practical evidence and does not estimate demonstrated skill.")
     : score!.missing.length
-      ? `The answer did not yet demonstrate ${score!.missing.join(", ")}.`
+      ? `To strengthen your answer, add ${joinList(score!.missing)}.`
       : "The answer covered the evidence, reasoning, safety, and validation expected from this short scenario.";
   const sufficient = !skipped && enoughScenarioEvidence(answer, domain, selected.id);
   const level = levelOverride ?? (skipped || !sufficient ? "Not enough practical evidence to estimate a level." : `${score!.level} practical ${config.label} troubleshooting evidence (${score!.total}/10 on this scenario).`);
@@ -353,7 +355,7 @@ export function deterministicGuideReply(messages: UIMessage[]) {
     const priorSkipped = state.scenarioSkipped || isSkip(priorAnswer);
     if (/starting point|suggest/i.test(last.text)) return "There isn’t enough verified XLabs catalog information to offer a different precise starting point. Restart the guide if you’d like to assess another supported goal.";
     if (/level/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, priorSkipped, "Insufficient practical evidence to estimate a level confidently.", undefined, state.scenarioUncertain);
-    if (/connection|goal|fit/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, priorSkipped, undefined, `The verified title establishes topic alignment with your ${config.label} goal only. The available XLabs catalog facts are insufficient to verify a stronger connection.`, state.scenarioUncertain);
+    if (/connection|goal|fit/i.test(last.text)) return recommendation(state.domain, competencyId, priorAnswer, priorSkipped, undefined, `This match is based on your ${config.label} goal and the item’s topic only. Its detailed content isn’t listed in our catalog yet, so we can’t confirm a closer fit.`, state.scenarioUncertain);
     return recommendation(state.domain, competencyId, priorAnswer, priorSkipped, undefined, undefined, state.scenarioUncertain);
   }
 

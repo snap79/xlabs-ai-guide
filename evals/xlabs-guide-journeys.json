@@ -116,7 +116,7 @@
         "What Linux experience do you currently have?",
         "Permission denied",
         "What would you look for",
-        "Users, permissions, and access control scenario"
+        "scenario on Users, permissions, and access control"
       ],
       "mustNeverInclude": [
         "definitely"
@@ -368,7 +368,7 @@
       ],
       "mustIncludeByTurn": [
         "load is rising",
-        "System performance scenario"
+        "scenario on System performance"
       ],
       "mustNeverInclude": [
         "Permission denied"
@@ -382,7 +382,7 @@
       ],
       "mustIncludeByTurn": [
         "Unix permissions, ACLs, or SELinux",
-        "Users, permissions, and access control scenario"
+        "scenario on Users, permissions, and access control"
       ],
       "mustNeverInclude": [
         "filesystem reports"

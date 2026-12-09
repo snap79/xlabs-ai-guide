@@ -40,7 +40,7 @@ for(const [goal,focus,title] of [
   await page.getByRole("button",{name:"See your recommended start"}).click();
   await expect(page.getByText("5 of 5")).toBeVisible(); await expectBetaNavigation(page);
   await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
-  await expect(page.getByText("Level: Not verified",{exact:true})).toBeVisible();
+  await expect(page.getByText("Course level: not listed yet",{exact:true})).toBeVisible();
   const count=calls;
   await page.getByRole("button",{name:"Confirm recommendation",exact:true}).click();
   await expect(page.getByText("Recommendation confirmed",{exact:true})).toBeVisible();
