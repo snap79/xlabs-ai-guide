@@ -5,7 +5,7 @@ Apply this protocol to every change in this repository.
 ## Start of every task
 
 1. Read this file and `docs/STATUS.md` (the one-page project status). Confirm the current branch and working tree before relying on a recorded status. Chat history and summaries are context, not evidence; do not promote an unverified statement into a fact.
-2. If you can reach Faiz's memory folder (`C:\\Users\\faizo\\Projects\\faiz-brain`), also read its `AGENTS.md`, `me.md`, `voice.md` and `projects/xlabs-ai-guide.md`. They say who the owner is, how he writes and what was decided. If you cannot reach it, continue without it.
+2. If you can reach Faiz's memory folder (`C:\Users\faizo\Projects\faiz-brain`), also read its `AGENTS.md`, `me.md`, `voice.md` and `projects/xlabs-ai-guide.md`. They say who the owner is, how he writes and what was decided. If you cannot reach it, continue without it.
 3. For a beta tester's problem report, follow `docs/skills/tester-report-to-fix/SKILL.md`.
 
 At the end of a task, update `docs/STATUS.md` with the exact result, evidence (commit, branch, path or URL) and remaining limitations. Use only these status values: `Completed`, `In Progress`, `Blocked`, `Not Verified`. Keep it to one page. Local commits do not publish anything to GitHub; push, merge, deployment, live setting changes, paid provider use and load testing still require the owner's explicit approval.
