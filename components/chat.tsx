@@ -240,18 +240,18 @@ export function Chat({ pilot = false }: { pilot?: boolean }) {
 }
 
 function Header({ screen, copyState, restart, copy }: { screen: Screen; copyState: string; restart: () => void; copy: () => void }) {
-  return <header className="sticky top-0 z-20 shrink-0 border-b border-slate-200 bg-white/95 px-5 pb-3 pt-2 backdrop-blur sm:px-8">
+  return <header className="sticky top-0 z-20 shrink-0 border-b border-slate-200 bg-white/95 px-4 pb-3 pt-2 backdrop-blur min-[380px]:px-5 sm:px-8">
     <div className="flex items-center justify-between gap-2">
       <a href="https://xlabs.sh/" referrerPolicy="no-referrer" className="-ml-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-sky-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Back to XLabs</a>
       <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-900">Beta</span>
     </div>
-    <div className="mt-1 flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-sky-700 font-mono text-lg font-bold text-white shadow-sm">&gt;_</div>
-        <div className="min-w-0"><h1 className="truncate text-base font-bold tracking-tight">XLabs AI Guide</h1><p className="truncate text-xs text-muted-foreground">Find your best starting point</p></div>
+    <div className="mt-1 flex items-center justify-between gap-2 min-[380px]:gap-3">
+      <div className="flex min-w-0 items-center gap-2 min-[380px]:gap-3"><div className="grid size-9 shrink-0 min-[380px]:size-10 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-sky-700 font-mono text-lg font-bold text-white shadow-sm">&gt;_</div>
+        <div className="min-w-0"><h1 className="text-[15px] font-bold leading-tight tracking-tight min-[380px]:truncate min-[380px]:text-base">XLabs AI Guide</h1><p className="hidden truncate text-xs text-muted-foreground min-[380px]:block">Find your best starting point</p></div>
       </div>
-      <div className="flex shrink-0 items-center gap-1"><span role="status" aria-live="polite" className="sr-only">{copyState === "copied" ? "Transcript copied" : copyState === "failed" ? "Could not copy transcript. Check clipboard access." : ""}</span><span className="mr-1 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold tabular-nums text-sky-700">{screen} of 5</span>
+      <div className="flex shrink-0 items-center gap-1"><span role="status" aria-live="polite" className={cn("pointer-events-none absolute right-4 top-full mt-2 rounded-md px-3 py-1.5 text-xs font-semibold shadow-md transition-opacity sm:right-8", copyState === "idle" ? "opacity-0" : copyState === "copied" ? "bg-emerald-600 text-white opacity-100" : "bg-red-600 text-white opacity-100")}>{copyState === "copied" ? "Transcript copied" : copyState === "failed" ? "Could not copy transcript. Check clipboard access." : ""}</span><span className="mr-0.5 whitespace-nowrap rounded-full border border-sky-200 bg-sky-50 px-2 py-1 text-xs min-[380px]:mr-1 min-[380px]:px-3 font-semibold tabular-nums text-sky-700">{screen} of 5</span>
         <Button variant="ghost" size="icon" onClick={restart} aria-label="Restart Test" title="Restart"><RotateCcw /></Button>
-        <Button variant="ghost" size="icon" onClick={copy} aria-label="Copy Transcript" title="Copy transcript">{copyState === "copied" ? <Check /> : <Copy />}</Button>
+        <Button variant="ghost" size="icon" onClick={copy} aria-label="Copy Transcript" title="Copy transcript">{copyState === "copied" ? <Check className="text-emerald-600" /> : <Copy />}</Button>
       </div>
     </div>
     <div className="mt-3" aria-hidden="true">

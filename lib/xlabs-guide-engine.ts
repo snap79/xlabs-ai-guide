@@ -99,7 +99,7 @@ function competencyById(domain: Domain, id?: string | null) {
 }
 
 function suppliesExperience(text: string, domain: Domain) {
-  if (/\b(no|little|limited) hands?-on experience\b|\bno experience\b|\bhave not worked\b|\bhaven'?t worked\b/i.test(text)) return true;
+  if (/\b(no|little|limited) hands?-on experience\b|\bno (?:prior )?experience\b|\bhave not worked\b|\bhaven'?t worked\b|\b(?:i[’']?m|i am) (?:new|a beginner)\b|\bbeginner\b|\bnever used\b/i.test(text)) return true;
   return EXPERIENCE_INTENT.test(text) && EXPERIENCE_PATTERNS[domain].test(text.toLowerCase());
 }
 
@@ -292,7 +292,11 @@ function scenarioFollowUp(state: GuideState, competencyId: string | null) {
   if (!related) return prefix + "that does not yet identify a check for this problem. What would you inspect first? You can also say “skip”.";
   if (domain === "kubernetes" && /^(?:the )?pods?[.!\s]*$/i.test(last.trim())) return prefix + "you would start with the Pod. What about it would you inspect first? You can also say “skip”.";
   if (domain === "networking" && /^(?:the )?dns[.!\s]*$/i.test(last.trim())) return prefix + "you are focusing on DNS, which is relevant here. What would you check about name resolution first? You can also say “skip”.";
-  return prefix + `that is a relevant first action for the ${competencyById(domain, competencyId).label} scenario. What would you look for in that check, and why? You can also say “skip”.`;
+  const selected = competencyById(domain, competencyId);
+  const specific = selected.aliases.test(last) || uniqueMatches(last.toLowerCase(), selected.evidence) > 0 || detectDomain(last) === domain
+    || ({ kubernetes: /\bkubectl\b|\blogs?\b|\bevents?\b|\bpods?\b|\bcontainers?\b/i, linux: /journalctl|systemctl|\blogs?\b|\bps\b|\btop\b|\bdf\b|dmesg|process|permission/i, networking: /\bping\b|traceroute|\bdig\b|nslookup|\bcurl\b|\bnc\b|\bss\b|netstat|tcpdump|\bdns\b|resolver|route/i })[domain].test(last);
+  if (!specific) return prefix + "name one concrete thing in this problem that you would inspect first, and what you would look for. You can also say “skip”.";
+  return prefix + `that is a relevant first action for the ${selected.label} scenario. What would you look for in that check, and why? You can also say “skip”.`;
 }
 
 const joinList = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
